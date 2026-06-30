@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+]>
+
+<dir id="dmxe" table="dmxe" fieldKey="ma_xe" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục xe" e="List of vehicle"></title>
+  <title0 v="Thêm mới" e="Create New"></title0>
+  <title1 v="Sửa" e="Edit"></title1>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120,120" >
+      <fields>
+       <field name="ma_xe" format="U" label="1" field="1" allowBlank="false" fieldType="PK" importable="1" >
+          <text v="Mã xe" e="Vehicle Code"></text>
+        </field>
+        <field name="ten_xe" format="U" label="1" field="-" allowBlank="false" importable="5" >
+          <text v="Tên xe" e="Vehicle Name"></text>
+        </field>		
+		<field name="ten_xe2" format="U" label="1" field="-" importable="10"  >
+          <text v="Tên khác" e="Other Name"></text>
+        </field>
+		<field name="mau_son" format="U" label="1" field="1" importable="15" >
+          <text v="Màu sơn" e="Colors"></text>
+        </field>
+		<field name="tai_trong" format="U" label="1" field="1" dataType="N" importable="20" >
+          <text v="Tải trọng" e="Payload Capacity"></text>
+        </field>
+		<field name="so_may" format="U" label="1" field="1" importable="25" >
+          <text v="Số máy" e="Engine Number"></text>
+        </field>
+		<field name="so_khung" format="U" label="1" field="1" importable="30" > 
+          <text v="Số khung" e="Frame Number"></text>
+        </field>
+		<field name="so_loai" format="U" label="1" field="1" importable="35" >
+          <text v="Số loại" e="SKU Number"></text>
+        </field>
+		<field name="dung_tich" format="U" label="1" field="1" dataType="N" importable="40" >
+          <text v="Dung tích" e="Volume"></text>
+        </field>
+		<field name="ngay_dk" label="1" field="1" dataType="D" importable="45" >
+          <text v="Ngày đăng kí" e="Registration Date"></text>
+        </field>
+		<field name="han_dk" label="1" field="1" dataType="D" importable="50" >
+          <text v="Hạn đăng kí" e="Registration Deadline"></text>
+        </field>
+
+		<field name="nhan_hieu" format="U" viewType="Lookup" label="1" field="1" importable="55" >
+           <text v="Mã hãng" e="Brand Code"></text>
+           <viewInfo lookupType="One" lookupId="dmhangxe" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_hang" lookupInfo="dmhangxe|ma_hang|ten_hang" importCheck="@@DF and z.status=1"/>
+        </field>
+        <field name="ten_hang" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+           <text v="" e=""></text>
+        </field>
+		<field name="ma_loai" format="U" viewType="Lookup" label="1" field="1" importable="60" >
+           <text v="Mã loại" e="Type Code"></text>
+           <viewInfo lookupType="One" lookupId="dmloaixe" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_loai" lookupInfo="dmloaixe|ma_loai|ten_loai" importCheck="@@DF and z.status=1"/>
+        </field>
+        <field name="ten_loai" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+           <text v="" e=""></text>
+        </field>
+		
+		<field name="unit_id" viewType="Combobox" dataType="I" clientDefault="true" inactivate="true" label="1" field="2" hidden="true" >
+		  <text v="Đơn vị" e="Unit"></text>
+		  <viewInfo>
+			<options cache="false" query="select unit_id, ten_unit%l from sysunit where unit_id in (select unit_id from dbo.ISWIFTFunctionGetUnitIDRight(@@userId, @@admin, ''))">
+			</options>
+		  </viewInfo>
+		</field>
+		
+		<field name="status" viewType="Combobox" inactivate="true" valueDefault="1" label="1" field="2" >
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="1 - Còn sử dụng" e="1 - Use"></text>
+              </option>
+              <option val="0">
+                <text v="0 - Không sử dụng" e="0 - Not use"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function dir$dmxe(p){
+  this.constructor(p);
+}
+dir$dmxe.prototype = new DirEvent();
+dir$dmxe.prototype.afterInit = function(){
+  var p = this._dir;
+}
+dir$dmxe.prototype.afterInit = function(renderType){
+  var p = this._dir,g = p.grid()
+
+  dir$dmxeDisabledMasterField(p, g);
+
+}
+
+function dir$dmxeDisabledMasterField(p, g){
+  if(p.options.action == 'EDIT'){
+	  p.setDisabled('ma_xe', true);
+  }
+}
+
+         ]]>
+    </text>
+  </js>
+
+  <css>
+	<text>
+	  <![CDATA[
+		.control-label.ma_xe, .control-label.ten_xe
+		{	
+			//font-weight:bold;	
+			color: #499b98;;
+		}
+	  ]]>
+	</text>
+  </css>
+  
+  <script>
+	<importing>
+      <text>
+        <![CDATA[
+		@@insert
+        ]]>
+      </text>
+    </importing>
+  </script>
+  
+  <messages>
+	<message val="codeExistsNewMsg">
+		<text v="Mã xe đã tồn tại trong danh mục, vui lòng chọn một mã khác." e="The vehicle code already exists in the catalog, please choose a different code."/>
+	</message>
+	<message val="codeExistsEditMsg">
+		<text v="Mã xe đã tồn tại trong danh mục, vui lòng chọn một mã khác." e="The vehicle code already exists in the catalog, please choose a different code."/>
+	</message>
+  </messages>
+</dir>

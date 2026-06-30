@@ -1,0 +1,742 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+  <!ENTITY DefaultButtonGridDetail SYSTEM "..\Include\XML\DefaultButtonGridDetail.xml">
+  <!ENTITY VoucherRequiredFields01 SYSTEM "..\Include\XML\VoucherRequiredFields03.xml">
+  <!ENTITY VoucherRequiredFields02 SYSTEM "..\Include\XML\VoucherRequiredFields02.xml">
+  <!ENTITY VoucherRequest SYSTEM "..\Include\XML\VoucherRequest.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+  <!ENTITY VoucherExtendFields SYSTEM "..\Include\XML\VoucherExtendFields.xml">
+
+  <!ENTITY VoucherExRateValid01 SYSTEM "..\Include\Script\VoucherExRateValid05.txt">
+  <!ENTITY VoucherExRateValid02 SYSTEM "..\Include\Script\VoucherExRateValid02.txt">
+  <!ENTITY VoucherNumberQuery SYSTEM "..\Include\Script\VoucherNumberQuery.txt">
+  <!ENTITY VoucherNumberBeforeSave SYSTEM "..\Include\Script\VoucherNumberBeforeSave.txt">
+  <!ENTITY JobNumberBeforeSave SYSTEM "..\Include\Script\JobNumberBeforeSave.txt">
+
+  <!ENTITY VoucherCurrStockCreateTempTable SYSTEM "..\Include\Script\VoucherCurrStockCreateTempTable.txt">
+  <!ENTITY VoucherCurrStockInsertNewTempTable SYSTEM "..\Include\Script\VoucherCurrStockInsertNewTempTable.txt">
+  <!ENTITY VoucherCurrStockCalc SYSTEM "..\Include\Script\VoucherCurrStockCalc.txt">
+
+  <!ENTITY VoucherSaleRequest SYSTEM "..\Include\XML\VoucherSaleRequest.xml">
+  <!ENTITY VoucherSaleRequestGrid SYSTEM "..\Include\Script\VoucherSaleRequestGrid.txt">
+
+  <!ENTITY CheckUpdatingDeleting "
+  if exists(select 1 from es61 where id = @id and status in (5,6,7,9)) begin
+    select '$NotEditVoucherStatus' as message
+    return
+  end
+    ">
+]>
+
+
+<dir id="es61" table="es61" fieldKey="id" transaction="true" tryCatch="true" dirViewType="Dialog" dirObjectType="Voucher" voucherCode="BIL" width="Large" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Phiếu điều chỉnh Bill of lading" e="Bill of Lading Adjustment Form"></title>
+  <title0 v="Mới - Phiếu điều chỉnh Bill of lading " e="New"></title0>
+  <title1 v="Sửa - Phiếu điều chỉnh Bill of lading" e="Edit"></title1>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120,120,120,120,120" >
+      <fields>
+	  	<field name="ma_ngv" viewType="Combobox" valueDefault="1"  hidden="false" label="[120]" field="1" >
+          <text v="Loại đơn hàng" e="Inv. Type"></text>
+          <viewInfo>
+            <options query="select ma_ngv, ten_ngv%l from dmngv where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+		<field name="tt" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="[80]" field="">
+          <text v="&lt;a onclick='getRequest(this);'&gt;(Lấy dữ liệu)&lt;/a&gt; " e="&lt;a onclick='getRequest(this);'&gt;(Get data)&lt;/a&gt;"></text>
+        </field>
+		<field name="hbl_no" label="[60]" field="[120]" allowBlank="true" fieldType="EX" nextRow="false" disabled="true">
+			<text v="Số B/L" e="B/L No"></text>
+		</field>
+		<field name="so_tk" label="[60]" field="[120]" allowBlank="true" fieldType="EX" nextRow="false" disabled="true">
+			<text v="Số tờ khai" e="Declaration No"></text>
+		</field>
+		
+         <field name="ma_kh" allowBlank="true" viewType="Lookup" label="[120]" field="1" hidden="false" nextRow="true" disabled="true">
+          <text v="Khách hàng" e="Customer"></text>
+          <viewInfo lookupType="One" lookupId="dmkh" lookupKey="status = 1 and kh_yn = 1" lookupCheck="kh_yn = 1" lookupRef="" lookupInfo="dmkh|ma_kh|ten_kh" />
+        </field>
+        <field name="info_kh" rows="3" nextRow="true" readOnly="false" inactivate="false"  hidden="false" label="[120]" field="-" >
+          <text v="Thông tin khách hàng" e="Customer Information"></text>
+        </field>
+
+		<field name="ma_kh_s" allowBlank="true" viewType="Lookup" label="[120]" field="1"  hidden="false" disabled="true">
+          <text v="Người gửi" e="Shipper"></text>
+          <viewInfo lookupType="One" lookupId="dmkh" lookupKey="status = 1 and other_yn = 1" lookupCheck="other_yn = 1" lookupRef="" lookupInfo="dmkh|ma_kh|ten_kh" />
+        </field>
+        <field name="info_kh_s" rows="3" nextRow="true" readOnly="false" inactivate="false"  hidden="false" label="[120]" field="-" >
+          <text v="Thông tin người gửi" e="Shipper Information"></text>
+        </field>
+		<field name="ma_kh_g" allowBlank="true" viewType="Lookup" label="[120]" field="1"  hidden="false" disabled="true">
+          <text v="Người nhận" e="Consignee"></text>
+          <viewInfo lookupType="One" lookupId="dmkh" lookupKey="status = 1 and other_yn = 1" lookupCheck="other_yn = 1" lookupRef="" lookupInfo="dmkh|ma_kh|ten_kh" />
+        </field>
+        <field name="info_kh_g" rows="3" nextRow="true" readOnly="false" inactivate="false"  hidden="false" label="[120]" field="-" >
+          <text v="Thông tin người nhận" e=""></text>
+        </field>
+		<field name="ma_dl" allowBlank="true" viewType="Lookup" label="[120]" field="1"  hidden="false" tabIndex="2" nextRow="true" disabled="true">
+		  <text v="Đại lý" e="Agent"></text>
+		  <viewInfo lookupType="One" lookupId="vdmdaily" lookupKey="status = 1 and dl_yn =1" lookupCheck="1=1" lookupRef="" lookupInfo="vdmdaily|ma_dl|ten_dl" />
+		</field>
+		<field name="info_dl" nextRow="true" rows="3" readOnly="false" inactivate="false"  hidden="false" label="[120]" field="-">
+		  <text v="Thông tin đại lý" e="Agent Information"></text>
+		</field>
+		
+		<field name="ma_hang" allowBlank="true" viewType="Lookup" label="[120]" field="1"  hidden="false" tabIndex="2" nextRow="true" disabled="true">
+		  <text v="Hãng tàu" e="Carrier"></text>
+		  <viewInfo lookupType="One" lookupId="vdmhangtau" lookupKey="status = 1 and ncc_yn =1 " lookupCheck="1=1" lookupRef="" lookupInfo="vdmhangtau|ma_hang|ten_hang" />
+		</field>
+        <field name="info_hang" rows="3" nextRow="true" readOnly="false" inactivate="false"  hidden="false" label="[120]" field="-" >
+          <text v="Thông tin hãng tàu" e=""></text>
+        </field>
+		
+
+		<field name="ma_kh_n" allowBlank="true" viewType="Lookup" label="[120]" field="1"  hidden="false" tabIndex="3" nextRow="true" disabled="true">
+          <text v="Bên nhận t/báo" e="Notify"></text>
+          <viewInfo lookupType="One" lookupId="dmkh" lookupKey="status = 1 and other_yn = 1" lookupCheck="other_yn = 1" lookupRef="" lookupInfo="dmkh|ma_kh|ten_kh" />
+        </field>
+        <field name="info_kh_n" rows="3" nextRow="true" readOnly="false" inactivate="false"  hidden="false" label="[120]" field="-" >
+          <text v="Thông tin thông báo" e=""></text>
+        </field>
+		<field name="dien_giai2" rows="4" label="[120]" field="-">
+		  <text v="Diễn giải lô hàng" e="Shipment Description"></text>
+		</field>
+		<field name="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+		  <text v="" e=""></text>
+		</field>
+		<field name="id_dh" dataType="N" format="0" hidden="true">
+		  <text v="ID DH" e=""></text>
+		</field>
+		<field name="ma_ct_dh" label="[80]" field="1" allowBlank="true" fieldType="EX" hidden="true">
+			<text v="M/ct dh" e="Voucher Code"></text>
+		</field>
+      </fields>
+    </form>
+
+    <form gravity="TopRight" columns="120,120" >
+      <fields>
+        &VoucherRequiredFields01;	
+        &VoucherRequiredFields02;
+		<field name="ma_job_ct1" allowBlank="true" fieldType="EX" label="[60]" field="" disabled="true"   hidden="false">
+          <text v="Số c/t đh" e="Job Code"></text>
+        </field>
+		<field name="ma_ct_dhh" inactivate="true" fieldType="EX" hidden="false" nextRow="false" field="[60]" label="" disabled="true">
+		  <text v="" e="Number"></text>
+		</field>
+		<field name="so_ct_dh" allowBlank="true" fieldType="EX" field="[120]" label="" disabled="true" nextRow="false" hidden="false">
+          <text v="" e=""></text>
+        </field>
+
+		<field name="ma_job_ct2" allowBlank="true" fieldType="EX" label="[60]" field="" disabled="true"   hidden="false">
+          <text v="Số job dh" e="Số file dh"></text>
+        </field>
+		<field name="ma_job" allowBlank="false" fieldType="EX" nextRow="false" label="" field="[60]"   hidden="false" tabIndex="1" disabled="true">
+          <text v="" e="Job Code"></text>
+        </field>
+		<field name="so_job_dh" format="U" fieldType="EX" copy="false" hidden="false" nextRow="false" align="left" label="" field="[120]" disabled="true">
+		  <text v="" e=""></text>
+		</field>
+      </fields>
+    </form>
+	
+	<form tabPageIndex="1" gravity="MiddleLeft" height="300" columns="120,120,120,120,120,120,120">
+      <text v="Thông tin cảng" e="Port Infor"></text>
+      <fields>
+		<field name="ma_noi_di" viewType="Lookup" label="1" field="1" allowBlank="true" disabled="true">
+			<text v="Cảng đi" e="Origin"></text>
+			<viewInfo lookupType="One" lookupId="vdmcangdi" lookupKey="(hc_yn = 1 or kkh_yn = 1) and status = 1" lookupCheck="1=1" lookupRef="" lookupInfo="vdmcangdi|ma_noi_di|ten_noi_di" />
+		</field>
+		<field name="info_noi_di" nextRow="false" readOnly="false" inactivate="false" label="1" field="-" disabled="true">
+			<text v="Tên cảng đi" e="Origin Name"></text>
+		</field>
+		<!-- <field name="ma_cang_ct" viewType="Lookup" label="1" field="1" allowBlank="true" nextRow="false"> -->
+			<!-- <text v="Cảng chuyển tải" e="Transit Port"></text> -->
+			<!-- <viewInfo lookupType="One" lookupId="vdmcangct" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_cang_ct" lookupInfo="vdmcangct|ma_cang_ct|ten_cang_ct"/> -->
+		<!-- </field> -->
+		<!-- <field name="ten_cang_ct" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" hidden="true" label="" field="[200]" aliasName="cast('' as nvarchar(200)) as "> -->
+			<!-- <text v="" e=""></text> -->
+		<!-- </field> -->
+		<field name="ma_noi_den" viewType="Lookup" label="1" field="1" allowBlank="true" disabled="true">
+			<text v="Cảng đến" e="Destination"></text>
+			<viewInfo lookupType="One" lookupId="vdmcangden" lookupKey="(hc_yn = 1 or kkh_yn = 1) and status = 1" lookupCheck="1=1" lookupRef="" lookupInfo="vdmcangden|ma_noi_den|ten_noi_den"/>
+		</field>
+		<field name="info_noi_den" nextRow="false" readOnly="false" inactivate="false" hidden="false" label="1" field="-">
+			<text v="Tên cảng đi" e=""></text>
+		</field> 
+		<!-- <field name="ma_nv" clientDefault="true" viewType="Lookup" label="1" field="1" allowBlank="true"  setype="1" nextRow="false"> -->
+          <!-- <text v="Mã nhân viên" e="Employee Code"></text> -->
+          <!-- <viewInfo lookupType="One" lookupId="vdmnvbh" lookupKey="status = 1" lookupCheck="1=1" lookupRef="ten_nv" lookupInfo="vdmnvbh|ma_nv|ten_nv" /> -->
+        <!-- </field> -->
+        <!-- <field name="ten_nv" clientDefault="true" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="1" aliasName="cast('' as nvarchar(4000)) as "> -->
+          <!-- <text v="" e=""></text> -->
+        <!-- </field>	 -->
+		<field name="ma_noi_dodong" viewType="Lookup" label="1" field="1" allowBlank="true" disabled="true">
+			<text v="Cảng dỡ/đóng" e="Loading/Unloading Port"></text>
+			<viewInfo lookupType="One" lookupId="vdmcangdodong" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="" lookupInfo="vdmcangdodong|ma_noi_dodong|ten_noi_dodong" />
+		</field>
+		<field name="info_noi_dodong" nextRow="false" readOnly="false" inactivate="false" label="1" field="-">
+			<text v="Tên cảng dỡ/đóng" e=""></text>
+		</field>
+		<field name="ma_noi_giaonhan" viewType="Lookup" label="1" field="1" allowBlank="true" disabled="true">
+			<text v="Cảng giao/ nhận" e="Delivery/Receipt Port"></text>
+			<viewInfo lookupType="One" lookupId="vdmcanggiaonhan" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="" lookupInfo="vdmcanggiaonhan|ma_noi_giaonhan|ten_noi_giaonhan"/>
+		</field>
+		<field name="info_noi_giaonhan" nextRow="false" readOnly="false" inactivate="false" hidden="false" label="1" field="-" >
+			<text v="Tên cảng giao/nhận" e=""></text>
+		</field>
+
+      </fields>
+    </form>
+	<form tabPageIndex="10" gravity="MiddleLeft" height="300" columns="120,120,120,120,120,120,120,120" >
+      <text v="Đính kèm" e="Attach Files"></text>
+      <fields>
+        <field name="xfile" label="1" field="-" viewType="File" fieldType="EXParam">
+          <text v="Chọn files" e="Attach Files"></text>
+          <viewInfo fileFieldId0="id" fileGroup="BIL" fileExtension="*" maxFileSize="10240" maxFileCount="10"></viewInfo>
+        </field>
+      </fields>
+    </form>
+
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function dir$es61(p){
+  this.constructor(p);
+  document._dir = p;
+}
+dir$es61.prototype = new DirEvent();
+function showForm(){
+  var p = document._dir;
+     var makh = p.valForm('ma_kh')
+  var m = new Memvars(), folder = "Dir";
+  m.add([["action", "C", "NEW"], ["ma_kh", "C", makh], ['copy', 'I', 1]]);
+  $.createDir(false, { controller: 'dmkh', folder: folder, dirViewType: "Dialog", parent: p, memvars: m, action: "NEW", readOnly: false, _id_dh: p.valForm('id'), renderCompleted: function () { p.wait(false, "VIEWDETAIL"); } });
+}
+dir$es61.prototype.beforeInit = function(renderType){
+  this._dir.options._files = null;
+  document._dir = this._dir;
+}
+dir$es61.prototype.afterInit = function(renderType){
+  var p = this._dir;
+  
+  dir$es61DisabledMasterField(p);
+  dir$es61HiddenColumnByType(p);
+  dir$es61HiddenColumnByTran(p);
+  dir$es61DisabledMasterPort(p);
+  dir$es61DisabledStatusByAction(p);
+  dir$es61LoadDataQuote(p);
+  dir$es61GetSalesEmployee(p);
+  dir$es61LoadDataEx(p);
+}
+
+dir$es61.prototype.beforeButtonDialogClick = function (id) {
+  var p = this._dir;
+  switch (id) {
+    case 'ok':
+	var idDH = p.valForm('id_dh');
+	if(idDH == '') {
+		$.showToast(p.msg('NewOrder'));
+		return
+	}
+    default:
+      break;
+  }
+  return true;
+}
+dir$es61.prototype.beforeButtonGridClick = function (id, gindex) {
+
+  var p = this._dir;
+  switch (id) {
+
+    default:
+      break;
+  }
+  return true;
+}
+
+dir$es61.prototype.formFieldValueChange = function (o, cF, v) {
+  var p = this._dir;
+  switch (cF){
+]]>&VoucherExRateValid01;<![CDATA[
+    case 'ma_ngv':
+      dir$es61HiddenColumnByType(p);
+      break;
+    case 'ty_gia':
+      p.calcExpressionAll(0, '!ty_gia');
+      break;
+	case 'unit_id':
+	 dir$es61DisabledMasterField(p);
+      break;
+	  case 'id_dh':
+	 dir$es61DisabledMasterPort(p);
+      break;
+    default:
+      break;
+  }
+}
+function getRequest(o) {
+   var p = document._dir;
+   
+   var v = p.valForm('ma_ngv')
+	if(p.options.action =="NEW")
+	{
+
+			p.showFilter("es61CR1", null, {_ngay_ct: p.valForm('ngay_ct'),_ngay_ct2: p.valForm('ngay_ct'),_ma_ct_dh: p.valForm('ma_ct_dh'),_ma_noi_di: p.valForm('ma_noi_di'), _ten_noi_di: p.valForm('ten_noi_di'), _ma_noi_den: p.valForm('ma_noi_den'), _ten_noi_den: p.valForm('ten_noi_den')});	  
+			p.setInactive([ 'ma_noi_di','ma_noi_den'], false);
+			return;
+	}
+	else $.showToast(p.msg('OnLyNew'));
+
+}
+
+
+dir$es61.prototype.gridCellValueChange = function (o, g, r, c, v) {
+ var p = this._dir;
+  switch (c){
+]]>
+<![CDATA[
+    
+]]>
+<![CDATA[
+    default:
+      break;
+  }
+}
+
+]]>&VoucherExRateValid02;<![CDATA[
+dir$es61.prototype.gridDetailActionChange = function(gindex, action, r){
+  var p = this._dir;
+  if (action == 'AfterDeleteRow' || action == 'AfterAppendGrid') dir$es61DisabledMasterField(p, p.grid(gindex));
+  return true;
+}
+function dir$es61DisabledMasterPort(p){
+var iddh = p.valForm('id_dh');
+	if(iddh != "")
+	{
+		p.setDisabled(['ma_noi_di','ma_noi_den'], true);
+	  
+	}	
+}
+function dir$es61LoadDataEx(p){
+	if (p.valForm('id_dh') !== 0) {
+	
+		p.request('loadex', '', ['id_dh']);
+	}
+}
+function dir$es61HiddenColumnName(p, FieldCode, Request, FieldName, flag){
+	if (flag) {
+
+		const value = p.valForm(FieldCode);
+		if (value !== '') {
+			p.request(Request, '', FieldCode);
+			p.find(`.control-label.${FieldName}, .input-field.${FieldName}`).css("display", "block");
+		} else {
+			p.valForm(FieldName, '', true);
+			p.find(`.control-label.${FieldName}, .input-field.${FieldName}`).css("display", "none");
+		}
+
+	} else {
+
+		var fields = ['ma_kh', 'ma_kh_s', 'ma_kh_g', 'ma_kh_n', 'ma_hang', 'ma_dl', 'ma_noi_di', 'ma_noi_den', 'ma_noi_dodong', 'ma_noi_giaonhan'];
+		fields.forEach((field, index) => {
+			const value = p.valForm(field);
+			const tenField = `ten_${field.replace('ma_', '')}`;
+			if (value == '') {
+				p.find(`.control-label.${tenField}, .input-field.${tenField}`).css("display", "none");
+			}
+		});
+	}
+  
+}
+function dir$es61DisabledMasterField(p){
+if (p.options.action !="NEW")
+ p.setDisabled(['so_ct','ngay_ct', 'ma_nt','ma_ngv','unit_id'], true);
+  
+}
+function dir$es61HiddenColumnByType(p){
+  var v = p.valForm('ma_ngv'), nt = p.valForm('ma_nt'), bc = p.options.struct.baseCurrency;
+  var date = new Date();
+  const mapping = {
+        1: 'FCL',
+        2: 'LCL',
+        3: 'AIR',
+        4: 'CTS',
+        5: 'OTH'
+  };
+  if(p.options.action == 'NEW') {
+  
+	if (mapping[v]) {
+        p.valForm('ma_ct_dh', mapping[v], true);
+	}
+  }
+}
+function dir$es61HiddenColumnByTran(p){
+	
+
+}
+function dir$es61GetSalesEmployee(p){
+	var makh = p.valForm('ma_kh');
+	if(p.options.action != "VIEW") {
+		if ( makh != "" ) p.request('get_EmployeeSales', '',['ma_kh'])
+		else p.valForm('ma_nv',"",true);
+	}
+}
+function dir$es61LoadDataQuote(p){
+	if (p.options.action != "NEW" ) {
+	
+		p.request('get_tongtien', '', 'id')
+
+	}
+}
+
+function dir$es61DisabledStatusByAction(p){
+  var o = p.jObject('status');
+  if (p.options.action != 'VIEW') o.find("[value=5],[value=6],[value=7],[value=9]").remove();
+}
+
+
+         ]]>
+    </text>
+  </js>
+
+<css>
+    <text>
+      <![CDATA[
+		.control-label.t_so_luong,.control-label.t_so_kien,.control-label.t_tong_trong,.control-label.t_tong_khoi,
+		.input-field.t_so_luong,.input-field.t_so_kien,.input-field.t_tong_trong,.input-field.t_tong_khoi,
+		.control-label.t_tl_ln, .control-label.t_mua, .control-label.t_ban, .control-label.t_tamung,.control-label.t_cl, .control-label.t_hoanung, .control-label.t_ln, .control-label.tl, .control-label.t_chiho, .control-label.t_thuho,
+		.input-field.t_tl_ln, .input-field.t_mua, .input-field.t_ban,.input-field.t_tamung, .input-field.t_hoanung, .input-field.t_ln, .input-field.t_cl, .input-field.t_chiho,.input-field.t_thuho
+		{
+			font-weight:bold;
+		}
+		.control-label.ma_noi_di,.control-label.ma_noi_den, .control-label.ma_kh, .control-label.so_ngay_vc, .control-label.ma_dl, .control-label.ma_hang, .control-label.ma_kh_n,
+		.control-label.ma_job, .control-label.ma_kh_s,.control-label.mbl_no, .control-label.book_no,.control-label.so_job,.control-label.ma_kh_g
+		{	
+			color: #499b98;
+		}
+		.input-field.status, .input-field.unit_id,.control-label.tt,.control-label.tt2,.control-label.tt3,.input-field.ma_gd
+		{
+			color: #ab6926;
+		}	
+		
+		.ma_phi,.tl_ban, .ma_cong, .tong_trong, .tong_khoi span {
+		  color: #ab6926;
+		}
+		.input-field.t_tl_ln,.input-field.t_ln
+		{
+			color: #499b98;
+		}
+		
+		.grid-input-field.ma_phi, .grid-input-field.tl_ban ,.grid-input-field.ma_cong,.grid-input-field.tong_trong,.grid-input-field.tong_khoi
+		{
+			color: #ab6926;	
+		}
+		
+		.tien_nt1, .gia1, .tien1, .tien_ln span, .gia_nt1
+		{
+			color: #499b98;
+		}
+		
+		.grid-input-field.tien_nt1, .grid-input-field.gia1, .grid-input-field.tien1, .grid-input-field.tien_ln, .grid-input-field.gia_nt1
+		{
+			color: #499b98;
+		}	
+		.modal-dialog-lg{min-width:960px!important;}
+		.col-fill-220{width:calc(100% - 240px);}
+		.col-fill-100{width:calc(100% - 120px);}
+
+		a { 
+			color: #499b98;
+			cursor: pointer;
+		}
+		a:hover { 
+			color: red;
+		}
+		
+      ]]>
+    </text>
+  </css>
+  <script>
+    &VoucherRequest;
+    &VoucherSaleRequest;
+		<!--Request tên Khách hàng-->
+		<request code="requestNameKH">
+			<text> <![CDATA[
+				SELECT ten_kh [!ten_kh] FROM dmkh WHERE ma_kh = @ma_kh	
+			]]> 
+			</text>
+		</request>
+		<request code="requestNameKHS">
+			<text> <![CDATA[
+				SELECT ten_kh [!ten_kh_s] FROM dmkh where ma_kh = @ma_kh_s
+			]]> 
+			</text>
+		</request>
+		<request code="requestNameKHG">
+			<text> <![CDATA[
+				SELECT ten_kh [!ten_kh_g] FROM dmkh where ma_kh = @ma_kh_g
+			]]> 
+			</text>
+		</request>
+		<request code="requestNameDL">
+			<text> <![CDATA[
+				SELECT ten_dl [!ten_dl] FROM vdmdaily where ma_dl = @ma_dl
+			]]> 
+			</text>
+		</request>
+		<request code="requestNameHT">
+			<text> <![CDATA[
+				SELECT ten_hang [!ten_hang] FROM vdmhangtau where ma_hang = @ma_hang
+			]]> 
+			</text>
+		</request>
+		<request code="requestNameKHN">
+			<text> <![CDATA[
+				SELECT ten_kh [!ten_kh_n] FROM dmkh where ma_kh = @ma_kh_n
+			]]> 
+			</text>
+		</request>
+		<!--Request tên Cảng-->
+		<request code="requestOrignName">
+			<text> <![CDATA[
+				SELECT ten_noi_di [!ten_noi_di] FROM vdmcangdi where ma_noi_di = @ma_noi_di
+			]]> 
+			</text>
+		</request>
+		<request code="requestDestinationName">
+			<text> <![CDATA[
+				SELECT ten_noi_den [!ten_noi_den] FROM vdmcangden where ma_noi_den = @ma_noi_den
+			]]> 
+			</text>
+		</request>
+		<request code="requestLoadingUnloadingName">
+			<text> <![CDATA[
+				SELECT ten_noi_dodong [!ten_noi_dodong] FROM vdmcangdodong where ma_noi_dodong = @ma_noi_dodong
+			]]> 
+			</text>
+		</request>
+		<request code="requestDeliveryReceiptName">
+			<text> <![CDATA[
+				SELECT ten_noi_giaonhan [!ten_noi_giaonhan] FROM vdmcanggiaonhan where ma_noi_giaonhan = @ma_noi_giaonhan
+			]]> 
+			</text>
+		</request>
+		<request code="so_job">
+			<text> <![CDATA[ exec st_get_voucher_number 'es61', @ma_job, @ngay_ct]]> </text>
+		 </request>
+		 <request code="get_EmployeeSales">
+				<text> <![CDATA[ select ma_nvbh as [!ma_nv] from dmkh where ma_kh = @ma_kh  ]]> </text>
+		 </request>
+		  <request code="get_tongtien">
+			<text> 
+				<![CDATA[  
+					DECLARE @tien_ban NUMERIC(16,2), 
+							@chi_ho NUMERIC(16,2),  
+							@tien_mua NUMERIC(16,2), 
+							@thu_ho NUMERIC(16,2), 
+							@tien_ln NUMERIC(16,2), 
+							@t_tl_ln NUMERIC(16,2)
+
+					SELECT @tien_mua = ISNULL(SUM(t_tieny2),0), @chi_ho = ISNULL(SUM(t_tienx2),0) FROM m72 WHERE id_dh = @id
+					
+					SELECT @tien_ban = ISNULL(SUM(t_tieny2),0), @thu_ho = ISNULL(SUM(t_tienx2),0) FROM m54 WHERE id_dh = @id
+					
+					SELECT @tien_ln = @tien_ban - @tien_mua
+
+					IF @tien_mua <> 0
+						SELECT @t_tl_ln = ISNULL(ROUND(((@tien_ln)/ABS(@tien_mua)) * 100,2),0)
+					ELSE
+						SELECT @t_tl_ln = 0
+
+					SELECT @tien_mua [!t_mua] , @chi_ho [!t_chiho],  @tien_ban [!t_ban], @thu_ho [!t_thuho], @tien_ln [!t_ln], @t_tl_ln [!t_tl_ln]
+				]]> 
+			</text>
+		  </request>
+		<request code="loadex">
+		<text>
+		  <![CDATA[
+				select a.ma_ct [!ma_ct_dhh],a.so_ct [!so_ct_dh], a.ma_job [!ma_job], a.so_job [!so_job_dh], a.hbl_no [!hbl_no], a.so_tk [!so_tk] from s61 a where id = @id_dh
+				
+		]]>
+		</text>
+	  </request>
+
+		  
+	<request code="GetExRateDetail">
+      <text>
+        <![CDATA[
+			select dbo.sf_GetExRate(@ma_nt, @ngay_ct) as #ty_gia
+        ]]>
+      </text>
+    </request>
+	
+    <query>
+      <text>
+        <![CDATA[
+if @action = 'EDIT' begin
+]]>&CheckUpdatingDeleting;<![CDATA[
+end
+select @@fields into #@@table from @@table a where [%whereFieldKey]
+[%updateRef]
+select * from #@@table
+
+declare @script nvarchar(4000)
+if @action in ('EDIT', 'VIEW') exec ISWIFTStoreGetListFiles 'xfile', @id, '@@voucherCode', '', @script output
+if @script is null set @script = ''
+
+if @action = 'NEW' begin
+  declare @ma_nk varchar(32), @ten_nk nvarchar(3000), @ngay_ct date, @so_ct varchar(32), @i_so_ct int, @unit_id int
+  select @ngay_ct = getdate(), @unit_id = @@unit
+  
+  
+]]>&VoucherNumberQuery;<![CDATA[
+  if @so_ct is null
+    select '' as [so_ct], 0 as [i_so_ct], @unit_id as [unit_id], '' as ma_nk, '' as ten_nk
+  else
+    select @so_ct as [so_ct], @i_so_ct as [i_so_ct], @unit_id as [unit_id], @ma_nk as ma_nk, @ten_nk as ten_nk
+end
+else select @script as script
+drop table #@@table
+         ]]>
+      </text>
+    </query>
+
+    <declare>
+      <text>
+        <![CDATA[
+declare @warning nvarchar(256), @dOldVoucherDate date, @dVoucherDate date, @nVoucherType tinyint, @strIds varchar(256), @q nvarchar(4000)
+set @warning = ''
+
+         ]]>
+      </text>
+    </declare>
+
+    &VoucherJSLoading;
+
+    <beforesave>
+      <text>
+        &VoucherNumberBeforeSave;
+		&JobNumberBeforeSave;
+		<![CDATA[
+		if @@admin = 0 and @status = 7 and not exists(select 1 from kbnguoiduyet y where y.user_id = @@userId and y.status = 1 and y.loai = 1 and @ma_nt = y.ma_nt) begin
+		  select '$notApproveRight' as message, 'status' as field
+		  return
+		end
+		]]>
+      </text>
+    </beforesave>
+
+    <deleting>
+      <text>
+        &CheckUpdatingDeleting;
+        <![CDATA[
+		
+select @dOldVoucherDate = ngay_ct, @dVoucherDate = ngay_ct, @nVoucherType = ma_ngv from es61 where id = @id
+        ]]>
+      </text>
+    </deleting>
+
+    <deleted>
+      <text>
+        <![CDATA[
+select @strIds = rtrim(@id)
+-- Áp dụng cho dữ liệu lớn
+
+---exec ISWIFTStoredDeleteDataWithKey 'ev61', @strIds, '', @dVoucherDate
+---exec ISWIFTStoredDeleteDataWithKey 'ev611', @strIds, '', @dVoucherDate
+
+        ]]>
+      </text>
+    </deleted>
+
+    <updating>
+      <text>
+
+        <![CDATA[
+select @dOldVoucherDate = ngay_ct from es61 where id = @id
+        ]]>
+      </text>
+    </updating>
+
+    <updated>
+      <text>
+        <![CDATA[
+update @@table set datetime2 = getdate(), user_id2 = @@userId, i_so_ct = @i_so_ct, so_ct = @so_ct where [%whereFieldKey]
+update dmttin set status = 0 from dmttin where id0 = rtrim(@id) and xgroup = '@@voucherCode'
+if @xfile <> '' update dmttin set status = 1, id0 = @id from dmttin where charindex(id, @xfile) > 0 and xgroup = '@@voucherCode'
+         ]]>
+      </text>
+    </updated>
+
+    <inserting>
+      <text>
+        <![CDATA[
+select @datetime0 = getdate(), @datetime2 = getdate(), @user_id0 = @@userId, @user_id2 = @@userId, @ma_ct = '@@voucherCode'
+exec ISWIFTStoredGetIdentityNumber '@@voucherCode', '@@table', @id output
+         ]]>
+      </text>
+    </inserting>
+
+    <inserted>
+      <text>
+        <![CDATA[
+if @xfile <> '' update dmttin set status = 1, id0 = @id from dmttin where charindex(id, @xfile) > 0 and xgroup = '@@voucherCode'
+]]>
+      </text>
+    </inserted>
+
+    <aftersave>
+      <text>
+        <![CDATA[
+select @strIds = rtrim(@id)
+if @action = 'NEW' set @dOldVoucherDate = @ngay_ct
+
+
+exec ISWIFTStoredIncreaseVoucherNo @ma_nk, @ngay_ct, '@@voucherCode', @i_so_ct, @so_ct, '@@table'
+select '' as message, @warning as warning, @id as [#id], @so_ct as [#so_ct], @ma_unit as [#ma_unit]
+]]>
+      </text>
+    </aftersave>
+  </script>
+
+  <messages>
+  	<message val="NumberVoucherExists">
+      <text v="&lt;span class='Highlight'&gt;Lưu ý:&lt;/span&gt; Mã và số đã tồn tại đã tự cập nhật" e="&lt;span class='Highlight'&gt;Warning:&lt;/span&gt; The tax code is already exists"/>
+    </message>
+      <message val="SoCtExists">
+      <text v="&lt;span class='Highlight'&gt;Lưu ý:&lt;/span&gt; Số chứng từ đã tồn tại trong đơn hàng" e="&lt;span class='Highlight'&gt;Warning:&lt;/span&gt; Number of documents that already exist in the order"/>
+    </message>
+	<message val="EmptyContainer">
+      <text v="Vui lòng nhập Container" e="Please Enter Congtainer" />
+    </message>
+    <message val="physicalRetrieve">
+      <text v="Chỉ xử lý nghiệp vụ sổ sách lấy dữ liệu từ thực tế" e="" />
+    </message>
+	 <message val="noDate">
+      <text v="Ngày hiệu lực đến không hợp lệ." e="Error Expiry Date."/>
+    </message>
+	<message val="notApproveRightEdit">
+      <text v="Không có quyền sửa/xóa đơn hàng đã duyệt ngoài mức được phân quyền" e="" />
+    </message>
+	<message val="notApproveRight">
+      <text v="Không có quyền duyệt đơn hàng" e="" />
+    </message>
+	 <message val="OnLyNew">
+      <text v="Chỉ thực hiện chức này ở trạng thái thêm mới." e="Only perform this function in the newly added state."/>
+    </message>
+	<message val="GetQuote">
+      <text v="Chỉ xử lý khi ở chế độ chào giá nhanh" e="Processing only when in quote mode" />
+    </message>
+	<message val="NewOrder">
+      <text v="Vui lòng chọn đơn hàng" e="Only fulfillment when the order has a quotation number" />
+    </message>
+  </messages>
+</dir>

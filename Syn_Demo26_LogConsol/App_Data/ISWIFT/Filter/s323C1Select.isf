@@ -1,0 +1,126 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonFilter.xml">
+  <!ENTITY VoucherExtendFields SYSTEM "..\Include\XML\VoucherExtendFields.xml">
+]>
+
+<dir id="s323C1Select" table="" height="" fieldKey="id" voucherCode="" dirViewType="Dialog" readOnly="true" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Chi tiết cảng được chọn" e="Port Details Selected"></title>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120"  >
+      <fields>
+       
+        <field name="unit_id" dataType="I" hidden="true" label="1" field="1">
+          <text v="Đơn vị" e="Unit"></text>
+        </field>
+		
+        <field name="ma_ttp" viewType="Lookup" disabled="true" label="1" field="1">
+			<text v="Khu vực" e="Area "></text>
+			<viewInfo lookupType="One" lookupId="dmttp" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_ttp" />
+		</field>
+		<field name="ten_ttp" allowBlank="true" label="1" disabled="true"  field="-" importWidth="250" importable="10">
+          <text v="Tên khu vực" e="Area Name"></text>
+        </field>
+		<field name="ma_qg" viewType="Lookup" label="1" field="1" operation="like" disabled="true">
+			<text v="Quốc gia" e="Country"></text>
+			<viewInfo lookupType="One" lookupId="dmquocgia" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_qg"  />
+		</field>
+		<field name="ten_qg" allowBlank="true" label="1" disabled="true"  field="-" importWidth="250" importable="10">
+          <text v="Tên quốc gia" e="Country Name"></text>
+        </field>
+		
+		<field name="xprocess" label="1" field="2" valueDefault="2" viewType="Combobox">
+          <text v="Xử lý" e="Process"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="Thêm vào chi tiết" e="Append To Detail"></text>
+              </option>
+              <option val="2">
+                <text v="Xóa hết chi tiết và thêm mới" e="Delete All Detail And Append New"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+      <field name="id" dataType="N" hidden="true" fieldType="PK" label="1" field="1"  >
+          <text v="ID" e="Code"></text>
+        </field>
+        
+      </fields>
+    </form>
+    <form tabPageIndex="1" gravity="MiddleLeft" height="350" columns="120,120,240" >
+      <text v="Chi tiết" e="Detail"></text>
+      <fields>
+        <field name="v311" label="" field="-" viewType="Grid">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+ <grids>
+    <grid id="v311" table="v311" fieldKey="id, line" order="id, line" allowFilter="true" readOnly="true" allowOrder="true">
+      <fields>
+		<field name="chon_yn" dataType="B" width="80" valueDefault="1" readOnly="false"  hidden="true">
+          <text v="Chọn" e="Check"></text>
+        </field>
+        <field name="ma_cang" width="100" allowBlank="false" viewType="Lookup" readOnly="false" >
+          <text v="Mã cảng" e="Port Code"></text>
+          <viewInfo lookupType="One" lookupId="vdmcangap" lookupKey="status=1 and hc_yn = 1 or kkh_yn =1" lookupCheck="1=1" lookupRef="ten_cang" lookupInfo="vdmcangap|ma_cang|ten_cang" />
+        </field>
+        <field name="ten_cang" width="250" fieldType="EX" inactivate="true" readOnly="true">
+          <text v="Tên cảng" e="Port Name"></text>
+        </field>
+		<field name="ma_ttp" width="100" allowBlank="false" viewType="Lookup" readOnly="false" hidden="true">
+          <text v="Mã khu vực" e="Fee Code"></text>
+          <viewInfo lookupType="One" lookupId="vdmcangap" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_ttp" lookupInfo="dmttp|ma_ttp|ten_ttp" />
+        </field>
+        <field name="ten_ttp" width="150" fieldType="EX" inactivate="true" readOnly="true" aliasName="b" join=" left join dmttp b on a.ma_ttp = b.ma_ttp ">
+          <text v="Khu vực" e="Area"></text>
+        </field>
+		<field name="ma_qg" width="100" allowBlank="false" viewType="Lookup" readOnly="false" hidden="true" >
+          <text v="Mã quốc gia" e="Fee Code"></text>
+          <viewInfo lookupType="One" lookupId="vdmcangap" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_qg" lookupInfo="dmquocgia|ma_qg|ten_qg" />
+        </field>
+        <field name="ten_qg" width="150" fieldType="EX" inactivate="true" readOnly="true" aliasName="c" join=" left join dmquocgia c on a.ma_qg = c.ma_qg">
+          <text v="Quốc gia" e="Contry"></text>
+        </field>
+      </fields>
+
+      <buttons>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[<enc>K0cLuCoHq0/BzB5ovZQZr8lTxlGeL3trYywTMPYeNQcVmXvqHssoE3EhoF6t0+NgzfwTSUQiWKwwIg2pfS1tuVWPsWDH5du0Ibq+LJ/Gnyscs2y9c0GMQax0z0BMqtkTD96g1GRbqa7pDsJJ2FQL39otuP0/M0f9ULfUJB1lPtPloS/SH9FPiUBp6752sS53aa1MCgtqB60lWyUaLpZ5q5dQtmrVxxoRWo9V/KriZTdgirXoWsXO/i9zbgycX3amk9uWV/kateqQBmC5ZEhUdPSUDj8zMiH9DDQ4F1B0/Pese+mY+2W8QhQJJ5scU32TqMCyTTKprBTDjd9hzP/zb+wfIOuSLaNtJm4O1jnQwsI=</enc>]]>
+          </text>
+        </query>
+      </script>
+
+    </grid>
+   
+  </grids>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>jTmDKfWfvUbRbaGEaIvCo1abhDHfpurDIv/fLmsaDuyVD1XkwMjvMKm4k26/2j7++PasOCRFdP7bWaGabtxcBrCWH68o3sunmPQoa7HaNvzbcwBtB/uA+8+FcyGMAYCn91NHaFcjUIEyeUU/MDUmAmLOkPykOZGvSBh5kZi+eRCtafMC4Qc4ItpCD0LoP047i/lNYENWTSG0TVP+ipzmuDmjGBk9aVTsBGEmn+R0Pv/b9GY4cyCW3JZO+qI+994nxrUv4jkNJA3rDcNzS5yP41oM9DEcFQ/hW/lxagmEdcqsKwRMWdRZSvFgSBN8W2lcxMR1GcL5uEQVV0CSDAlR9aMKPYAHAG4BFItgBxtMstj+HXNFceK45VBZvfSDQAN5zA33FcIGXW/i3HUfJbfHhkVBRwSFeww212IsrtcQS3Pska/9WMQ6tbvYYkOKC5g75XFfVN+GjBDqNxWxErhyW/ukFUYRGYgzSZMRXONi2o9E3uSV37dc2pLn3VH3swduehwA5IzUYP1Gr+3ZzkS7+SXUQHzfKd0KNchUSuCCdFUsvXLrjm3U9P7uK5+NwMgEq7bDvfDukuVo84tnmKnzkF78eIUMRByshhkFv0CTevZsJFa7sYsWT0Yo4/qIQ7LzlTtxG7D9iFveWrDSt8yab3D0QybKcKt0poGejB57Rj9zWrIKFJ8MfXhE5pGn2lFoUHSz8cDqqA5UdAfowuVa5aVD5NpY7YHR7bVRPnbLkIdxlMjb/q47+mZVfEVF+UDG1w2N2OpXeS0G/vepjqAcoYjVK1h/nf5Ugpmx7k4lt54WkcdmyhWhpYdQl87fiQ9AG5O2ZjwcaC0ni0KeV0jY8a7So30rNm0w2ThqADlwLAM=</enc>]]>
+    </text>
+  </js>
+  
+  <script>
+		<request code="ma_kh_request">
+			<text>
+			  <![CDATA[<enc>FTkFm4igxdrH0JOWCSE3pGHYC1WBe4eYZxuXqK1sQME=</enc>]]>
+			</text>
+		  </request>
+    
+  </script>
+  
+</dir>

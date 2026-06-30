@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridVoucher.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+]>
+
+<dir id="dmnvApprove" dirViewType="Grid" selectMultiple="Table" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Duyệt nhân viên nghỉ việc" e="Approve employees leaving"></title>
+  <subtitle v="Xử lý &lt;b&gt;%s&lt;/b&gt; phiếu yêu cầu cấp phát tài khoản mail" e="&lt;b&gt;%s&lt;/b&gt; application for grant of tools and tools"></subtitle>
+
+  <grids>
+    <grid table="dmnv" fieldKey="ma_nv" order="ma_nv desc" key="status = 1" allowFilter="true" allowOrder="true">
+      <fields>
+		<field name="unit_id" hidden="true" dataType="I" width="120" >
+          <text v="Đơn vị" e="Unit ma_nv"></text>	
+        </field>	
+        <field name="ngay_bd_lv" width="120" dataType="D">
+          <text v="Ngày bắt đầu lv" e="Voucher Date"></text>
+        </field>
+		
+	
+        <field name="ma_nv" width="120" fieldType="PK" format="0" hidden="false" >
+          <text v="Mã nhân viên" e="Employee Code"></text>
+        </field>
+        <field name="ten_nv" width="120" fieldType="EX">
+          <text v="Tên nhân viên" e="Employee Name"></text>
+        </field>
+	
+        <field name="ma_unit" width="120" fieldType="EX" >
+          <text v="Đơn vị" e="Unit"></text>
+        </field>
+
+      </fields>
+
+      <buttons>
+        <button id="approve">
+          <text v="Duyệt" e="Approve"></text>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="find">
+          <text v="$FindToolbar" e="$FindToolbar"></text>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="refresh">
+          <text v="$RefreshToolbar" e="$RefreshToolbar"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join sysunit b on a.unit_id = b.unit_id ', 'b.ma_unit', '@@key', '', @@filterKey, '', @pageIndex, 0, @@admin, @@userId
+drop table #unitright
+			]]>
+          </text>
+        </query>
+
+        <finding>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000), @strDetailKey nvarchar(3000); set @strDetailKey = ''
+if @ma_nv <> '' set @strDetailKey = @strDetailKey + ' and x.ma_nv like N''' + dbo.ISWIFTFunctionReplaceSQLValue(@ma_nv) + '%'''
+
+set @strKey = 'ngay_bd_lv between ''' + convert(char(8), @ngay_ct1, 112) + ''' and ''' + convert(char(8), @ngay_ct2, 112) + ''' and ' + @strFinding + @strDetailKey
+if @@admin = 0 set @strKey = @strKey + ' and exists(select 1 from kbnguoiduyet y where y.user_id = @@userid and y.status = 1 and y.loai = 1 and a.ma_nt = y.ma_nt and (y.tien = 0 or a.t_tt_nt <= y.tien))'
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join sysunit b on a.unit_id = b.unit_id ', 'b.ma_unit', '@@key',@strKey, @@filterKey, '', @pageIndex, 0, @@admin, @@userId
+         ]]>
+          </text>
+        </finding>
+      </script>
+
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$dmnvApprove(f){
+  this.constructor(f);
+}
+grid$dmnvApprove.prototype = new DirEvent();
+grid$dmnvApprove.prototype.afterInit = function(renderType){
+  var p = this._dir;
+  if (p.options._status == 3 || p.options._status == 5 || p.options._status == 7) p.find(".toolbar-approve").attr('title', p.msg('approve'))
+  else if (p.options._status == 9) p.find(".toolbar-approve").attr('title', p.msg('undo'))
+  else p.find(".toolbar-approve").attr('title', p.msg('open'));
+  p.find(".toolbar-cancel").css("display", (p.options._status == 1)?"":"none")
+}
+grid$dmnvApprove.prototype.beforeButtonGridClick = function (ma_nv, gindex) {
+
+  var msg, p = this._dir, g = p.grid(gindex), dt = g.data, fees = p.selectedItems(), xstatus = p.options._xstatus;
+  switch (ma_nv) {
+
+    case 'approve':
+      msg = (xstatus == 3 || xstatus == 5 || xstatus == 7 )? p.msg('msg1'): (xstatus == 9)? p.msg('msg2'):p.msg('msg3');
+      if (fees.count() > 0)
+        $.question(msg, $.msg.get("QuestionTitle"), p, function (q, v) {
+          q._close();
+          if (v){
+            p.request('Approve', '', [["tblKeys", "T", fees.sqlval()], ['xstatus', 'I', xstatus]], function(pp, d, run){
+              if (run) {
+                p._refresh();
+                p.clearSelectedItems();
+              }
+            });
+          }
+        });
+      return false;
+      break;
+   
+    default:
+      break;
+  }
+  return true;
+}
+         ]]>
+    </text>
+  </js>
+  <css>
+    <text>
+		<![CDATA[
+		.table-bottom{
+			left: 0px!important;
+			height: calc(100% - 77px);
+			top: 0px;
+			position: relative;
+			margin-top: 27px;
+			clear: both;
+			border-bottom: 1px solid #ddd;
+		}
+		#content .dir{
+			position: relative !important;
+			height: 100%;
+		}
+
+		@media only screen and (max-width: 767px) {
+		  .table-bottom{
+			margin-top: 42px;
+			height: calc(100% - 92px);
+		  }
+		}
+		]]>
+    </text>
+  </css>
+  <script>
+    <request code="Approve" transaction="true">
+      <text>
+        <![CDATA[
+declare @deststatus int, @uid int, @dduyet date
+set @deststatus = case @xstatus when 5 then 9 else 9 end --else 9 - Huy thi tra ve duyet
+set @uid = case when @xstatus = 3 then @@userId when @xstatus = 5 then @@userId when @xstatus = 7 then @@userId else 0 end
+set @dduyet = case when @xstatus = 3 then getdate() when @xstatus = 5 then getdate() when @xstatus = 7 then getdate() else null end
+
+update dmnv set xstatus = @deststatus, user_id2 = @uid, datetime2 = @dduyet, ngay_kt_lv = @dduyet where ma_nv in (select ma_nv from @tblKeys)
+
+DECLARE @i AS INT = 1;
+DECLARE @count_row_stt INT;
+
+-- Tạo bảng tạm để lưu trữ dữ liệu từ #data với thêm cột row_stt
+SELECT *, ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS row_stt
+INTO #data_with_row
+FROM @tblKeys
+
+-- Đếm số lượng hàng trong #data_with_row
+SELECT @count_row_stt = COUNT(*) FROM #data_with_row;
+--update dmnv set xstatus = @deststatus, user_id_duyet = @uid, ngay_duyet = @dduyet, ngay_kt_lv = @dduyet where ma_nv in (select ma_nv from @tblKeys)
+WHILE @i <= @count_row_stt 
+BEGIN
+    DECLARE @ma_nv_del VARCHAR(32) = '';
+	SELECT @ma_nv_del = ma_nv FROM #data_with_row  WHERE row_stt = @i;
+    -- Gọi stored procedure truyền mã nv cần xóa vào
+    EXEC [ISWIFTStoredSplitGroupName] @ma_nv_del, ''
+    
+    -- Tăng giá trị của @i để lặp qua hàng tiếp theo
+    SET @i = @i + 1;
+END;
+DROP TABLE IF EXISTS #data_with_row;
+
+select '' as message, '$Processed' as toast
+        ]]>
+      </text>
+    </request>
+
+    &VoucherJSLoading;
+  </script>
+
+
+
+
+
+
+  <messages>
+    <message val="msg1">
+      <text v="Bạn có chắc chắn sẽ &lt;b&gt;duyệt&lt;/b&gt; các phiếu được chọn không?" e=""/>
+    </message>
+    <message val="msg2">
+      <text v="Bạn có chắc chắn sẽ &lt;b&gt;bỏ duyệt&lt;/b&gt; các phiếu được chọn trở về trạng thái [Chờ duyệt] không?" e=""/>
+    </message>
+    <message val="msg3">
+      <text v="Bạn có chắc chắn sẽ &lt;b&gt;bỏ đóng&lt;/b&gt; các phiếu được chọn trở về trạng thái [Đã duyệt] không?" e=""/>
+    </message>
+    <message val="close">
+      <text v="Hủy/đóng" e="Close"/>
+    </message>
+    <message val="approve">
+      <text v="Duyệt" e="Approve"/>
+    </message>
+    <message val="undo">
+      <text v="Bỏ duyệt" e="Undo"/>
+    </message>
+    <message val="open">
+      <text v="Duyệt" e="Open &amp; Approve"/>
+    </message>
+      <message val="inputTitle">
+      <text v="Nhập lý do hủy phiếu" e=""/>
+    </message>
+    <message val="reason">
+      <text v="Lý do" e="Reason"/>
+    </message>
+  </messages>
+</dir>

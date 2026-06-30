@@ -1,0 +1,679 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+  <!ENTITY DefaultButtonGridDetail SYSTEM "..\Include\XML\DefaultButtonGridDetail.xml">
+  <!ENTITY VoucherRequiredFields01 SYSTEM "..\Include\XML\VoucherRequiredFields03.xml">
+  <!ENTITY VoucherRequiredFields02 SYSTEM "..\Include\XML\VoucherRequiredFields04.xml">
+  <!ENTITY VoucherRequest SYSTEM "..\Include\XML\VoucherRequest.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+  <!ENTITY VoucherExtendFields SYSTEM "..\Include\XML\VoucherExtendFields.xml">
+
+  <!ENTITY VoucherExRateValid01 SYSTEM "..\Include\Script\VoucherExRateValid01.txt">
+  <!ENTITY VoucherExRateValid02 SYSTEM "..\Include\Script\VoucherExRateValid02.txt">
+  <!ENTITY VoucherNumberQuery SYSTEM "..\Include\Script\VoucherNumberQuery.txt">
+  <!ENTITY VoucherNumberBeforeSave SYSTEM "..\Include\Script\VoucherNumberBeforeSave.txt">
+
+  <!ENTITY VoucherCurrStockCreateTempTable SYSTEM "..\Include\Script\VoucherCurrStockCreateTempTable.txt">
+  <!ENTITY VoucherCurrStockInsertNewTempTable SYSTEM "..\Include\Script\VoucherCurrStockInsertNewTempTable.txt">
+  <!ENTITY VoucherCurrStockCalc SYSTEM "..\Include\Script\VoucherCurrStockCalc.txt">
+
+  <!ENTITY VoucherSaleRequest SYSTEM "..\Include\XML\VoucherSaleRequest.xml">
+  <!ENTITY VoucherSaleRequestGrid SYSTEM "..\Include\Script\VoucherSaleRequestGrid.txt">
+
+  <!ENTITY CheckUpdatingDeleting "
+  if exists(select 1 from s42 where id = @id and status in (6,7,9)) begin
+    select '$NotEditVoucherStatus' as message
+    return
+  end
+    ">
+]>
+
+
+<dir id="s42" table="s42" fieldKey="id" transaction="true" tryCatch="true" dirViewType="Dialog" dirObjectType="Voucher" voucherCode="BQ1" width="Large" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Báo giá dịch vụ" e="Quotation Services"></title>
+  <title0 v="Mới" e="New"></title0>
+  <title1 v="Sửa" e="Edit"></title1>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120" >
+      <fields>
+	  
+        <field name="ma_kh" allowBlank="true" viewType="Lookup" label="1" field="1"  hidden="false">
+          <text v="Mã khách hàng" e="Customer Code"></text>
+          <viewInfo lookupType="One" lookupId="dmkh" lookupKey="status = 1" lookupCheck="1=1" lookupRef="ten_kh" lookupInfo="dmkh|ma_kh|ten_kh" />
+        </field>
+        <field name="ten_kh" nextRow="false" fieldType="EX" readOnly="true" inactivate="true"  hidden="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+		
+				<field name="ma_noi_di" viewType="Lookup" label="1" field="1" allowBlank="false">
+					<text v="Nơi đi (*)" e="Origin"></text>
+					<viewInfo lookupType="One" lookupId="dmkhobai" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_noi_di" />
+				</field>
+				<field name="ten_noi_di" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="[150]"  aliasName="cast('' as nvarchar(4000)) as ">
+					<text v="" e=""></text>
+				</field> 	
+				<field name="ma_dk_gh" viewType="Combobox" valueDefault="" label="[120]" field="[70]" nextRow="false" >
+					<text v="Điều kiện giao hàng" e="Traffic term"></text>
+					<viewInfo>
+						<options query="select ma_bgn, ten_bgn%l from dmbgn where ma_ct = 'DK' and status = 1 order by stt">
+						</options>
+					</viewInfo>
+				</field>		
+				<field name="ma_noi_den" viewType="Lookup" label="1" field="1" allowBlank="false">
+					<text v="Nơi đến (*)" e="Destination"></text>
+					<viewInfo lookupType="One" lookupId="dmkhobai" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_noi_den" />
+				</field>
+				<field name="ten_noi_den" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="[150]" aliasName="cast('' as nvarchar(4000)) as ">
+					<text v="" e=""></text>
+				</field> 			
+				<field name="ma_dk_nh" viewType="Combobox" valueDefault="" label="[120]" field="[70]" nextRow="false">
+					<text v="Điều kiện nhận hàng" e="Traffic term"></text>
+					<viewInfo>
+						<options query="select ma_bgn, ten_bgn%l from dmbgn where ma_ct = 'DK' and status = 1 order by stt">
+						</options>
+					</viewInfo>
+				</field>			
+				<field name="ma_hang" viewType="Lookup" label="1" field="1" allowBlank="true"  >
+					<text v="Hãng vận chuyển (*)" e="Carrier code"></text>
+					<viewInfo lookupType="One" lookupId="dmhangtau" lookupKey="status = 1" lookupCheck="1=1" lookupRef="ten_hang" lookupInfo="dmhangtau|ma_hang|ten_hang" />
+				</field>
+				<field name="ten_hang" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+					<text v="" e=""></text>
+				</field> 
+
+				<field name="ma_dk_ngay" viewType="Combobox" valueDefault="" label="1" field="[200]" nextRow="false">
+					<text v="Thời gian khởi hành" e="Departure"></text>
+					<viewInfo>
+						<options query="select ma_bgn, ten_bgn%l from dmbgn where ma_ct = 'DAY' and status = 1 order by stt">
+						</options>
+					</viewInfo>
+				</field>	
+				 <field name="so_ngay_vc" label="[150]" field="[60]"  dataType="N" format="Amount" nextRow="false">
+				  <text v="T.gian v.chuyển (ngày)" e="Transit time (Days)"></text>
+				</field>
+				<field name="t2_yn" dataType="B" clientDefault="true" label="[40]" field="[40]" nextRow="true" inactivate="true" importable="30" >
+					<text v="Thứ 2" e="Monday"></text>
+				</field> 
+				  <field name="t3_yn" dataType="B" clientDefault="true" label="[40]" field="[40]" nextRow="false" inactivate="true" importable="30" >
+					<text v="Thứ 3" e="Tuesday"></text>
+				</field> 
+				<field name="t4_yn" dataType="B" clientDefault="true" label="[40]" field="[40]" nextRow="false" inactivate="true" importable="30" >
+					<text v="Thứ 4" e="Wednesday"></text>
+				</field> 
+				<field name="t5_yn" dataType="B" clientDefault="true" label="[40]" field="[40]"  nextRow="false" inactivate="true" importable="30" >
+					<text v="Thứ 5" e="Thursday"></text>
+				</field> 
+				<field name="t6_yn" dataType="B" clientDefault="true" label="[40]" field="[40]" nextRow="false" inactivate="true" importable="30" >
+					<text v="Thứ 6" e="Friday"></text>
+				</field> 
+				<field name="t7_yn" dataType="B" clientDefault="true" label="[40]" field="[40]" nextRow="false" inactivate="true" importable="30" >
+					<text v="Thứ 7" e="Saturday"></text>
+				</field> 
+				<field name="t8_yn" dataType="B" clientDefault="true" label="[60]" field="[40]" nextRow="false" inactivate="true" importable="30" >
+					<text v="Chủ nhật" e="Sunday"></text>
+				</field> 
+		
+				
+				<field name="ngay_hl" label="1" field="[120]" dataType="D" allowBlank="false" >
+					<text v="Ngày hiệu lực (*)" e="Effective date (*)"></text>
+				</field>
+				<field name="ma_cuoc" viewType="Combobox" valueDefault="" label="1"  nextRow="false" field="[180]" >
+					<text v="Loại cước" e="Prepaid / Collect"></text>
+					<viewInfo>
+						<options query="select ma_bgn, ten_bgn%l from dmbgn where ma_ct = 'LCC' and status = 1 order by stt">
+						</options>
+					</viewInfo>
+				</field>	
+				
+				<field name="ngay_hld" label="1" field="[120]" dataType="D" allowBlank="false" >
+					<text v="Hiệu lực đến (*)" e="Expiry date (*)"></text>
+				</field>
+				<field name="ma_dk_vc" viewType="Combobox" valueDefault="" label="1"  field="[180]" nextRow="false" >
+			<text v="Đi thẳng/Chuyển tải" e="Direct / Transit"></text>
+			<viewInfo>
+				<options query="select ma_bgn, ten_bgn%l from dmbgn where ma_ct = 'VT' and status = 1 order by stt">
+				</options>
+			</viewInfo>
+		</field>	
+				
+				
+		
+      
+      
+        <field name="dien_giai" label="1" rows="1" field="-">
+          <text v="Diễn giải" e="Memo"></text>
+        </field>
+        <field name="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+    </form>
+
+    <form gravity="TopRight" columns="120,120" >
+      <fields>
+        &VoucherRequiredFields01;
+        &VoucherRequiredFields02;
+		
+		
+      </fields>
+    </form>
+
+    <form tabPageIndex="1" gravity="MiddleLeft" height="320" columns="120,120,240" >
+      <text v="Chi tiết" e="Detail"></text>
+      <fields>
+        <field name="v42" allowBlank="false" label="" field="-" viewType="Grid">
+          <text v="Chi tiết" e="Detail"></text>
+        </field>
+      </fields>
+    </form>
+	
+	<form tabPageIndex="2" gravity="MiddleLeft" height="320" columns="120,120,240" >
+      <text v="Container" e="Container"></text>
+      <fields>
+        <field name="v42_3" allowBlank="false" label="" field="-" viewType="Grid">
+          <text v="Container" e="Container"></text>
+        </field>
+      </fields>
+    </form>
+	
+   <form tabPageIndex="8" gravity="MiddleLeft" height="320" columns="120,120,240" >
+      <text v="Cảng chuyển tải" e="Transit Port"></text>
+      <fields>
+        <field name="v42_1" allowBlank="false" label="" field="-" viewType="Grid">
+          <text v="Cảng chuyển tải" e="Transit Port"></text>
+        </field>
+      </fields>
+    </form>
+    
+	  <form tabPageIndex="9" gravity="MiddleLeft" height="320" columns="120,120,240" >
+      <text v="Nơi hạ Container" e="Drop off terminals"></text>
+      <fields>
+        <field name="v42_2" allowBlank="false" label="" field="-" viewType="Grid">
+          <text v="Nơi hạ Container" e="Drop off terminals"></text>
+        </field>
+      </fields>
+    </form>
+	
+    <!-- <form tabPageIndex="4" gravity="MiddleLeft" height="0"  hidden="true" columns="120,120,120,120" > -->
+      <!-- <text v="Thông tin khách hàng" e="Customer Info"></text> -->
+      <!-- <fields>   -->
+		 <!-- <field name="ong_ba" label="1" rows="1" field="-"> -->
+          <!-- <text v="Người liên hệ" e="Contact"></text> -->
+        <!-- </field> -->
+       
+        <!-- <field name="ma_dc" viewType="Lookup" label="1" field="1"> -->
+          <!-- <text v="Địa chỉ" e="Địa chỉ"></text> -->
+          <!-- <viewInfo lookupType="One" lookupId="dmdc" lookupKey="ma_kh in (![ma_kh]!, '') and status = 1" lookupCheck="ma_kh in (![ma_kh]!, '')" lookupRef="ten_dc" lookupInfo="dmdc|ma_dc|ten_dc"/> -->
+        <!-- </field> -->
+        <!-- <field name="ten_dc" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as "> -->
+          <!-- <text v="" e=""></text> -->
+        <!-- </field> -->
+        <!-- <field name="dia_chi" label="1" field="-"> -->
+          <!-- <text v="Địa chỉ" e="Address"></text> -->
+        <!-- </field> -->
+        <!-- <field name="ma_so_thue" label="1" field="-"> -->
+          <!-- <text v="Mã số thuế" e="Tax Code"></text> -->
+        <!-- </field> -->
+      <!-- </fields> -->
+    <!-- </form> -->
+
+    <form tabPageIndex="5" gravity="MiddleLeft" height="0" columns="120,120,120,120" >
+      <text v="Khác" e="Other"></text>
+      <fields>
+        <field name="ma_nvbh" clientDefault="true" viewType="Lookup" label="1" field="1" setype="1">
+          <text v="Mã nhân viên" e="Sale"></text>
+          <viewInfo lookupType="One" lookupId="dmnvbh" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_nvbh" lookupInfo="dmnvbh|ma_nvbh|ten_nvbh" />
+        </field>
+        <field name="ten_nvbh" clientDefault="true" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+		 <field name="ma_tt" viewType="Lookup" label="1" field="1">
+          <text v="Mã thanh toán" e="Credit Term"></text>
+          <viewInfo lookupType="One" lookupId="dmtt" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_tt" lookupInfo="dmtt|ma_tt|ten_tt" />
+        </field>
+        <field name="ten_tt" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+        <field name="ma_ptvc" viewType="Lookup" label="1" field="1">
+          <text v="Phương tiện v/c" e="Transportation"></text>
+          <viewInfo lookupType="One" lookupId="dmptvc" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_ptvc" lookupInfo="dmptvc|ma_ptvc|ten_ptvc" />
+        </field>
+        <field name="ten_ptvc" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+        <field name="ma_pttt" viewType="Lookup" label="1" field="1">
+          <text v="Ph/th thanh toán" e="Payment Methods"></text>
+          <viewInfo lookupType="One" lookupId="dmpttt" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_pttt" lookupInfo="dmpttt|ma_pttt|ten_pttt" />
+        </field>
+        <field name="ten_pttt" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+        <field name="ma_ptgh" viewType="Lookup" label="1" field="1">
+          <text v="Ph/th giao hàng" e="Delivery Methods"></text>
+          <viewInfo lookupType="One" lookupId="dmptgh" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_ptgh" lookupInfo="dmptgh|ma_ptgh|ten_ptgh" />
+        </field>
+        <field name="ten_ptgh" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+       
+      </fields>
+    </form>
+
+    <form tabPageIndex="6" gravity="MiddleLeft" height="0" columns="120,120,120,120" >
+      <text v="Tổng cộng" e="Total"></text>
+      <fields>
+        <field name="t_ck_nt" label="1" field="1" dataType="N" disabled="true" format="FCAmount" >
+          <text v="Tổng chiết khấu" e="Total Tax"></text>
+        </field>
+        <field name="t_ck" label="" field="1" nextRow="false" disabled="true" dataType="N" format="Amount" >
+          <text v="" e=""></text>
+        </field>
+        <field name="t_tc_tien_nt2" label="1" field="1" fieldType="EX" dataType="N" disabled="true" format="FCAmount" >
+          <text v="Tổng tiền hàng" e="Total Tax"></text>
+        </field>
+        <field name="t_tc_tien2" label="" field="1" nextRow="false" disabled="true" fieldType="EX" dataType="N" format="Amount" >
+          <text v="" e=""></text>
+        </field>
+        <field name="t_km_nt" label="1" field="1" fieldType="EX" dataType="N" disabled="true" format="FCAmount" >
+          <text v="Tổng tiền KM" e="Total Tax"></text>
+        </field>
+        <field name="t_km" label="" field="1" nextRow="false" disabled="true" fieldType="EX" dataType="N" format="Amount" >
+          <text v="" e=""></text>
+        </field>
+      </fields>
+    </form>
+
+	
+    <form tabPageIndex="7" gravity="MiddleLeft" height="0" columns="120,120,360" >
+      <text v="Đính kèm" e="Attach Files"></text>
+      <fields>
+        <field name="xfile" label="1" field="2" viewType="File" fieldType="EXParam">
+          <text v="Chọn files" e="Attach Files"></text>
+          <viewInfo fileFieldId0="id" fileGroup="BQ1" fileExtension="*" maxFileSize="10240" maxFileCount="10"></viewInfo>
+        </field>
+      </fields>
+    </form>
+
+    <form gravity="BottomLeft" columns="120,120,120,120,120" >
+      <fields>
+        <field name="t_so_luong" label="1" field="1" dataType="N" disabled="true" format="Qty" >
+          <text v="Tổng số lượng " e="Total Quatity"></text>
+        </field>
+        <field name="t_tien_nt2" nextRow="false" label="1" field="1" dataType="N" disabled="true" format="FCAmount" >
+          <text v="Tổng tiền" e="Total Amount"></text>
+        </field>
+        <field name="t_tien2" nextRow="false" label="" field="1" disabled="true" dataType="N" format="Amount" >
+          <text v="" e="Total Amount"></text>
+        </field>
+        <field name="t_thue_nt" blank="2" label="1" field="1" dataType="N" disabled="true" format="FCAmount" >
+          <text v="Tổng thuế" e="Total Tax"></text>
+        </field>
+        <field name="t_thue" label="" field="1" nextRow="false" disabled="true" dataType="N" format="Amount" >
+          <text v="" e="Total Tax"></text>
+        </field>
+       
+        <field name="t_tt_nt" nextRow="false" label="1" field="1" dataType="N" disabled="true" format="FCAmount" >
+          <text v="Tổng thanh toán" e="Total Amount"></text>
+        </field>
+        <field name="t_tt" label="" field="1" nextRow="false" disabled="true" dataType="N" format="Amount" >
+          <text v="" e=""></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  <grids>
+    <grid id="v42" table="v42" fieldKey="id, line" order="line" readOnly="false">
+      <fields>
+        <field name="id" foreignField="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+        <field name="line" foreignField="@@ROW" dataType="I" fieldType="PK" hidden="true">
+          <text v="Dòng" e="Line"></text>
+        </field>
+
+        <field name="ma_noi_ct" width="100" allowBlank="false" viewType="Lookup" readOnly="false" >
+          <text v="Mã phí" e="Fee"></text>
+          <viewInfo lookupType="One" lookupId="dmkhobai" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_kho" lookupInfo="dmkhobai|ma_noi_ct|ten_kho" />
+        </field>
+        <field name="ten_kho" width="250" fieldType="EX" inactivate="true" readOnly="true" aliasName="b" join=" left join dmkhobai b on a.ma_noi_ct = b.ma_noi_ct ">
+          <text v="Tên phí" e="Fee Name"></text>
+        </field>
+		
+       
+		 <field name="ma_dvt" width="100" allowBlank="false" viewType="Lookup" readOnly="false" >
+          <text v="Đvt" e="Unit"></text>
+          <viewInfo lookupType="One" lookupId="dmdvt" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_dvt" lookupInfo="dmdvt|dvt|ten_dvt" />
+        </field>
+        <field name="ten_dvt" width="0" fieldType="EX" inactivate="true" readOnly="true" aliasName="d.ten_dvt " join=" left join dmdvt d on a.ma_dvt = d.dvt ">
+          <text v="Tên đvt" e="Unit Name"></text>
+        </field>
+		
+		
+        <field name="so_luong" dataType="N" format="Qty" allowBlank="false" width="100" readOnly="false" >
+          <text v="Số lượng" e="Quantity"></text>
+        </field>
+        
+        <field name="gia_nt1" dataType="N" inactivate="true" format="FCPrice" width="100" readOnly="true" >
+          <text v="Giá chuẩn %s" e="%s Std.Price"></text>
+        </field>
+        <field name="gia_nt2" dataType="N" format="FCPrice" width="100" readOnly="false" >
+          <text v="Giá bán %s" e="%s Price"></text>
+        </field>
+        <field name="tien_nt2" dataType="N" format="FCAmount" width="100" readOnly="false" >
+          <text v="Doanh số %s" e="%s Amount"></text>
+        </field>
+        <field name="tl_ck" dataType="N" format="Rate" width="100" readOnly="false" >
+          <text v="Tl ck(%)" e="Dis.Rate"></text>
+        </field>
+        <field name="ck_nt" dataType="N" format="FCAmount" width="100" readOnly="false" clientDefault="true" >
+          <text v="Ch.khấu %s" e="%s Discount"></text>
+        </field>
+        <field name="thue_suat" dataType="N" format="0" width="100" readOnly="false" clientDefault="true" >
+          <text v="Thuế suất(%)" e="Tax"></text>
+        </field>
+        <field name="thue_nt" dataType="N" format="FCAmount" width="100" readOnly="false">
+          <text v="Thuế %s" e="%s Tax"></text>
+        </field>
+        <field name="gia1" dataType="N" format="Price" width="100" inactivate="true" readOnly="true" >
+          <text v="Giá chuẩn" e="Std.Price"></text>
+        </field>
+        <field name="gia2" dataType="N" format="Price" width="100" inactivate="true" readOnly="false" >
+          <text v="Giá bán" e="Price"></text>
+        </field>
+        <field name="tien2" dataType="N" format="Amount" width="100" inactivate="true" readOnly="false" >
+          <text v="Doanh số" e="Amount"></text>
+        </field>
+        <field name="ck" dataType="N" format="Amount" width="100" inactivate="true" readOnly="false">
+          <text v="Chiết khấu" e="Discount"></text>
+        </field>
+        <field name="thue" dataType="N" format="Amount" width="100" inactivate="true" readOnly="false">
+          <text v="Thuế" e="Tax"></text>
+        </field>
+      </fields>
+
+      <buttons>
+        <button id="add">
+          <text v="$AddToolbar" e="$AddToobar"></text>
+        </button>
+        <button id="delete">
+          <text v="$DeleteToolbar" e="$DeleteToolbar"></text>
+        </button>
+        <button id="copy">
+          <text v="$CopyToolbar" e="$CopyToolbar"></text>
+        </button>
+        <button id="paste">
+          <text v="$PasteToolbar" e="$PasteToolbar"></text>
+        </button>
+        <button id="moveup">
+          <text v="$MoveUpToolbar" e="$MoveUpToolbar"></text>
+        </button>
+        <button id="movedown">
+          <text v="$MoveDownToolbar" e="$MoveDownToolbar"></text>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[<enc>UEzm9ooGJcQPebJ46TY07w2pEor0I9yI1Vkdxek7P6Pqty4oNz/wWH/nwKNU9+BHakwVndfSmlQ8MFlR7UgGk0bsJeQH4H46EDtxW/6LavqD4ZBw+35y6CiEMqj72JNVT+NL6ine1jARaDYm5nbtojC1ARho/EfgA5U3quwbKoU=</enc>]]>
+          </text>
+        </query>
+      </script>
+
+    </grid>
+	
+	
+ 
+	<grid id="v42_3" table="v42_3" fieldKey="id, ma_ct" order="ma_ct" allowFilter="true" allowOrder="true" readOnly="false">
+       <fields>
+        <field name="id" dataType="I" foreignField="id" fieldType="PK" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+      <field name="ma_ct" foreignField="ma_ct" fieldType="PK" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+        <field name="ma_ttct" width="80" hidden="true" fieldType="PK" readOnly="true" >
+          <text v="Trạng thái" e="Status"></text>
+        </field>
+        <field name="ten_ttct" width="250" readOnly="true" inactivate="true" aliasName="b" >
+          <text v="Tên trạng thái" e="Status Name"></text>
+        </field>
+        <field name="a_view" dataType="B" width="80" readOnly="false" >
+          <text v="Xem" e="View"></text>
+        </field>
+        <field name="a_new" dataType="B" width="80" readOnly="false" >
+          <text v="Mới" e="New"></text>
+        </field>
+        <field name="a_edit" dataType="B" width="80" readOnly="false" >
+          <text v="Sửa" e="Edit"></text>
+        </field>
+        <field name="a_del" dataType="B" width="80" readOnly="false" >
+          <text v="Xóa" e="Delete"></text>
+        </field>
+        <field name="stt" dataType="I" aliasName="b" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+		
+							
+      <buttons>
+        <button id="refresh">
+          <text v="Hiện tất cả" e="Show All"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+	  
+      <script>
+        <query>
+          <text>
+            <![CDATA[<enc>xBSRQkO3VNQp/Hys2tF0SDo3LyKdvLX4XCvaRX4CVnEXsBPOyj+Cs0LZqRHJ5PDZxzB9sVXw+NrmZTb1eYsKvzAdRCgJR9I3vEQB4G8J86IwEAldCFQh4pb5iJdQXgkE9dPwWf494yp4mLCuV4w64Kapn0AatgEUYQuLWS6bH/hPqhVBopGrWNbvs7+WpBYQgRD6m+IYt7Q4c7S/NZrWDkDbAiePHUNXB8vy0REoivkde/TioI+n01ql5FdZOOzM0oOIzShkDBW5CynWHLsqg9fbkAXmwvF26eMX+dNas/+0TjXh+TUV8M/y4EL1/nkA</enc>]]>
+          </text>
+        </query>
+      </script>
+    </grid>
+	
+    <grid id="v42_1" table="v42_1" fieldKey="id, line" order="line" readOnly="false">
+      <fields>
+        <field name="id" foreignField="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+        <field name="line" foreignField="@@ROW" dataType="I" fieldType="PK" hidden="true">
+          <text v="Dòng" e="Line"></text>
+        </field>
+        <field name="ma_noi_ct" width="150" viewType="Lookup" readOnly="false" >
+          <text v="Mã cảng" e="Port Code"></text>
+          <viewInfo lookupType="One" lookupId="dmkhobai" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_noi_ct" lookupInfo="dmkhobai|ma_kho|ten_kho" />
+        </field>
+        <field name="ten_noi_ct" width="300" fieldType="EX" inactivate="true" readOnly="true" aliasName="b.ten_kho " join=" left join dmkhobai b on a.ma_noi_ct = b.ma_kho ">
+          <text v="Cảng chuyển tải" e="Transit Port Name"></text>
+        </field>
+		<field name="ghi_chu" width="350" >
+          <text v="Ghi chú" e="Note"></text>
+          </field>
+      </fields>
+		
+							
+      <buttons>
+        <button id="add">
+          <text v="$AddToolbar" e="$AddToobar"></text>
+        </button>
+        <button id="delete">
+          <text v="$DeleteToolbar" e="$DeleteToolbar"></text>
+        </button>
+        <button id="copy">
+          <text v="$CopyToolbar" e="$CopyToolbar"></text>
+        </button>
+        <button id="paste">
+          <text v="$PasteToolbar" e="$PasteToolbar"></text>
+        </button>
+        <button id="moveup">
+          <text v="$MoveUpToolbar" e="$MoveUpToolbar"></text>
+        </button>
+        <button id="movedown">
+          <text v="$MoveDownToolbar" e="$MoveDownToolbar"></text>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+      <script>
+        <query>
+          <text>
+            <![CDATA[<enc>Ksdg1NSGTQ6z+rFDTGXf05kHdTyDeoMQ/ljBn8O1YCFihRjf9iZmiCGCh1gbuaiIYNrNQgUCswPv6lYu8GKKCP6J9n+e4zUSiL0eiSvUmKO/GDOOl7kjNSMWeC8M3tynCWN4LDlI4UMnv5zT46W5GjCYxwoWvBt9Ghj0XzDOAiE=</enc>]]>
+          </text>
+        </query>
+      </script>
+    </grid>
+	 <grid id="v42_2" table="v42_2" fieldKey="id, line" order="line" readOnly="false">
+      <fields>
+        <field name="id" foreignField="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+        <field name="line" foreignField="@@ROW" dataType="I" fieldType="PK" hidden="true">
+          <text v="Dòng" e="Line"></text>
+        </field>
+        <field name="ma_noi_ha" width="150" viewType="Lookup" readOnly="false" >
+          <text v="Nơi hạ" e="Drop off terminals"></text>
+          <viewInfo lookupType="One" lookupId="dmkhobai" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_noi_ha" lookupInfo="dmkhobai|ma_kho|ten_kho" />
+        </field>
+        <field name="ten_noi_ha" width="300" fieldType="EX" inactivate="true" readOnly="true" aliasName="b.ten_kho " join=" left join dmkhobai b on a.ma_noi_ha = b.ma_kho ">
+          <text v="Nơi hạ container" e="Drop off terminals Name"></text>
+        </field>
+         <field name="ghi_chu" width="350" >
+          <text v="Hàng hóa sẵn sàng" e="Cargo ready time/date"></text>
+           </field>
+      </fields>
+		
+							
+      <buttons>
+        <button id="add">
+          <text v="$AddToolbar" e="$AddToobar"></text>
+        </button>
+        <button id="delete">
+          <text v="$DeleteToolbar" e="$DeleteToolbar"></text>
+        </button>
+        <button id="copy">
+          <text v="$CopyToolbar" e="$CopyToolbar"></text>
+        </button>
+        <button id="paste">
+          <text v="$PasteToolbar" e="$PasteToolbar"></text>
+        </button>
+        <button id="moveup">
+          <text v="$MoveUpToolbar" e="$MoveUpToolbar"></text>
+        </button>
+        <button id="movedown">
+          <text v="$MoveDownToolbar" e="$MoveDownToolbar"></text>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+      <script>
+        <query>
+          <text>
+            <![CDATA[<enc>GftLeFiPJGTY61MR1qOBuN6eGwPNw6hUnkiR9zbbg36/5etdAU6vJQcJmdUO7YCtnnk6yzPqHYtzZsKgA5ISLb8bleBPVzS+wpLZnCkBeJybJxU1GCf9rF4ZZBYZF7J8VB/60uxp469ZgRAyxcv/AeE23JWtR7IqrlnshNvy+wQ=</enc>]]>
+          </text>
+        </query>
+      </script>
+    </grid>
+  </grids>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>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</enc>]]>&VoucherSaleRequestGrid;<![CDATA[<enc>oFaQkjXTDmp7mx8mbepIAxMOpEjnW1dmaFHQCHSzZt2M042DjWnnro7PnX9f+I3AP5M20JuB7cshPOXdEOndWqRuhSxI7TcmJhuW85zt8nR/YV7O6h8hBHzO9U0VCYDqrOIqcnN6z6LcTi+vfs0nCtgOo+Q2mU3hEKtj/WA/BHqJ36s5FLQ8XOlkiPoa2sdG</enc>]]>&VoucherExRateValid01;<![CDATA[<enc>Z1jwpFbpqtvfed5U4xVQKHzpcvyc5aIaDIDz2Q5PkmCq+x3vFrs76aetS7CnIosuR21gSI6XDawva/B9AcZ02AybhOQkNHFRkfVpUw6gDkx1U7PvHA4l8amNBojzGazKqyTU/ZM2qkMbdISpn4L9k6QC4QXQiVeXpnOYMtyWbBFO7IXoM8q3rPMcUSpM62On8UOkwGIyhbge2LL1orjQFrXp2sDlmYU2vvggAmeX/5hLuA3ixayUxaheAPLRvwbkY8wooQ4l4ob0cXzw7tp97V0zrhm1HK7I2359jNF1CHc=</enc>]]>&VoucherExRateValid02;<![CDATA[<enc>YAdNb6o+oUDIj0MqqSGZbcaBoB2WIFv4n1uwpfIJrN8dyxDagumg5JFrxQFDpgk5zRumiVyQ2D6rtW6jZzXU7So0u4K2vwaWLmqJ+MIxM06LEDB4AT9nplxnThNSIPX6ALAnK1uNSmvy0MLfBERxs4uNNpnTt96M1dbSLoZJsRkOgHmT/3kIz+xPyVNt64XPfPvkKLkOjNk1cEWU74lzhiV+oEuV0kzAfP6nuQL8sKd+QABf0CVu3cYjbNoaz/nnUmvLtyqflneqXvSQe3KQBw9lFLV1PIuMJdHh02CuJqx54NfMgO+ZI10KsghR2rn1SSye+s8JuD9pngBBVv1VoIjePtnNqekLRzmfYJ9O5Rh8IGaZ+PV9oXWCDyiHbg5xIc11UlQ9YHOMwVAUVtKUKY++Nutu8PKeJAYp+6mk/4pQxtWwWUxY39okRSNtlc91roSKVPrJkAaYqwfpAl9obhp5eKLfoy099oiK2dWSkMa7EbPerxf8MsDL4wkBUgI5/3TrAf3wKsxta5AAeErfeHdTSSjBCbpZuXZZ3FTOARaWF4iOIVsS+9eHfLh/NYu65GuUftqpyIoMRWtlm9B3L/IYxDJIRDvf6oH6Io5P7g/iRWydBwI+LZgrgElBwymtudWB45CdpZ0a2nCqjUQBAK8DeEZL6yB4D8PDPsqEtHtHGVkmcAZtXy3soggDRuGZNmWKUCMs5hTblOf2hWQL8pupPcQKYnDFQQSMxN5pro5nNPqnkN1nccSqHsovrSei/HaySv129qVqnBFXpmJph3q2QISVpKiKrW3T0e/zcO56BHBZ+PkTy1V89dS1cbGnZVU+5Ymw/ENSG3gVkSKo5IITrhzJ2Vbqe2YCgBAABdketCcLNAOYOw0V7mUwg8Ua6IR5YExgwSUYFZj1UAavJJPtdf9RpDzcfovVx+aWfAdf263pXmohEvucUHgw1C05T4o8dqwLjT/gVq/IVyFX5bAdYndQsYWmKach7I03VRwoXrvLd+1Ur4MRuOTMk1s1zV3knBNhJnkFV1VLjwjMqy4msbUaWvkRNw6orWhrF7m2gmihM6WPZ6NEm8F31vrOLVlkSQAfVax17LoE+6ZA906oNURM8YKZcCwjBt1gXXH716GefY14uHfQ2AFkKjo2o1HGPSB21NeuiUFCoKunn9pJ4gt7lFPMY50PkjcZ3gC6HXg1Zjmw4foEupS571ckDUoW9x+DoZ3AmvNayxPUVYvazKGG6EB9MhcQ7lpdtbcKVNRTsICtdSx7IFnyu1lLcJsNrDbj7e0VdBcAkeXefkGeT0fp1MZ1TSK037qbF2YYqCIUtz8l+0++Dn+xZs7BBLe0WeT45ytrNWNOSKu+M6Kg5K578H2Q9+q6lzLnnxyJE1JVhpndH07pBhdVnVDTV/Bbn6yHRdB0Ik/tg4y0aHZ6N+ki8UEE2fs8JrpIvDTU+1GA2zPdJHZi5koQ46j5bCY2P2fiT5JC1DiU3juqmaj8ToOIIWCWerLlyoWv+d0cXgsKsS31nJfoRrSngRLBZMGsT9c8gBr5OGOFDXDBM35JBXMytKLqFwl2BXVLBFxCkFsNoKI2HNjWz+tNI4Ehl7ZbIAcv31W5PAfagv1nN6YicFvLGDd9NN6bQ4FalXZzr4omn7IuDtuEGvEX/NJOycskkpgx9uLur5IMc/jKAQxsf/QE5NnUGmeBw2+w/sKYSfZuBoa5w/PwLG8DDpR4dGlH0TEXC12keP5aoTIhYQ==</enc>]]>
+    </text>
+  </js>
+
+  <script>
+    &VoucherRequest;
+    &VoucherSaleRequest;
+
+    <query>
+      <text>
+        <![CDATA[<enc>r07gHy2a1YsWBN5sJQoNxYa1sI4hSbyxaZPELeOK4RcruMCpSWfc9UthMqmOvYHTE2MipIQ+y/ONHqRuYxwMTw==</enc>]]>&CheckUpdatingDeleting;<![CDATA[<enc>t2Qblm/iKiSKIZpFhUih9XP26HzIDDPeD6n3eA8By4pgl/oQvea7dizviX+gPen/iMrWjB06aP3ThXTEZlPTmGtxz6kQFApWEX8tSwEknDGwPKEUmjVzWymrmA58sQ6PqkNqHx6xzc1OTx3W/zKk7bmN4iiyubmljMkdvNxOiyAvtbyv8Ajpsfq4HtioTPpD8cR0dn90Qb8E9nOmye6pcenRl09EfpkkVKb1XTI26xrsvLGuPMQ1dkrnd6zfYGEIaknyJMgLes1HmOqKMC4y/JGpioxrntDwxihQTxIkwl4YiDDz77sU7q4fG/gosWWVl/KtR6LncV1AqsM4lShaXjUojuPSNOiXpgpM6cJJWF8Pgs83gnX8wmiL1Pm4gPpgFTJJXDGVKCi6iGTKNhv7c/UhUtQLOtSyhQYHpgYc3Bo=</enc>]]>&VoucherNumberQuery;<![CDATA[<enc>+5mLMTNJcvZTJbBjCjbo+cIrPcfaGX7+KR00EEE3U1NtiuNYcGSxxXIYWnaNUSuqHkYOyALhgjz8xbZu31/xojKCwemqRN+7rjKu7hFd4/Gpa8QBU9zmlOs6VN38KPx5+FyWr1pRh/+Lyfh0vREcLHq0HaAUPRkRMwxlJ9Xij9fpvCChlIKX3ELUNoGN04PhBBZ8NcpdIM1rl3tBXL9r6w==</enc>]]>
+      </text>
+    </query>
+
+    <declare>
+      <text>
+        <![CDATA[<enc>hxQPm/hYhpvPifcenBxj7h7oN0snZYZljPmd/kTMe5whTFFwkDsDfoO5JwiPltwxLjPx0ikYFWniqwhGnBg2yIKR1GXkzLJhZhasObH3kRsMi+yMMT3AHG3z2B+SI1eCh/KK0L4RiaNQw5pWSMR6N/4K0NUT4Jasbv0dcsOCexc=</enc>]]>
+      </text>
+    </declare>
+
+    &VoucherJSLoading;
+
+    <beforesave>
+      <text>
+        &VoucherNumberBeforeSave;
+      </text>
+    </beforesave>
+
+    <deleting>
+      <text>
+        &CheckUpdatingDeleting;
+        <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOHo2m/I5r6vL/VnI32yTLjZo3g4lV17JTn1w4Idh5UQXELGRDhj3lfaPmenquxV6LH6mn6BPnLpaveuZTsye0WKftjCc0NaEr0qeoZMp9CQqT9nQdPAbTowDgbeJgsY1dQ==</enc>]]>
+      </text>
+    </deleting>
+
+    <deleted>
+      <text>
+        <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOHbMbHFxDiuf+Onfho6OBmyIudspApiXuaG59+8uLMckjnwnWzosYfwRgvQaj/YGnJ3oY4q9O3ThICmk3r8cubl2E0FhBf1CCf5NLn0dk/LSy52mlQVJi8qBiPIsUtRnnObybr+gerrCeWkgjZTuIis=</enc>]]>
+      </text>
+    </deleted>
+
+    <updating>
+      <text>
+        <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOHo2m/I5r6vL/VnI32yTLjY8ejKRS/cnXnUMMtEqL1MM6OZoO1RPoGtH5Er/TfbFdegZb1JNcXWbsbX2uQfuBZqSIU1L2F5s6Iq67wfZCK4q</enc>]]>
+      </text>
+    </updating>
+
+    <updated>
+      <text>
+        <![CDATA[<enc>ArurPA4yt4an7w7h9QL0RmqL9Zj9oRpzGQf0F/cns3IvpolVKnuljyreH4wA8QSzWnoIFOCR/WNftHaMvdd1aWHjeKKc38LCvp4LMQzdbhrfHV5vMwHoNRMTypn4J2euyYYS/IrT7apos8oIisCF2Qz8967stH8AXTPc6vUdBLywTWBOSlkKKO1DKTR1SlOMGXfIp7Hl5cW6dzCPajxVHByW+h7cLUjRsWexeeKaFN+znFvvN+lSTmGhrpFND+e9eMx1EQ/kmg+rbYNjlSixJlk2hAd6cgw7UjvNGppOibY=</enc>]]>
+      </text>
+    </updated>
+
+    <inserting>
+      <text>
+        <![CDATA[<enc>z1s4NkrNk+40z3uOtt5qcgjBOPYOzc+u7EaQcyfDObcxnFyoQqy6mMZGCZarMI4LSWp2P3/8eRlbzAG73r5Kulnr3XU9FzoZaiSs6K4ommATqb6GbtHXoTTeK790QdTK52hhuJpcl9ZGjbJ6cuMdEDyrFWidTTfvqUJkn5qDmFqdfxxjRdTWlVTCSLVUBLU5/J3K0kf53EvwOF/dPnLByA==</enc>]]>
+      </text>
+    </inserting>
+
+    <inserted>
+      <text>
+        <![CDATA[<enc>/wI7uhHcwMgy02w9veCLUfS+ddg3PPmAEH1Xys3qbjp8bwl1gb2/BZU9XnpyIc6pgaejHYIY7jjZkYku6aUwSE0HtohD7wRmdjulnsf1lozKidoTdS+p3CsPgZ8RERRrseqcR0L/4HOIf6CawGK9K2lsRwitjNEyitmMf3ZbHMg=</enc>]]>
+      </text>
+    </inserted>
+
+    <aftersave>
+      <text>
+        <![CDATA[<enc>mQ0HK1haV0E/VR6ARalucANa2lfGeIgvnLz1OCWSGKnJepodNh3P5s/C+gLn5xAGNdA5KdCn9tEuVMqbwXFUixshKlYuoG8e2cW51U8vppNwve3+gHTLsFoowolNskFZ8sJaUNlIl4Jd42A0htI4Ll9WowY2+5mmmSss7p02/u10mjyBmvCFsVu4Cv6jL/dgXLQbKAK75GW5XFKHN8PaxX0WluX/VF8K5ys+JzG/EFl6qBXh7N3Kei5Ng3qaP694X3Xi4j7X6wQ3txtteFcBYKtl5rb9UwxWzK32a3CL50wnwTy+kltzGcpXxYqAerQ3XXuSqPemasnWCwIzfTbyh0axIVJnl2CjRtW7DjJ/MgFwLNeHFstoY4774hyxW40YBE8tbsGduxhwzuC9bjXT8P3DWjUEave0saHG+AzjUdZeWlzSRQ2WFl+VCS1d4NtvjsdawVrGr+/M6WSvgqQnj+7GSpMpJnMEOI2ZXfMnoUJ7+qGKmursCV2dJXrVgddZ</enc>]]>
+      </text>
+    </aftersave>
+  </script>
+
+  <messages>
+    <message val="physicalRetrieve">
+      <text v="Chỉ xử lý nghiệp vụ sổ sách lấy dữ liệu từ thực tế" e="" />
+    </message>
+  </messages>
+</dir>

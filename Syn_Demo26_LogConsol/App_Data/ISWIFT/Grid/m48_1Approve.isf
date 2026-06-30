@@ -1,0 +1,158 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridVoucher.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+]>
+
+<dir id="m48_1Approve" dirViewType="Grid" selectMultiple="Table" voucherCode="CT0" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Duyệt đề nghị thanh toán theo tạm ứng" e="Approve Payment Request Against Advance"></title>
+  <subtitle v="Xử lý &lt;b&gt;%s&lt;/b&gt; tạm ứng" e="&lt;b&gt;%s&lt;/b&gt; Advance Orders"></subtitle>
+
+  <grids>
+    <grid table="m48" fieldKey="id" order="id desc" key="xstatus = 0 and ma_ngv in(1)" allowFilter="true" allowOrder="true">
+      <fields>
+		<field name="ma_ct" width="80">
+          <text v="Mã c/từ" e="Voucher Code"></text>
+        </field>
+		<field name="so_ct" width="0" link="V" >
+          <text v="Số c/từ" e="Voucher Number"></text>
+        </field>
+		<field name="ma_job" width="100" hidden = "false">
+          <text v="Mã" e="Job Code"></text>
+        </field>
+		<field name="so_job" width="100" >
+          <text v="Số" e="Job Number"></text>
+        </field>
+        <field name="ngay_ct" width="100" dataType="D">
+          <text v="Ngày c/từ" e="Voucher Date"></text>
+        </field>
+        <field name="ma_ngv" viewType="Combobox" valueDefault="" width="200" >
+          <text v="Loại phiếu chi" e="Voucher Type"></text>
+          <viewInfo>
+            <options query="select ma_ngv, ten_ngv%l from dmngv where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+        <field name="ma_nt" width="100" >
+          <text v="Mã ngoại tệ" e="Currency Code"></text>
+        </field>
+        <field name="dien_giai" width="250">
+          <text v="Diễn giải" e="Description"></text>
+        </field>
+        <field name="t_tien_nt" dataType="N" format="FCAmount" width="100">
+          <text v="Tổng tiền" e="Total Amount"></text>
+        </field>
+        <field name="status" viewType="Combobox" inactivate="true" width="150">
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options query="select ma_ttct, ten_ttct%l from dmttct where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+        <field name="unit_id" hidden="true" dataType="I" width="80" >
+          <text v="Unit ID" e="Unit ID"></text>
+        </field>
+        <field name="ma_unit" width="80" fieldType="EX" >
+          <text v="Đơn vị" e="Customer Name"></text>
+        </field>
+        <field name="id" dataType="N" fieldType="PK" format="0" hidden="true">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+
+      <buttons>
+        <button id="approve">
+          <text v="Duyệt" e="Approve"></text>
+        </button>
+        <button id="cancel">
+          <text v="Hủy" e="Close"></text>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="find">
+          <text v="$FindToolbar" e="$FindToolbar"></text>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="refresh">
+          <text v="$RefreshToolbar" e="$RefreshToolbar"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[<enc>vGhhx6UX2ukHmYI+roecmvkpcTu8WyDAXe6ey467lIg6chdIUIOsI8/uFwdjW6lE0GV9flyJ8moi7Vn0Aec33wVjkXJ1M5gm9Xo4tvXMHT01ZBVBvdwnCk6xGtJvaqYILCfqEKh819ZkSc2FZwY3Pmdn1Ev1vhXQjxYlkhDcFHeF5ddUGhSkZL/VlpYc/zSeENGIigmZZV7/iZGlamDD7AVjMr/rBO8k8jEpMwl5uqY=</enc>]]>
+          </text>
+        </query>
+
+        <finding>
+          <text>
+            <![CDATA[<enc>HLmPPAmnbxpqKPCnxNHezMGRrXDwjMhOi22ASl3FTGquym5Rwja+80JH3rOGDHkgXw7FR+6ALcgakrUFyQJgiBN6EusP7znTtqlUFnhPy2OS0uOrU6LKigDAriCsOscmXj3hQ2LJwkNzCEPO92rubUqipo38+lZ6qzdW++pX9eLpsxXhiJ+RZstYhoLl6U7nnyz8H6DlE2C8Hf+FyQBN7rxNFoXTxQssvmLkX2RFl6iSxsacPFt2pQ6/H/SS5CibFV2QTRMjEOU9uHDmCEhNyeFz90wWM8iiFYA1PMDuo9Q3HwVK3MWjg+YSkmLC0xCVZOpH+9Z/T8UKIFYccBOe6MUvs0ORHFaDB08V3BTQmpnYzR8L6ub7LRjj0tBPBO+ByrKdMnYSvu7q5p0PRo2runDdF5Ud+l8uev8FttIzYpXf8KgfMg6Qx5/T+fTq6q3bBC5m+yeOiEVS8TwlEDcXZuzcQw4WSjXXacFOtMaCtLiiWKlBT2vodGayB8aGIUj6rWTSwhbfgJlNICoYkx7gkG91wAhV2AR7b1oBqvooCgDLpUmr+iJ+gRZTtXTKH9MqHJOqFohxiLj1sjvUDaDF+g==</enc>]]>
+          </text>
+        </finding>
+      </script>
+
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[<enc>hMNpb+ya+hTY4Yu5t+qT3NFpUCTBR55r4gU4h42kNmjlTNb75Pg4TPToV8zJfQ1F5Ga5WHssLNYyxjwDZGL9kkae8Qf8BaGDEeMafkJ1J2EUWALY1yOV6f1NBzYYv9G6HTgwRuyNMP5j9YehYB1HewUXRE7YOpB3M20YE259bL1klLVW2tOf9C/k3xnRYj9l6hEowXcw9JddGptAIiEnqJyaK25CAaRI/DnYDeseTqqijrmmhUN6/ufS1/TuN3lyqryTaM/VOJDoS+yGCvMedgI1pyF1FXAi8S+Tqi3V75gqd1dGq7r+pts+e8oXGO0/FKro7LARv/w8ESXchUG8ctWkl0l4B3zX6Z+iw6GLUhrXl4Mfj7iBfEOUDXkibZZ57dJXmf6kKtgXW+WQzT2OQpmfz23mOSHtfEqSlBywlunzpfNzH15BZEtpcW8N+YTpfo+owXeRM8y4J2gDVEFOeDq/8FZF1lBRkOfAbYtdxURUKD69xJni9LVx0hbFEXiVpa53N2oSuhb2jzbCgh1R9pA/1AJGtfcm7wJdsXseh9yS2Yva0Sy9uNCINHP2zm+9fuP3y8cMXGi4gtxflGoZH2qBW2Ksaq+6ymisSYGlFGoi/ztQxd7Wq5nEaFEzRzq3QCZkf49VE3FXpP8cFQmrdSUH2pMhWpavyrUcoJ22LExt/6eIDv4XkXlShpc75AlOjMD0nCDPXBOscJH0nxpxPvbrpXKASg5uUWwi+8e1+bJgvTw1M+m3Q9/Hpp+Q3yJN3HvW0P7xcxUa63piDzulG2zLJvdAzGEVogOSpTcRN4X9Jl151+viTtWtbN8o5mOfvQn0Qz2CBTdWw5npr2sam7dCwemmVLdWJBjpQVnIXMXr/ECLkV0MF4gzeu9Co/scg8wXjI8hjsUDcQ4+t2HITudjl8bGp6n5Pk4LHWcrLFH1j/NybowgJepvtYvGzNEL</enc>]]>
+    </text>
+  </js>
+  <css>
+    <text>
+		<![CDATA[<enc>dfnT9ALQc8bNNRNNODv6ipjUJRxnE8SldWYBvvnvIxV6y0vDHgi++5gz+s8mtlEbxaQXTGjnRYjcOj2QtZUN2xc4zvaSd0JHmoIjW6x93fxALKNbvAdGbOEjwgGf4u6aBxO4XevTifLUDA01c1Y+/rO/P75GAPp+DW9PbgK85c2xyqJqBz3NI7aREzcCgDNIn+pb3Zy5cr1ptWzwD19z4Nm3pLK4N0gOyJxgDIThGPjrhD0fEy/CP/eQGnjn00+7yxrv2CXZnkLYgk1Wq1ckP3Nn6XQdvI8J3GGVQP7qbW+Fn3fGxn6XePqqF91qnR0E</enc>]]>
+    </text>
+  </css>
+  <script>
+    <request code="Approve" transaction="true">
+      <text>
+        <![CDATA[<enc>EydaXgvdsfNRMK6kHHulwskMQ1GxAd1NTYDyjM6hLdTnxFlrk+4mhnOirHl2zeqKM5Cwfhn6kEwZOv0R0nv92IhN3nUyTyK030v1h7N/695ySpRVKCgR+34VpERqvO5wfXz3LszLUSE+GAnrdDlK+oBCSXs+Wg06yDuSTfKSS4KK+dc8Rpj23hcSzgsr/t9BqXKCnY+pLySnL6SWFtECyiWHrZdKBalSaaGitI8HTcNjqjOSemoJ1DeRiv6t57qq0Xog2YRNxUZDC+QVbeyM46TjfLLJ2v0Ahs5mA89lAuM+521IE++J93iJmKyi1Ox0oa7rXRwbVOAndYEBGP1uh5rJ5zqN+MA232FJsl+3VEgNnFdI+AH+kKkcrmYlCFXMWgEWUnEPlNkNmf4zin2BWrzIXxNuKBwEQq2EddT9odiWj+F6PqTKIblEk0qlGkWhlnx4FhAzxLaOHlFUre8Ddlc1HpGulNtNgkGt0JqCEvf+klCbXOXrIHKabVE5DM4U5LF+XSAP2Swsni5M8g3P4Kj2JPYHfJYLIcLWst5dKKWPFUsJpOxAYlk07fSJMygmp6fVlQEm/Y42U6k6QSban0vz929lrjOoJd2yIKCQci8/1eB5JH/B7oZYJcLRr/xp6+ZmHBfXVuso5FavE9Xuo12R6PralirzglgffnpohVVYQPnalZDlXJ4+y87TKgiU8qAgWbr9Fh5JyKHxm9PK4iMHoMXRWEbP2BEhqboMlXhN2s6zjndnRwqm5Ll/jtdshtWbH8a0PhEaiZ2PG3O4bvEn8hntx9cGxt2gos3uDve74nSZrXimhMyR+lkfXOgr54OR+xcR1ZJW2wOYKTw9cNN7H/EiaXIwIkngs7vhcFQZVpcy7a38AGbqdJKYzzpea+WXBOs+b6Zb+/JLPb9XaniiaWEOhoAtFRK8NNk0UujuBHEr+8XbQvZ8sW/F9PZQldOFXriVRkhM3Pn6rEUJIDAATcWaznPfQa5mXJgppVNDO0jSXubcBvDf57iDJuXMRgCnzVucv1nRrESiTa4XCuWPaJ6FlwVBh5+ktcCVYcKd5XGt2F8Qj9Y7E+dJpXYukTRDgqTX7CqXK0wUx94EcY9AY3RnYfkrdE0NGw+tqtyBFwlHoE1SZdreDkzQqYxuTBCb6mbOn+m8VF3IcVZibFwlVYMZs1D5aknj7dF6My9ly5Ic/XArYnk6RObM+NFWIlmpJ6jCQQZ10RMrRFRL3miGi5F0MrV+BFTkkOCWMM04pyU2CqBCskKYlarzlo+PHPFQkrTOBG5pI1pvgT9fSjgi5pEEHlbviS1RhVUiWbnDusg1roWGhMprUbW/oquH8/iHWVGLGD4CFNFSpi9JwexsyiE4GuoIbaDGj+2o8Idlwfa9YAifQmew5BemNzzNjZomqDJTi4NITx4ShXsFXyrX6rWPySdo2chWbTdBAWrDoL4KezDXj/OIehLE6nU9LB1Wqdj77sgdZIgR74Q+53My9anH89T0Zma88yw266phX07AUsJ9hpiGPcU53d/kS9heDNDBsQdMl4L8Nk5/RFIpJczxCj1hf8kj4q3xXBTgvMhQSthBZHFXycDSJXO2IFNNr6S2XpzDUnYIOQPlJ6zI47mGdDBPS+f9EgFY+dsey/JaBLoLRA5soQK4+1Z2k/w3hwXAPVSQcCETP5BwoJRLL9BUcrd+fUEM4z7ueBQ=</enc>]]>
+      </text>
+    </request>
+    <request code="Close" transaction="true">
+      <text>
+        <![CDATA[<enc>0stItRL+1SeZHq72Ld0ClJsIkys7B5b2Qkm81L0W0XSajmaWH9B029K5Wrbz1RmGt1CpnAhTjwmExfoSC+9Cgu5jAc49gEbHdFZ+N/+dxoiZbCsGRiJapY5Omlr93CMZ1Yv6JEGMKDMIRIGmwcSPiDfhuq7YQPYz8tOUsjZ8vN7WWQjLOckkOZFvs+HpY9E73ItDQs3VZz0H93zzVtbQIY4is8+H4D+0pCK9BDc+QuzDMvqmGTS4UDk9EzaMJpCke/a63aGliQp6TyXcDpuEMS1qU+Mpx/loxhwyyboeHhcoKYasxGEIIb06NZF5EWCbHK+cN7P+rQccl293T3TJwg==</enc>]]>
+      </text>
+    </request>
+
+    &VoucherJSLoading;
+  </script>
+
+  <messages>
+    <message val="msg1">
+      <text v="Bạn có chắc chắn sẽ &lt;b&gt;duyệt&lt;/b&gt; các tạm ứng được chọn không?" e=""/>
+    </message>
+    <message val="msg2">
+      <text v="Bạn có chắc chắn sẽ &lt;b&gt;bỏ duyệt&lt;/b&gt; các tạm ứng được chọn trở về trạng thái [Chờ duyệt] không?" e=""/>
+    </message>
+    <message val="msg3">
+      <text v="Bạn có chắc chắn sẽ &lt;b&gt;bỏ đóng&lt;/b&gt; các tạm ứng được chọn trở về trạng thái [Đã duyệt] không?" e=""/>
+    </message>
+    <message val="close">
+      <text v="Hủy/đóng" e="Close"/>
+    </message>
+    <message val="approve">
+      <text v="Duyệt" e="Approve"/>
+    </message>
+    <message val="undo">
+      <text v="Bỏ duyệt" e="Undo"/>
+    </message>
+    <message val="open">
+      <text v="Bỏ đóng" e="Open &amp; Approve"/>
+    </message>
+      <message val="inputTitle">
+      <text v="Nhập lý do hủy tạm ứng" e=""/>
+    </message>
+    <message val="reason">
+      <text v="Lý do" e="Reason"/>
+    </message>
+  </messages>
+</dir>

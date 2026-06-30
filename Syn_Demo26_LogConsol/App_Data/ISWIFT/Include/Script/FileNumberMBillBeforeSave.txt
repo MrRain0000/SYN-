@@ -1,0 +1,26 @@
+﻿<![CDATA[
+IF @action = 'NEW'
+BEGIN
+    DECLARE @max_so_ct_p int, @so_ct_p_new varchar(32), @prefix varchar(32), @current_num int;
+    --so_ct_p : SEL25050001_001
+    -- Tách phần prefix (bỏ phần số sau dấu _ cuối cùng)
+    SET @prefix = LEFT(@so_ct_p, CHARINDEX('_', @so_ct_p))
+    SET @current_num =  CAST(RIGHT(@so_ct_p, LEN(@so_ct_p) - CHARINDEX('_', @so_ct_p)) AS INT)
+	
+    IF EXISTS (SELECT 1 FROM s61 WHERE so_ct_p = @so_ct_p AND id_mbill = @id_mbill) 
+    BEGIN
+		
+        -- Tìm số lớn nhất sau prefix
+        SELECT @max_so_ct_p = MAX(CAST(RIGHT(so_ct_p, LEN(so_ct_p) - CHARINDEX('_', so_ct_p)) AS INT))
+        FROM s61 
+        WHERE so_ct_p LIKE @prefix + '%' AND id_mbill = @id_mbill;
+        
+        -- Tạo số mới với định dạng 2 chữ số
+        SET @so_ct_p_new = @prefix + FORMAT(@max_so_ct_p + 1, '000')
+        
+        -- Gán kết quả
+        SELECT @so_ct_p = @so_ct_p_new, @warning = '$NumberFileExists';
+
+    END
+END
+]]>

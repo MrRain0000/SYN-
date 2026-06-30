@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Logistics Dashboard — FCL/LCL/AIR</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    .thin-scroll::-webkit-scrollbar{height:8px;width:8px}
+    .thin-scroll::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:8px}
+    .card{ @apply bg-white rounded-2xl p-5 shadow-sm ring-1 ring-slate-100 transition hover:shadow-lg; }
+    .badge{ @apply text-[10px] px-2 py-0.5 rounded-full font-medium; }
+    .kpi-title{ @apply text-sm font-medium text-slate-500; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+<section id="synDash_root" class="p-3 space-y-3 max-w-8xl mx-auto">
+
+  <!-- Header -->
+  <header class="bg-white rounded-2xl shadow p-5 flex flex-col items-between gap-3">
+    <div class="flex justify-between">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-semibold">
+        <span>Dashboard</span> <span class="opacity-60">Logistics</span>
+      </div>
+		<p class="text-slate-500">Đơn hàng · Báo giá · Doanh thu</p>
+    </div>
+
+    <!-- Filter -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 w-full lg:w-auto">
+      <div>
+        <label class="text-xs text-slate-500">Username</label>
+        <input id="synDash_username" type="text" disabled class="mt-1 w-full rounded-lg border-slate-200 bg-slate-50 text-slate-700 px-3 py-2"/>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Unit</label>
+        <input id="synDash_unit" type="text" disabled class="mt-1 w-full rounded-lg border-slate-200 bg-slate-50 text-slate-700 px-3 py-2"/>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Ngày bắt đầu</label>
+        <input id="synDash_startDate" type="date" class="mt-1 w-full rounded-lg border-slate-200 focus:ring-2 focus:ring-sky-400 px-3 py-2"/>
+      </div>
+      <div>
+        <label class="text-xs text-slate-500">Ngày kết thúc</label>
+        <input id="synDash_endDate" type="date" class="mt-1 w-full rounded-lg border-slate-200 focus:ring-2 focus:ring-sky-400 px-3 py-2"/>
+      </div>
+      <button id="synDash_filterBtn"
+        class="mt-6 col-span-1 sm:col-span-2 lg:col-span-1 flex items-center justify-center gap-2 rounded-lg px-4 py-2.5
+               bg-gradient-to-r from-sky-600 to-cyan-500 hover:from-sky-700 hover:to-cyan-600 text-white font-semibold shadow">
+        <span class="synDash-btn-text flex items-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 5h18M6 12h12M10 19h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Lọc
+        </span>
+        <span class="synDash-btn-spin hidden animate-spin inline-block w-4 h-4 border-2 border-white/60 border-t-white rounded-full"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Alert -->
+  <div id="synDash_alert" class="hidden rounded-xl border border-red-200 bg-red-50 text-red-700 px-4 py-2 text-sm"></div>
+
+  <!-- KPIs -->
+  <section class="grid grid-cols-1 md:grid-cols-4 gap-5">
+    <div class="bg-white rounded-2xl shadow p-5 flex flex-col">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-sky-600">
+          <div class="w-8 h-8 flex items-center justify-center rounded-full bg-sky-100">📦</div>
+          <span class="text-sm font-medium text-slate-500">FCL Chưa thực thi</span>
+        </div>
+      </div>
+      <div id="synDash_kpiPendingFCL" class="mt-3 text-4xl font-extrabold tracking-tight">0</div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-5 flex flex-col">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-emerald-600">
+          <div class="w-8 h-8 flex items-center justify-center rounded-full bg-emerald-100">📦📦</div>
+          <span class="text-sm font-medium text-slate-500">LCL Chưa thực thi</span>
+        </div>
+      </div>
+      <div id="synDash_kpiPendingLCL" class="mt-3 text-4xl font-extrabold tracking-tight">0</div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-5 flex flex-col">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-fuchsia-600">
+          <div class="w-8 h-8 flex items-center justify-center rounded-full bg-fuchsia-100">✈️</div>
+          <span class="text-sm font-medium text-slate-500">AIR Chưa thực thi</span>
+        </div>
+      </div>
+      <div id="synDash_kpiPendingAIR" class="mt-3 text-4xl font-extrabold tracking-tight">0</div>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-5 flex flex-col">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2 text-lime-600">
+          <div class="w-8 h-8 flex items-center justify-center rounded-full bg-lime-100">✅</div>
+          <span class="text-sm font-medium text-slate-500">Đơn hàng hoàn thành</span>
+        </div>
+      </div>
+      <div id="synDash_kpiCompleted" class="mt-3 text-4xl font-extrabold tracking-tight">0</div>
+    </div>
+  </section>
+
+  <!-- Charts -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Revenue -->
+    <article class="lg:col-span-6 bg-white rounded-2xl shadow p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold">Doanh thu theo dịch vụ</h3>
+      </div>
+      <div class="relative min-h-[320px]">
+        <canvas id="synDash_revenueChart" class="absolute inset-0"></canvas>
+      </div>
+    </article>
+
+    <!-- Quotes -->
+    <article class="lg:col-span-3 bg-white rounded-2xl shadow p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold">Báo giá theo tháng</h3>
+        <span id="synDash_quotesTotalBadge" class="text-xs font-medium bg-slate-100 text-slate-700 rounded-full px-2 py-0.5">0</span>
+      </div>
+      <div class="max-h-[320px] overflow-auto thin-scroll">
+        <table class="w-full text-sm">
+          <thead class="sticky top-0 bg-slate-50">
+            <tr class="text-left text-slate-500">
+              <th class="py-2 pr-2">Tháng</th>
+              <th class="py-2 pr-2 text-right">Số báo giá</th>
+              <th class="py-2 pl-2 text-right">Xu hướng</th>
+            </tr>
+          </thead>
+          <tbody id="synDash_quotesTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </article>
+
+    <!-- Conversion -->
+    <article class="lg:col-span-3 bg-white rounded-2xl shadow p-5 flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold leading-tight">Tỷ lệ chuyển đổi</h3>
+        <span id="synDash_overallCvrBadge" class="text-xs font-medium bg-sky-50 text-sky-700 rounded-full px-2 py-0.5">0%</span>
+      </div>
+      <div class="relative flex-1">
+        <canvas id="synDash_conversionChart" class="absolute inset-0"></canvas>
+      </div>
+      <p id="synDash_cvrCaption" class="mt-4 text-xs text-slate-500 text-center"></p>
+    </article>
+  </section>
+</section>
+
+<script>
+  const API = '/Main/Dashboard/GetDatabase.ashx';
+  const el = id => document.getElementById(id);
+  const VND = new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND',maximumFractionDigits:0});
+  function yyyyMmDd(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
+  function setLoading(on){const b=el('synDash_filterBtn');b.disabled=!!on;b.querySelector('.synDash-btn-text').classList.toggle('hidden',!!on);b.querySelector('.synDash-btn-spin').classList.toggle('hidden',!on);}
+  function showError(msg){const ab=el('synDash_alert');ab.textContent=msg||'Có lỗi khi tải dữ liệu.';ab.classList.remove('hidden');}
+  function hideError(){const ab=el('synDash_alert');ab.classList.add('hidden');ab.textContent='';}
+  function monthRangeList(sd,ed){if(!sd||!ed)return[];const s=new Date(sd+'T00:00:00'),e=new Date(ed+'T00:00:00');s.setDate(1);e.setDate(1);const arr=[];while(s<=e){arr.push(s.getFullYear()+'-'+String(s.getMonth()+1).padStart(2,'0'));s.setMonth(s.getMonth()+1);}return arr;}
+  function ensureSameMonthInputs(){const sdVal=el('synDash_startDate').value,edVal=el('synDash_endDate').value;if(!sdVal||!edVal)return;const s=new Date(sdVal+'T00:00:00'),e=new Date(edVal+'T00:00:00');if(s.getFullYear()===e.getFullYear()&&s.getMonth()===e.getMonth())return;const endOfMonth=new Date(s.getFullYear(),s.getMonth()+1,0);el('synDash_endDate').value=yyyyMmDd(endOfMonth);showError('Khoảng ngày chỉ được trong 1 tháng. Hệ thống đã đặt ngày kết thúc = cuối tháng của ngày bắt đầu.');setTimeout(hideError,2500);}
+
+  // default dates
+  const today=new Date(), firstDay=new Date(today.getFullYear(),today.getMonth(),1);
+  el('synDash_startDate').value=yyyyMmDd(firstDay);
+  el('synDash_endDate').value=yyyyMmDd(today);
+
+  // username/unit
+  let unitId='';
+  (function initUser(){
+    try{
+      let ui=(window.$&&$.localVal)?$.localVal('$USERINFO'):null;
+      if(!ui){const raw=localStorage.getItem('$USERINFO')||sessionStorage.getItem('$USERINFO');if(raw)ui=JSON.parse(raw);}
+      el('synDash_username').value=ui?.Items?.[2]||'ADMIN';
+      unitId=ui?.Items?.[9]||'';
+      if(unitId&&/^\d+$/.test(String(unitId))){
+        const url=new URL(API,location.origin);url.searchParams.set('q','select');url.searchParams.set('sql',`SELECT TOP 1 ten_unit FROM sysunit WHERE unit_id=${Number(unitId)}`);
+        fetch(url,{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.json():[]).then(rows=>{el('synDash_unit').value=(rows?.[0]?.ten_unit)||'';}).catch(()=>{el('synDash_unit').value='';});
+      }
+    }catch(e){}
+  })();
+
+  // Charts
+  const revenueChart=new Chart(el('synDash_revenueChart'),{
+    type:'bar',
+    data:{
+      labels:['FCL','LCL','AIR'],
+      datasets:[{
+        label:'Doanh thu (VND)',
+        data:[0,0,0],
+        borderWidth:1,
+        backgroundColor:['rgba(2,132,199,.2)','rgba(16,185,129,.2)','rgba(217,70,239,.2)'],
+        borderColor:['rgba(2,132,199,.7)','rgba(16,185,129,.7)','rgba(217,70,239,.7)'],
+        borderRadius:10,
+        maxBarThickness:48
+      }]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${VND.format(c.parsed.y||0)}`}}},
+      scales:{y:{beginAtZero:true,ticks:{callback:v=>VND.format(v).replace('₫','')}}}
+    }
+  });
+
+  // donut center text plugin
+  const centerText={id:'centerText',afterDraw(chart,_,opts){const text=opts?.text;const meta=chart.getDatasetMeta(0).data?.[0];if(!text||!meta)return;const {ctx}=chart;ctx.save();ctx.font='600 20px ui-sans-serif,system-ui';ctx.fillStyle='#0369a1';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,meta.x,meta.y);ctx.restore();}};
+  const conversionChart=new Chart(el('synDash_conversionChart'),{
+    type:'doughnut',
+    data:{labels:['Đã chuyển đổi','Chưa chuyển đổi'],datasets:[{data:[0,0],backgroundColor:['#0ea5e9','#f9a8d4'],borderWidth:0}]},
+    plugins:[centerText],
+    options:{
+		responsive:true,maintainAspectRatio:false,cutout:'65%',
+		plugins:{
+			legend:{
+				position:'bottom',
+				labels:{boxWidth:12}},
+				tooltip:{
+					callbacks:{label:c=>{const sum=c.dataset.data.reduce((a,b)=>a+b,0)||1;return ` ${c.label}: ${c.parsed} (${(c.parsed*100/sum).toFixed(1)}%)`;}}},centerText:{text:'0%'}}}
+  });
+
+  // Renderers
+  function renderPending(row){
+    el('synDash_kpiPendingFCL').textContent=row?.FCL||0;
+    el('synDash_kpiPendingLCL').textContent=row?.LCL||0;
+    el('synDash_kpiPendingAIR').textContent=row?.AIR||0;
+  }
+  function renderCompleted(row){el('synDash_kpiCompleted').textContent=row?.Total||0;}
+  function renderRevenue(row){
+    revenueChart.data.datasets[0].data=[Number(row?.FCL_Profit||0),Number(row?.LCL_Profit||0),Number(row?.AIR_Profit||0)];
+    revenueChart.update();
+  }
+
+  function renderQuotesByMonth(rows){
+    const tbody=el('synDash_quotesTableBody');tbody.innerHTML='';
+    const map={};(rows||[]).forEach(r=>map[r.ym]=Number(r.total)||0);
+    const months=monthRangeList(el('synDash_startDate').value,el('synDash_endDate').value);
+    let total=0, prev=null;
+    months.forEach(m=>{
+      const q=map[m]||0; total+=q;
+      const diff=prev==null?null:(q-prev);
+      const arrow = diff==null ? '' : (diff>0? '↗︎' : (diff<0 ? '↘︎' : '→'));
+      const cls   = diff==null ? 'text-slate-400' : (diff>0? 'text-emerald-600' : (diff<0? 'text-rose-600' : 'text-slate-500'));
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td class="py-2 pr-2">${m}</td>
+                    <td class="py-2 pr-2 text-right font-semibold">${q}</td>
+                    <td class="py-2 pl-2 text-right ${cls}">${diff==null?'-':`${arrow} ${Math.abs(diff)}`}</td>`;
+      tbody.appendChild(tr);
+      prev=q;
+    });
+    el('synDash_quotesTotalBadge').textContent=total;
+  }
+
+  function renderConversion(convRow,quotesRows){
+    const ordersF=Number(convRow?.Total_FCL||0),ordersL=Number(convRow?.Total_LCL||0),ordersA=Number(convRow?.Total_AIR||0);
+    const ordersTotal=ordersF+ordersL+ordersA;
+    const quotesTotal=(quotesRows||[]).reduce((s,r)=>s+(Number(r.total)||0),0);
+    const converted=Math.min(ordersTotal,quotesTotal);
+    const notConverted=Math.max(quotesTotal-converted,0);
+    conversionChart.data.datasets[0].data=[converted,notConverted];
+    const sum=converted+notConverted;const overall=sum?(converted*100/sum):0;
+    const txt=overall.toFixed(1)+'%';
+    el('synDash_overallCvrBadge').textContent=txt;
+    conversionChart.options.plugins.centerText.text=txt;
+    conversionChart.update();
+    el('synDash_cvrCaption').textContent=`Tổng báo giá: ${quotesTotal} · Đơn đã tạo: ${ordersTotal}`;
+  }
+
+  // Loader
+  async function loadAll(){
+    hideError();setLoading(true);ensureSameMonthInputs();
+    const sd=el('synDash_startDate').value,ed=el('synDash_endDate').value;
+    try{
+      const url=new URL(API,location.origin);url.searchParams.set('q','bundle');url.searchParams.set('sd',sd);url.searchParams.set('ed',ed);
+      const r=await fetch(url,{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw new Error('HTTP '+r.status);
+      const data=await r.json();
+      renderPending(data.pending||{});renderCompleted(data.completed||{});renderQuotesByMonth(data.quotesByMonth||[]);renderRevenue(data.revenue||{});renderConversion(data.conversion||{},data.quotesByMonth||[]);
+    }catch(e){console.error(e);showError('Không tải được dữ liệu từ server.');}finally{setLoading(false);}
+  }
+
+  el('synDash_filterBtn').addEventListener('click',loadAll);
+  el('synDash_startDate').addEventListener('change',ensureSameMonthInputs);
+  el('synDash_endDate').addEventListener('change',ensureSameMonthInputs);
+  window.addEventListener('load',loadAll);
+</script>
+</body>
+</html>

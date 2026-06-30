@@ -1,0 +1,922 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<report xmlns="urn:schemas-iswift:struct-report">
+  <query>
+    <text>
+      <![CDATA[
+declare @CargoDetail nvarchar (255), @idm numeric(19,0),@idh numeric(19,0)
+Select @idm = id_mbill, @idh =  id_hbill from m54 where id = @id
+set @CargoDetail = ''
+
+-- DEBIT NOTE--
+SELECT * INTO #cm54 FROM cttt20 WHERE id_tt IN (SELECT id FROM m54) AND ma_ct ='TT0'
+-- SUM tiền
+SELECT id_tt, SUM(tt) tt_thanhtoan, SUM(tt_nt) tt_nt_thanhtoan INTO #ttm54 FROM #cm54 WHERE id_tt = @id GROUP BY id_tt 
+--1
+-- MASTER PHIẾU BÁN --
+DECLARE @t numeric(19, 5)
+SELECT a.id, a.id_dh, a.unit_id, a.ma_ct, a.so_ct, a.so_ct_p, dbo.iswiftFunctionReadCurrency(a.ma_nt, a.t_tt_nt) as t_tt_in_word,
+	   a.t_sox_luong, a.t_tienx_nt2, a.t_tienx2, a.t_thuex_nt, a.t_thuex, a.t_ttx_nt, a.t_ttx, -- Tiền x là chi thu hộ
+	   a.t_soy_luong, a.t_tieny_nt2, a.t_tieny2, a.t_thuey_nt, a.t_thuey, a.t_tty_nt, a.t_tty, -- Tiền bán 										   
+	   a.t_so_luong, a.t_tien_nt2, a.t_tien2, a.t_thue_nt, a.t_thue, a.t_tt_nt, a.t_tt,		   -- Tiền tổng
+	   CONVERT(varchar(10), a.ngay_ct, 103) ngay_ct, ISNULL(a.mbl_no, '') mbl_no, ISNULL(a.hbl_no, '') hbl_no, 
+
+	   ISNULL(a.ma_tt, '') ma_tt, CONVERT(varchar(10), a.ngay_han_tt, 103) ngay_han_tt, ISNULL(a.ma_pttt, '') ma_pttt, ISNULL(a.dien_giai, '') dien_giai,
+	   ISNULL(b.ten_kh, '') ten_kh, ISNULL(b.dia_chi, '') dia_chi, ISNULL(b.ma_so_thue, '') ma_so_thue, ISNULL(b.nguoi_lh, '') nguoi_lh, a.reference,
+	   ISNULL(c.ten_tt, '') ten_tt,
+	   ISNULL(e.ten_pttt, '') ten_pttt,
+	   ISNULL(f.book_no, '') book_no,
+	   d.nickname
+	   --COALESCE(f.t_so_luong, g.t_so_luong) AS t_so_luong_cont
+INTO #m54 FROM m54 a WITH(NOLOCK)
+	LEFT JOIN dmkh b ON a.ma_kh = b.ma_kh
+	LEFT JOIN dmtt c ON a.ma_tt = c.ma_tt
+	LEFT JOIN sysuserinfo d ON a.user_id0 = d.user_id
+	LEFT JOIN dmpttt e ON a.ma_pttt = e.ma_pttt
+	LEFT JOIN ms61 f ON a.id_mbill = f.id
+WHERE a.id = @id
+SELECT * FROM #m54
+
+
+--2-- DETAIL PHIẾU BÁN -- TẤT CẢ PHÍ --
+SELECT a.id,
+ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) as stt, 
+ISNULL(a.ma_vt, '') ma_vt, ISNULL(a.ma_nt, '') ma_nt, ISNULL(a.ty_gia, 0) ty_gia, ISNULL(a.dvt, '') dvt, 
+ISNULL(a.so_luong, 0) so_luong, ISNULL(a.gia2, 0) gia2, ISNULL(a.gia_nt2, 0) gia_nt2, 
+ISNULL(a.tien2, 0) tien2, ISNULL(a.tien_nt2, 0) tien_nt2, ISNULL(a.thue_suat, 0) thue_suat,
+ISNULL(a.thue_nt, 0) thue_nt, ISNULL(a.thue, 0) thue, ISNULL(a.tt_nt, 0) tt_nt, 
+ISNULL(a.tt, 0) tt, ISNULL(a.so_hd, '') so_hd, ISNULL(a.dien_giai, '') dien_giai,	  
+ISNULL(b.ten_vt, '') ten_vt, ISNULL(b.ten_vt2, '') ten_vt2,
+-- Gộp ten_nh từ BG1, BG2, BG3
+ISNULL(
+    NULLIF(
+        CONCAT(
+            CASE WHEN nh1.ten_nh IS NOT NULL THEN nh1.ten_nh ELSE '' END,
+            CASE WHEN nh1.ten_nh IS NOT NULL AND (nh2.ten_nh IS NOT NULL OR nh3.ten_nh IS NOT NULL) THEN ', ' ELSE '' END,
+            CASE WHEN nh2.ten_nh IS NOT NULL THEN nh2.ten_nh ELSE '' END,
+            CASE WHEN nh2.ten_nh IS NOT NULL AND nh3.ten_nh IS NOT NULL THEN ', ' ELSE '' END,
+            CASE WHEN nh3.ten_nh IS NOT NULL THEN nh3.ten_nh ELSE '' END
+        ), ''
+    ), ''
+) AS ten_nh
+INTO #d54 FROM d54 a WITH(NOLOCK) 
+    LEFT JOIN dmvt b ON a.ma_vt = b.ma_vt
+    LEFT JOIN dmphi p ON a.ma_vt = p.ma_phi
+    LEFT JOIN dmnh nh1 ON p.nhom_bg1 = nh1.ma_nh AND nh1.ma_loai_nh = 'BG1'
+    LEFT JOIN dmnh nh2 ON p.nhom_bg2 = nh2.ma_nh AND nh2.ma_loai_nh = 'BG2'
+    LEFT JOIN dmnh nh3 ON p.nhom_bg3 = nh3.ma_nh AND nh3.ma_loai_nh = 'BG3'
+    WHERE a.id = @id
+SELECT * FROM #d54
+ 
+--3-- KHÔNG DÙNG NỮA (đã gộp vào --2--) --
+SELECT TOP 0 * INTO #d54_1 FROM #d54
+SELECT * FROM #d54_1
+
+--4-- CHI HỘ
+SELECT 
+ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) as stt, a.id, ISNULL(a.ma_vt, '') ma_vt, ISNULL(a.ma_ntx, '') ma_ntx, ISNULL(a.ty_giax, 0) ty_giax, ISNULL(a.dvt, '') dvt, 
+ISNULL(a.sox_luong, 0) sox_luong, ISNULL(a.giax2, 0) giax2, ISNULL(a.giax_nt2, 0) giax_nt2, ISNULL(a.tienx2, 0) tienx2, ISNULL(a.tienx_nt2, 0) tienx_nt2, 
+ISNULL(a.thuex_suat, 0) thuex_suat, ISNULL(a.thuex_nt, 0) thuex_nt, ISNULL(a.thuex, 0) thuex, ISNULL(a.ttx_nt, 0) ttx_nt, ISNULL(a.ttx, 0) ttx, ISNULL(a.so_hd, '') so_hd,
+ISNULL(a.dien_giai, '') dien_giai ,
+ISNULL(b.ten_vt, '') ten_vt, ISNULL(b.ten_vt2, '') ten_vt2
+INTO #f54 FROM f54 a WITH(NOLOCK)
+	   LEFT JOIN dmvt b ON a.ma_vt = b.ma_vt 
+WHERE a.id = @id
+SELECT * FROM #f54	
+
+--5-- CỘNG CHUỖI SỐ LƯỢNG, MÃ CÔNG, 
+-- Gom nhóm và tính tổng số lượng trước
+;WITH aggregated AS (
+    SELECT 
+        b.ma_cong,
+        SUM(CAST(b.so_luong AS INT)) AS tong_so_luong
+    FROM s61 a
+    LEFT JOIN v61 b ON a.id = b.id
+    LEFT JOIN m54 c ON a.id = c.id_hbill
+    WHERE c.id = @id
+    GROUP BY b.ma_cong
+)
+-- Kết quả nối chuỗi vào bảng tạm
+SELECT 
+    STRING_AGG(CAST(tong_so_luong AS VARCHAR) + 'x' + ma_cong, ', ') AS ma_cong
+INTO #ms61
+FROM aggregated;
+SELECT * FROM #ms61
+
+--6 Đơn hàng Master Bill
+
+SELECT @CargoDetail = '' 
+IF ISNULL(@idh,0) <> 0
+BEGIN
+	-- House
+SELECT a.id, id_hbill,
+	b.t_so_kien, b.t_so_luong, b.t_tong_trong, b.t_tong_khoi, b.t_tong_trong_cw, ISNULL(b.dien_giai2, '') dien_giai2,
+	d.hanh_trinh + d.hanh_trinh2 hanhtrinh, CONVERT(VARCHAR(10), d.ngay_hl, 103) + ' - ' + CONVERT(VARCHAR(10), d.ngay_hld, 103) AS ngay_hl_hld, d.ma_job + d.so_job ma_so_job,
+	CASE WHEN d.ma_ct = 'MFC' THEN 'FCL' WHEN d.ma_ct = 'MLC' THEN 'LCL' WHEN d.ma_ct = 'MAI' THEN 'AIR' ELSE '' END AS loai_van_chuyen,
+	ISNULL(e.ten_kien, '') ten_kien,
+	ISNULL(f.ten_noi_di, '') ten_noi_di,
+	ISNULL(g.ten_noi_den, '') ten_noi_den,
+	ISNULL(h.ten_tau, '') ten_tau
+	FROM m54 a
+	LEFT JOIN s61 b ON a.id_hbill = b.id
+	LEFT JOIN v61 c ON b.id = c.id
+	LEFT JOIN ms61 d ON a.id_mbill = d.id
+	LEFT JOIN dmkien e ON c.ma_kien = e.ma_kien
+	LEFT JOIN vdmcangdi f ON d.ma_noi_di = f.ma_noi_di
+	LEFT JOIN vdmcangden g ON d.ma_noi_den = g.ma_noi_den
+	LEFT JOIN dmtau h ON d.ma_tau = h.ma_tau
+	WHERE a.id = @id and a.id_hbill = @idh
+END
+ELSE
+BEGIN
+	-- Master
+	SELECT a.id, id_mbill,
+	b.t_so_kien, b.t_so_luong, b.t_tong_trong, b.t_tong_khoi, b.t_tong_trong_cw, ISNULL(b.dien_giai2, '') dien_giai2,
+	b.hanh_trinh + b.hanh_trinh2 hanhtrinh, CONVERT(VARCHAR(10), b.ngay_hl, 103) + ' - ' + CONVERT(VARCHAR(10), b.ngay_hld, 103) AS ngay_hl_hld, b.ma_job + b.so_job ma_so_job,
+	CASE WHEN b.ma_ct = 'MFC' THEN 'FCL' WHEN b.ma_ct = 'MLC' THEN 'LCL' WHEN b.ma_ct = 'MAI' THEN 'AIR' ELSE '' END AS loai_van_chuyen,
+	ISNULL(d.ten_kien, '') ten_kien,
+	ISNULL(f.ten_noi_di, '') ten_noi_di,
+	ISNULL(g.ten_noi_den, '') ten_noi_den,
+	ISNULL(h.ten_tau, '') ten_tau
+	FROM m54 a
+	LEFT JOIN ms61 b ON a.id_mbill = b.id
+	LEFT JOIN mv61 c ON b.id = c.id
+	LEFT JOIN dmkien d ON c.ma_kien = d.ma_kien
+	LEFT JOIN vdmcangdi f ON b.ma_noi_di = f.ma_noi_di
+	LEFT JOIN vdmcangden g ON b.ma_noi_den = g.ma_noi_den
+	LEFT JOIN dmtau h ON b.ma_tau = h.ma_tau
+	WHERE a.id = @id and a.id_mbill = @idm
+END
+
+DECLARE  @dtaptrung TABLE (id int, ma_nt VARCHAR(32), tien_nt2 NUMERIC(19,5));
+--8--TỔNG TIỀN THEO NGOẠI TỆ DETAIL OVERSEA - INTERNATIONAL
+SELECT a.id, a.ma_nt, SUM(a.tien_nt2) tien_nt2 INTO #d1 FROM #d54 a WHERE a.id = @id GROUP BY a.id, a.ma_nt
+SELECT * FROM #d1
+
+--9--TỔNG TIỀN THEO NGOẠI TỆ DETAIL LOCAL CHARGE
+SELECT a.id, a.ma_nt, SUM(a.tien_nt2) tien_nt2 INTO #d2 FROM #d54_1 a WHERE a.id = @id GROUP BY a.id, a.ma_nt
+SELECT * FROM #d2
+
+--10--TỔNG TIỀN THEO NGOẠI TỆ CHI HỘ
+ SELECT a.id, a.ma_ntx ma_ntx, SUM(a.tienx_nt2) tien_nt2 INTO #d3 FROM #f54 a WHERE a.id = @id  GROUP BY a.id, a.ma_ntx
+SELECT * FROM #d3
+
+--11--INSERT #f54 - #d54_1 FROM  #d54 TỔNG TIỀN THEO NGOẠI TỆ 
+INSERT INTO @dtaptrung (id, ma_nt, tien_nt2) SELECT * FROM #d1;
+INSERT INTO @dtaptrung (id, ma_nt, tien_nt2) SELECT * FROM #d2;
+INSERT INTO @dtaptrung (id, ma_nt, tien_nt2) SELECT * FROM #d3;
+SELECT id, ma_nt, SUM(tien_nt2) tien_nt2 FROM @dtaptrung GROUP BY id, ma_nt
+
+DROP TABLE #cm54, #ttm54, #m54, #d54, #d54_1, #f54, #ms61, #d1, #d2, #d3
+	
+		]]>
+   </text>
+ </query>
+ 
+ <forms>
+ 	
+	<form id="split" >
+	  <text v="-----------------PDF-----------------" e="-----------------PDF-----------------"></text>
+	</form>
+	<form id="022" fileName="m54_DB_01" fileType="rdlc" exportExt="pdf" image="pdf">
+	  <text v="Debit Note(.pdf)" e="Debit Note SEA FCL (.pdf)"></text>
+	</form>	
+	<form id="split" >
+	  <text v="----------------EXCEL-----------------" e="----------------EXCEL-----------------"></text>
+	</form>
+	<form id="070" fileName="m54_DB_FCL" fileType="rdlc" exportExt="xlsx" image="pdf">
+	  <text v="Debit Note(.xlsx)" e="Debit Note(.xlsx)"></text>
+	</form>	
+	
+	<!-- <form id="063" fileName="m54_LM_QT" fileType="rdlc" exportExt="xlsx" image="pdf"> -->
+	  <!-- <text v="Debit Note SEA LCL (.xlsx)" e="Debit Note SEA LCL (.xlsx)"></text> -->
+	<!-- </form> -->
+	<!-- <form id="066" fileName="m54_AM_QT" fileType="rdlc" exportExt="xlsx" image="pdf"> -->
+	  <!-- <text v="Debit Note AIR (.xlsx)" e="Debit Note AIR (.xlsx)"></text> -->
+	<!-- </form> -->
+ </forms>
+
+  <!-- Master -->
+  <fields>
+    <field name="title" type="C">
+      <text v="PHIẾU THANH TOÁN" e="QUOTATION"/>
+    </field>
+	<field name="title2" type="C">
+       <text v="DEBIT NOTE" e="DEBIT NOTE"/>
+    </field>
+    <field name="h_day" type="C">
+      <text v="Ngày" e="Date"/>
+    </field>
+    <field name="h_month" type="C">
+      <text v="tháng" e="Month"/>
+    </field>
+    <field name="h_year" type="C">
+      <text v="năm" e="Year"/>
+    </field>
+    <field name="h_so_ct" type="C">
+      <text v="Số đơn hàng: " e="Order no.: "/>
+    </field>
+    
+    <field name="h_kh" type="C">
+      <text v="Tên đại lý:" e="Agent name:"/>
+    </field>
+    <field name="h_noi_giao" type="C">
+      <text v="Nơi giao:" e="Delivery place:"/>
+    </field>
+	<field name="h_ong_ba" type="C">
+      <text v="Người liên hệ:" e="Contact:"/>
+    </field>
+	<field name="h_ds_cong" type="C">
+      <text v="Container " e="Container"/>
+    </field>
+	<field name="h_book_no" type="C">
+      <text v="Book No:" e="Prepaid / Collect:"/>
+    </field>
+	<field name="h_ma_hang" type="C">
+      <text v="Hãng tàu/ Đại lý:" e="Carrier/ Agent:"/>
+    </field>
+	<field name="h_so_ct_s61" type="C">
+      <text v="Số lô/ Chuyến:" e="BL:"/>
+    </field>
+	<field name="h_inv" type="C">
+      <text v="Invoice No.:" e="Invoice No.:"/>
+    </field>
+	<field name="h_credit" type="C">
+      <text v="Credit Term:" e="Credit Term:"/>
+    </field>
+	
+	<!--Thông tin liên hệ-->
+	<field name="h_company" type="C">
+      <text v="To:" e="To:"/>
+    </field>
+    <field name="h_address" type="C">
+      <text v="Địa chỉ/ Address:" e="Địa chỉ/ Address:"/>
+    </field>
+	<field name="h_nguoi_lh" type="C">
+      <text v="Contact:" e="Contact:"/>
+    </field>					
+	<field name="h_e_mail" type="C">
+      <text v="Email:" e="Email:"/>
+    </field>
+	<field name="h_dien_thoai" type="C">
+      <text v="Điện thoại:" e="Phone:"/>
+    </field>
+	<field name="h_ma_so_job" type="C">
+      <text v="Đơn hàng:" e="Job No.:"/>
+    </field>	
+	<field name="h_so_job" type="C">
+      <text v="Ref. No:" e="Ref. No:"/>
+    </field>
+	<field name="h_ngay_hantra" type="C">
+      <text v="Ngày hạn trả:" e="Due Date:"/>
+    </field>	
+	<field name="h_ngay_ct_s61" type="C">
+      <text v="Ngày:" e="Date:"/>
+    </field>	
+	<field name="h_ma_pttt" type="C">
+      <text v="H.thức thanh toán:" e="Payment Term:"/>
+    </field>
+	
+	
+	<field name="h_ma_so_job2" type="C">
+      <text v="Số hóa đơn:" e="Invoice No.:"/>
+    </field>	
+	<field name="h_ngay_ct2_s61" type="C">
+      <text v="Ngày hóa đơn:" e="Invoice Date:"/>
+    </field>	
+	<field name="h_ma_so_thue" type="C">
+      <text v="Ms thuế/ Tax Code:" e="Ms thuế/ Tax Code:"/>
+    </field>	
+	<field name="h_ms_thue" type="C">
+      <text v="Tax Code:" e="Tax Code:"/>
+    </field>	
+	<field name="h_address_db" type="C">
+      <text v="Address:" e="Address:"/>
+    </field>	
+	<field name="h_tt_nt" type="C">
+      <text v="Amount Cur" e="Amount Cur"/>
+    </field>	
+	<field name="h_routing" type="C">
+      <text v="ROUTING:" e="ROUTING:"/>
+    </field>	
+	<field name="h_bill" type="C">
+      <text v="BILL NO.:" e="BILL NO.:"/>
+    </field>
+	<field name="h_detail" type="C">		
+      <text v="Cargo details:" e="Cargo details:"/>
+    </field>	
+	<field name="h_sl" type="C">
+      <text v="QUANTITY" e="QUANTITY"/>
+    </field>
+	
+	<field name="h_ngay_hl_hld" type="C">
+      <text v="ETD / ETA:" e="ETD / ETA:"/>
+    </field>	
+	<field name="h_hbl_no" type="C">
+      <text v="House Bill:" e="House Bill:"/>
+    </field>
+	<field name="h_mbl_no" type="C">
+      <text v="Master Bill:" e="Master Bill:"/>
+    </field>	
+	
+	
+	
+	<field name="h_hwb" type="C">
+      <text v="HAWB No.:" e="HAWB No.:"/>
+    </field>
+	<field name="h_mwb" type="C">
+      <text v="MAWB No.:" e="MAWB No.:"/>
+    </field>
+	
+	<!--Thông tin chuyến hàng-->
+	<field name="h_hbl_mbl_no" type="C">
+      <text v="HBL/MBL:" e="HBL/MBL:"/>
+    </field>
+	<field name="h_ma_tau_chuyen" type="C">
+      <text v="Voyage:" e="Voyage:"/>
+    </field>	
+	<field name="h_ma_tau" type="C">
+      <text v="Vessel:" e="Vessel:"/>
+    </field>
+	
+	<field name="h_ma_noi_di" type="C">
+      <text v="Nơi đi: " e="Origin:"/>
+    </field>
+	<field name="h_ma_noi_den" type="C">
+      <text v="Nơi đến: " e="Destination:"/>
+    </field>
+	<field name="h_ngay_hl" type="C">
+      <text v="Ngày dự kiến đi:" e="Estimated Departure Date:"/>
+    </field>
+	<field name="h_ngay_hld" type="C">
+      <text v="Ngày dự kiến đến:" e="Estimated Arrival Date:"/>
+    </field>
+	<field name="h_dien_giai" type="C">
+      <text v="Ghi chú" e="Note"/>
+    </field>
+	<field name="h_ma_gd" type="C">
+      <text v="Giao dịch:" e="Transaction:"/>
+    </field>
+	<field name="h_ma_nt" type="C">
+      <text v="CUR" e="CUR"/>
+    </field>
+	<field name="h_ma_nv" type="C">
+      <text v="Nhân viên:" e="Employee:"/>
+    </field>
+	<field name="h_so_tk" type="C">
+      <text v="Số tờ khai:" e="Declaration Number:"/>
+    </field>
+	<field name="h_ty_gia" type="C">
+      <text v="RATE EX" e="RATE EX"/>
+    </field>
+	<field name="h_so_hd" type="C">
+      <text v="Số hóa đơn" e="Invoice number"/>
+    </field>
+	<field name="h_hbl" type="C">
+      <text v="Số BL:" e="BL No:"/>
+    </field>
+	<field name="h_chi_ho" type="C">
+      <text v="Pay On Behalf" e="Pay On Behalf"/>
+    </field>
+	<field name="h_t_tien_ch" type="C">
+      <text v="Pay On Behalf:" e="Pay On Behalf:"/>
+    </field>
+	<field name="h_tc_tien2" type="C">
+      <text v="Service:" e="Service:"/>
+    </field>	
+	<field name="h_kh_ut_truoc" type="C">
+      <text v="Khách hàng trả trước:" e="Customer advances:"/>
+    </field>
+	<field name="h_t_tien_cl" type="C">
+      <text v="Còn lại(thu/ trả):" e="Remaining (collect/pay):"/>
+    </field>
+	
+
+	<field name="h_inco" type="C">
+      <text v="Incoterm:" e="Incoterm:"/>
+    </field>	
+	<field name="h_bang_chu" type="C">
+      <text v="In Words:" e="In Words:"/>
+    </field>
+	<field name="h_ma_ptvc" type="C">
+      <text v="Mode of Transport:" e="Mode of Transport:"/>
+    </field>	
+	<field name="h_ma_hh" type="C">
+      <text v="Commodity:" e="Commodity:"/>
+    </field>	
+	<field name="h_other" type="C">
+      <text v="Other Information:" e="Other Information:"/>
+    </field>
+	
+	<!-- Detail - Thông tin -->
+	<field name="h_ma_kien" type="C">
+      <text v="Kiện hàng" e="Packages"/>
+    </field>
+	<field name="h_ma_cong" type="C">
+      <text v="Container" e="Container"/>
+    </field>
+	<field name="h_cont_no" type="C">
+      <text v="Số Cont" e="Cont No"/>
+    </field>
+	<field name="h_seal_no" type="C">
+      <text v="Số Seal" e="Seal No"/>
+    </field>
+	<field name="h_so_luong" type="C">
+      <text v="Qty" e="Qty"/> <!-- Số lượng	-->
+    </field>
+	<field name="h_ty_trong" type="C">
+      <text v="G.W(KGS)" e="G.W(KGS)"/>
+    </field>	
+	<field name="h_tong_trong_cw" type="C">
+      <text v="Chargeable Weight(CW):" e="Chargeable Weight(CW):"/>
+    </field>
+	<field name="h_ty_khoi" type="C">
+      <text v="VOL(CBM)" e="VOL(CBM)"/>
+    </field>
+	<field name="h_dien_giai_v" type="C">
+      <text v="Diễn giải hàng hóa" e="Description of Goods"/> <!-- Diễn giải hàng hóa	-->
+    </field>
+
+	
+	<!-- Detail - Thông tin Charge	-->		
+	<field name="h_ma_phi" type="C">
+      <text v="Description Items" e="Description Items"/>    <!--Diễn giải-->	
+    </field>
+	<field name="h_ma_cong" type="C">
+      <text v="Container" e="Container"/>
+    </field>
+	<field name="h_so_luong" type="C">
+      <text v="Số lượng" e="Quantity"/> <!-- Số lượng	-->
+    </field>
+	<field name="h_gia_nt2" type="C">
+      <text v="Đơn giá" e="Unit Price"/>
+    </field>
+	<field name="h_ma_nt_v" type="C">
+      <text v="Ngoại tệ" e="Cur."/> <!-- Ngoại tệ -->
+    </field>
+	<field name="h_tien_nt2" type="C">
+      <text v="Tiền" e="Bill Amount"/>
+    </field>
+	<field name="h_ma_dk_phi" type="C">
+      <text v="Loại phí" e="Fee Type"/>
+    </field>
+	<field name="h_thue_suat" type="C">
+      <text v="Thuế (%)" e="Tax (%)"/>
+    </field>
+	<field name="h_t_so_luong" type="C">
+      <text v="Quantity:" e="Quantity:"/>
+    </field>
+	<field name="h_tt" type="C">
+      <text v="Tổng tiền" e="Total"/>
+    </field>
+    <field name="h_ma_dk_vc" type="C">
+      <text v="Đi thẳng/Chuyển tải" e="Direct/Transit"/>
+    </field>
+	<field name="h_so_ngay_vc" type="C">
+      <text v="Số ngày vc" e="Transit time"/>
+    </field>
+	<field name="h_t_tien_nt2" type="C">
+      <text v="Tổng tiền" e="Total"/>
+    </field>
+	<field name="h_thue" type="C">
+      <text v="VAT" e="VAT"/>
+    </field>
+	<field name="h_t_tt" type="C">
+      <text v="Total:" e="Total:"/>
+    </field>
+	<field name="h_t_tytrong" type="C">
+      <text v="Gross Weight:" e="Gross Weight:"/>
+    </field>
+	<field name="h_t_tykhoi" type="C">
+      <text v="Volume Weight:" e="Volume Weight:"/>
+    </field>
+	<field name="h_t_tt" type="C">
+      <text v="Tổng tiền" e="Total"/>
+    </field>
+	<field name="h_dien_giai_v2" type="C">
+      <text v="NOTE" e="NOTE"/> <!--Ghi chú-->
+    </field>
+<!---->
+	<field name="h_ma_phil" type="C">
+      <text v="DESCRIPTION OF CHARGE " e="DESCRIPTION OF CHARGE "/>    <!--Diễn giải phí Local-->	
+    </field>
+	<field name="h_gia_nt2l" type="C">
+      <text v="UNIT PRICE" e="UNIT PRICE"/>
+    </field>	
+	<field name="h_ma_dvtl" type="C">
+      <text v="UNIT" e="UNIT"/>
+    </field>
+	<field name="h_ttl" type="C">
+      <text v="AMOUNT" e="AMOUNT"/> <!-- Tổng tiền -->
+    </field>
+
+	<!-- Detail - Thông tin Charge NEW	-->
+	<field name="h_charge_type" type="C">
+	  <text v="Charge Type" e="Charge Type"/>
+	</field>
+	<field name="h_item_name" type="C">
+	  <text v="Item Name" e="Item Name"/>
+	</field>
+	<field name="h_description" type="C">
+	  <text v="Description" e="Description"/>
+	</field>
+	<field name="h_calculated_by" type="C">
+	  <text v="Calculated By" e="Calculated By"/>
+	</field>
+	<field name="h_currency" type="C">
+	  <text v="Currency" e="Currency"/>
+	</field>
+	<field name="h_quantity" type="C">
+	  <text v="Quantity" e="Quantity"/>
+	</field>
+	<field name="h_tax_percent" type="C">
+	  <text v="Tax (%)" e="Tax (%)"/>
+	</field>
+	<field name="h_price" type="C">
+	  <text v="Price" e="Price"/>
+	</field>
+	<field name="h_amount" type="C">
+	  <text v="Amount" e="Amount"/>
+	</field>
+	<field name="h_total" type="C">
+	  <text v="TOTAL" e="TOTAL"/>
+	</field>
+	<field name="h_tax_total" type="C">
+	  <text v="TAX" e="TAX"/>
+	</field>
+	<field name="h_total_incl_tax" type="C">
+	  <text v="TOTAL (INCL. TAX)" e="TOTAL (INCL. TAX)"/>
+	</field>
+	<!--Debit note 2-->
+	
+	<field name="h_dien_giais" type="C">
+      <text v="Tên hàng" e="Goods Name"/>
+    </field>
+	<field name="h_book_nos" type="C">
+      <text v="Số Booking: " e="Booking No:"/>
+    </field>
+	<field name="h_cont_nos" type="C">
+      <text v="Số Cont: " e="Cont No:"/>
+    </field>
+	<field name="h_hbl_nos" type="C">
+      <text v="Số HBL: " e="HBL No:"/>
+    </field>
+	<field name="h_ty_trong" type="C">
+      <text v="Trọng lượng" e="Weight"/>
+    </field>
+	<field name="h_ty_khoi" type="C">
+      <text v="Khối lượng" e="Mass"/>
+    </field>
+	<field name="h_tong_cong" type="C">
+      <text v="Tổng cộng:" e="Total:"/>
+    </field>
+	
+	<!--Tag report SQL-->
+	<field name="h_bank_name" type="C">
+      <text v="Tên ngân hàng:" e="Bank Name:"/>
+    </field>
+	<field name="h_tax_code" type="C">
+      <text v="Số tài khoản:" e="Account No:"/>
+    </field>
+	<field name="h_tax_swift_code" type="C">
+      <text v="Swift Code:" e="Swift Code:"/>
+    </field>
+	<field name="h_so_hd" type="C">
+      <text v="Số hóa đơn" e="Invoice Number"/>
+    </field>
+
+
+<!-- Invoice to EXCEL-->
+	<field name="h_ngay_ct_inv" type="C">
+      <text v="Ngày hoá đơn" e="Invoice date"/>
+    </field>
+	<field name="h_ma_kh_inv" type="C">
+      <text v="Tên đơn vị mua hàng" e="Name of purchasing unit"/>
+    </field>
+	<field name="h_address_inv" type="C">
+      <text v="Địa chỉ" e="Address"/>
+    </field>
+	<field name="h_ma_so_thue_inv" type="C">
+      <text v="Mã số thuế" e="Tax code"/>
+    </field>
+	<field name="h_nguoi_lh_inv" type="C">
+      <text v="Người mua hàng" e="Buyer"/>
+    </field>
+	<field name="h_e_mail_inv" type="C">
+      <text v="Email" e="Email"/>
+    </field>
+	<field name="h_ma_httt_inv" type="C">
+      <text v="Hình thức thanh toán" e="Payments"/>
+    </field>
+	<field name="h_ma_nt_inv" type="C">
+      <text v="Loại tiền" e="Cur."/>
+    </field>
+	<field name="h_ty_gia_inv" type="C">
+      <text v="Tỷ giá" e="Exchange Rate"/>
+    </field>
+	<field name="h_ma_phi_inv" type="C">
+      <text v="Tên hàng hoá / dịch vụ" e="Name of goods/services"/>
+    </field>	
+	<field name="h_ma_dvt_inv" type="C">
+      <text v="Unit" e="Unit"/>  <!-- Đơn vị tính -->
+    </field>
+	<field name="h_so_luong_inv" type="C">
+      <text v="Số lượng" e="Quantity"/> <!-- Số lượng -->
+    </field>
+	<field name="h_gia_nt2_inv" type="C">
+      <text v="Unit Price" e="Unit Price"/> <!-- Đơn giá -->
+    </field>
+	<field name="h_tien_nt2_inv" type="C">
+      <text v="Thành tiền" e="Into money"/>
+    </field>
+	<field name="h_tien2_inv" type="C">
+      <text v="Tiền" e="Money"/>
+    </field>
+	<field name="h_thue_suat_inv" type="C">
+      <text v="% Thuế GTGT" e="% VAT"/>
+    </field>
+	<field name="h_thue_nt_inv" type="C">
+      <text v="VAT %" e="VAT %"/> <!-- Thuế GTGT -->
+    </field>
+	<field name="h_thue_inv" type="C">
+      <text v="Thuế GTGT quy đổi" e="VAT converted"/>
+    </field>
+	
+
+	
+	<!--Debit Note LCL-->
+	<field name="h_so_no" type="C">
+      <text v="NO" e="NO"/>
+    </field>
+	<field name="h_ngay_ct_db" type="C">
+      <text v="Ngày làm/chạy:" e="Departure Day:"/>
+    </field>
+	<field name="h_ghi_chu" type="C">
+      <text v="Note:" e="Note:"/>  	<!--Ghi chú-->
+    </field>
+	<!--Debit Note FCL-->
+	<field name="h_pol" type="C">
+      <text v="Port Of Loading:" e="Port Of Loading:"/>
+    </field>
+	<field name="h_pod" type="C">
+      <text v="Port Of Destination:" e="Port Of Destination:"/>
+    </field>
+	<field name="h_so_kien" type="C">
+      <text v="Số kiện" e="No. of Pkgs"/>
+    </field>
+	<field name="h_ten_kien" type="C">
+      <text v="Tên kiện" e="Package Name"/>
+    </field>
+	<field name="h_nt_rg" type="C">
+      <text v="Ngoại tệ" e="Cur."/> <!-- Ngoại tệ -->
+    </field>
+	<field name="h_tt_vnd" type="C">
+      <text v="Amount" e="Amount"/> <!-- Tổng VND -->
+    </field>
+	<field name="h_tt_non_vat" type="C">
+      <text v="Tổng tiền chưa thuế GTGT(VND)" e="Total non-VAT(VND)"/>
+    </field>
+	<field name="h_tt_vat" type="C">
+      <text v="Tổng thuế GTGT(VND)" e="Total VAT(VND)"/>
+    </field>
+
+	
+<!-- Thông báo đến Transship-->
+	<field name="h_stt" type="C">
+      <text v="No." e="No."/>
+    </field>
+	<field name="h_vandon" type="C">
+      <text v="Số vận đơn: " e="Số vận đơn: "/>
+    </field>	
+	<field name="h_vandon1" type="C">
+      <text v="House Bill of Lading" e="House Bill of Lading"/>
+    </field>	
+	<field name="h_vandon_air" type="C">
+      <text v="Vận đơn hàng không: " e="Vận đơn hàng không: "/>
+    </field>	
+	<field name="h_vandon_air1" type="C">
+      <text v="Master Airway bill" e="Master Airway bill"/>
+    </field>	
+	<field name="h_chuyen" type="C">
+      <text v="Tên Tàu/ Số Chuyến: " e="Tên Tàu/ Số Chuyến: "/>
+    </field>	
+	<field name="h_chuyen1" type="C">
+      <text v="Name of Vessel/ No.Voy" e="Name of Vessel/ No.Voy"/>
+    </field>	
+	<field name="h_chuyen_air" type="C">
+      <text v="Flight No.:" e="Flight No.:"/>
+    </field>	
+	<field name="h_chuyen_air1" type="C">
+      <text v="Flight" e="Flight"/>
+    </field>		
+	<field name="h_shipper" type="C">
+      <text v="Người gửi: " e="Người gửi: "/>
+    </field>	
+	<field name="h_shipper1" type="C">
+      <text v="Shipper" e="Shipper"/>
+    </field>		
+	<field name="h_sokien" type="C">
+      <text v="Số kiện: " e="Số kiện: "/>
+    </field>	
+	<field name="h_sokien1" type="C">
+      <text v="No of PCS" e="No of PCS"/>
+    </field>	
+	<field name="h_dien_giai_t" type="C">
+      <text v="Tên Hàng: " e="Tên Hàng: "/>
+    </field>	
+	<field name="h_dien_giai_t1" type="C">
+      <text v="Commodity" e="Commodity"/>
+    </field>	
+<!---->
+	<field name="h_vandon_h" type="C">
+      <text v="Vận đơn thứ cấp: " e="Vận đơn thứ cấp: "/>
+    </field>	
+	<field name="h_vandon_h1" type="C">
+      <text v="House Airway Bill" e="House Airway Bill"/>
+    </field>	
+	<field name="h_cont_seal_tbd" type="C">
+      <text v="Số Container/Seal" e="Số Container/Seal"/>
+    </field>	
+	<field name="h_cont_seal1_tbd" type="C">
+      <text v="Number of Container/Seal" e="Number of Container/Seal"/>
+    </field>
+	<field name="h_ma_noi_di_tbd" type="C">
+      <text v="Cảng gửi hàng: " e="Cảng gửi hàng:"/>
+    </field>	
+	<field name="h_ma_noi_di_tbd1" type="C">
+      <text v="Port Of Loading" e="Port Of Loading"/>
+    </field>	
+	<field name="h_trong_luong" type="C">
+      <text v="Trọng Lượng: " e="Trọng Lượng:"/>
+    </field>	
+	<field name="h_trong_luong1" type="C">
+      <text v="Gross Weight" e="Gross Weight"/>
+    </field>	
+	<field name="h_the_tich" type="C">
+      <text v="Thể Tích   M3" e="Thể Tích   M3"/>
+    </field>	
+	<field name="h_the_tich1" type="C">
+      <text v="Volume" e="Volume"/>
+    </field>	
+	<field name="h_the_tich_air" type="C">
+      <text v="K/L theo Thể Tích:" e="K/L theo Thể Tích:"/>
+    </field>	
+	<field name="h_the_tich_air1" type="C">
+      <text v="Volume Weight" e="Volume Weight"/>
+    </field>
+
+
+	<field name="h_ma_noi_den_tbd" type="C">
+      <text v="Cảng Dỡ Hàng: " e="Cảng Dỡ Hàng:"/>
+    </field>
+	<field name="h_ma_noi_den1_tbd" type="C">
+      <text v="Port Of UnLoading" e="Port Of UnLoading"/>
+    </field>
+
+	<field name="h_an" type="C">
+      <text v="(ARRIVAL NOTICE)" e="(ARRIVAL NOTICE)"/>
+    </field>
+	<field name="h_lan1" type="C">
+      <text v="Gửi lần 1" e="Send the first time"/>
+    </field>	
+	<field name="h_lan2" type="C">
+      <text v="Gửi lần 2" e="Send the second time"/>
+    </field>
+	<field name="h_t_tt_tbd" type="C">
+      <text v="Lump Sum" e="Lump Sum"/>
+    </field>
+	
+
+<!-- Thông báo đến -->
+	<!-- Master -->
+	<field name="title4" type="C">
+      <text v="THÔNG BÁO HÀNG ĐẾN" e="ARRIVAL NOTICE"/>
+    </field>
+	<field name="h_ma_job_tbd" type="C">
+      <text v="Số (No.): " e="No."/>
+    </field>
+	<field name="h_ma_kh_g_tbd" type="C">
+      <text v="Kính gửi/ To:" e="Kính gửi/ To:"/>
+    </field>
+	<field name="h_ma_kh_s_tbd" type="C">
+      <text v="Người gửi: " e="Shipper:"/>
+    </field>
+	<field name="h_ma_tau_tbd" type="C">
+      <text v="Tàu:" e="Vessel:"/>
+    </field>	
+	<field name="h_ma_tau2_tbd" type="C">
+      <text v="Máy bay:" e="Plane:"/>
+    </field>
+	<field name="h_hanh_trinh_tbd" type="C">
+      <text v="Chuyến:" e="Voyage:"/>
+    </field>
+	
+
+	<field name="h_ma_noi_dodong_tbd" type="C">
+      <text v="Nơi dỡ/đóng:" e="Final Destination:"/>
+    </field>
+	<field name="h_hbl_no_tbd" type="C">
+      <text v="Số HBL:" e="HBL No:"/>
+    </field>
+	
+	<field name="h_ngay_hld_tbd" type="C">
+      <text v="Ngày Tàu đến: " e="Ngày Tàu đến: "/>
+    </field>		
+	<field name="h_ngay_hld_air_tbd" type="C">
+      <text v="Đến Ngày: " e="Đến Ngày: "/>
+    </field>	
+	<field name="h_ngay_hld_tbd1" type="C">
+      <text v="ETA " e="ETA "/>
+    </field>
+	<!---->
+	<field name="h_ma_noi_giaonhan_tbd" type="C">
+      <text v="Cảng giao/nhận: " e="Final Destination:"/>
+    </field>
+	<field name="h_mbl_no_tbd" type="C">
+      <text v="Số MBL:" e="MBL No:"/>
+    </field>
+	<field name="h_ma_svc_tbd" type="C">
+      <text v="Loại:" e="Type:"/>
+    </field>	
+	
+	<field name="h_original_hbl_tbd" type="C">
+      <text v="HBL gốc: " e="Original HBL required:"/>
+    </field>
+	<field name="h_notice_tbd" type="C">
+      <text v="Thông báo hàng đến: " e="Notice of Arrival:"/>
+    </field>
+	<field name="h_recommendation_tbd" type="C">
+      <text v="Thư giới thiệu: " e="Recommendation Letter:"/>
+    </field>
+	
+	<!-- Detail -->
+	<field name="h_cont_no_tbd" type="C">
+      <text v="Số Cont" e="Cont No"/>
+    </field>
+	<field name="h_seal_no_tbd" type="C">
+      <text v="Số Seal" e="Seal No"/>
+    </field>
+	<field name="h_so_kien_tbd" type="C">
+      <text v="Số kiện" e="No.Q"/>
+    </field>
+	<field name="h_ma_kien_tbd" type="C">
+      <text v="Mã kiện" e="Package"/>
+    </field>
+	<field name="h_dien_giai_dt_tbd" type="C">
+      <text v="Mô tả hàng hoá" e="Description of Goods"/>
+    </field>	
+	<field name="h_tong_trong_cw_tbd" type="C">
+      <text v="Trọng Lượng(C.W)" e="Chargeable Weight(C.W)"/>
+    </field>
+	<field name="h_ty_trong_tbd" type="C">
+      <text v="Trọng lượng(KGS)" e="Gross Weight(KGS)"/>
+    </field>
+	<field name="h_ty_khoi_tbd" type="C">
+      <text v="Khối lượng(CBM)" e="Volume(CBM)"/>
+    </field>
+	
+	<!-- Detail 2-->
+	<field name="h_ma_phi_tbd" type="C">
+      <text v="DESCRIPTION" e="DESCRIPTION"/>
+    </field>
+	<field name="h_so_luong_tbd" type="C">
+      <text v="Quantity" e="Quantity"/>
+    </field>
+	<field name="h_gia_nt2_tbd" type="C">
+      <text v="Unit Price" e="Unit Price"/>
+    </field>
+	<field name="h_tien_nt2_tbd" type="C">
+      <text v="Amount" e="Amount"/>
+    </field>
+	<field name="h_ma_nt_tbd" type="C">
+      <text v="Ngoại tệ" e="Cur."/>
+    </field>
+	<field name="h_ma_dvt_tbd" type="C">
+      <text v="Unit" e="Unit"/>
+    </field>
+	<field name="h_thue_suat_tbd" type="C">
+      <text v="Tax %" e="Tax %"/>
+    </field>
+	<field name="h_dien_giai_dt2_tbd" type="C">
+      <text v="DESCRIPTION" e="DESCRIPTION"/>
+    </field>
+	<field name="h_tt_tbd" type="C">
+      <text v="Amount" e="Amount"/>
+    </field>
+	<!---->
+	<field name="h_ttk_tbd" type="C">
+      <text v="Tên tài khoản:" e="Account Name:"/>
+    </field>
+	<field name="h_stk_tbd" type="C">
+      <text v="Số tài khoản:" e="Account No:"/>
+    </field>
+	<field name="h_ten_nh_tbd" type="C">
+      <text v="Ngân hàng:" e="Bank:"/>
+    </field>
+	
+	
+
+
+
+  </fields>
+</report>

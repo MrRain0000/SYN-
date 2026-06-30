@@ -1,0 +1,244 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridVoucher.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+]>
+
+<dir id="s611HBL" dirViewType="Grid" dirObjectType="Voucher" voucherCode="FCL" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Đơn hàng vận tải hàng biển FCL (House bill)" e="FCL Sea Freight Shipment (House Bill of Lading)"></title>
+  <subtitle v="Số đơn hàng &lt;b&gt;%s1%s2&lt;/b&gt; MBL số: %s3 Ngày lập %s4" e="Order No &lt;b&gt;%s1%s2&lt;/b&gt; MBL No.: %s3 Date of Issue %s4"></subtitle>
+  <grids>
+    <grid table="s61" fieldKey="id" order="ngay_ct desc" allowFilter="true" allowOrder="true" key ="ma_ct in (''@@voucherCode'')">
+      <fields>
+        <field name="ngay_ct" width="100" dataType="D" align="center">
+          <text v="Ngày c/từ" e="Voucher Date"></text>
+        </field>
+		<field name="so_ct_p" width="130" link="V" >
+          <text v="Số file" e="File Number"></text>
+        </field>
+		<field name="mbl_no" width="120" fieldType="EX">
+          <text v="Số MBL" e="MBL No"></text>
+        </field>
+		<field name="hbl_no" width="120">
+          <text v="Số HBL" e="HBL No"></text>
+        </field>
+
+        <field name="ma_kh" width="120" hidden = "false">
+          <text v="Mã khách hàng" e="Customer Code"></text>
+        </field>
+        <field name="ten_kh" width="250" fieldType="EX" >
+          <text v="Khách hàng" e="Customer"></text>
+        </field>		
+
+		<field name="so_tk" width="120" fieldType="EX">
+          <text v="Số tờ khai" e="Declaration No"></text>
+        </field>
+		<field name="ma_noi_di" width="0" hidden="false">
+          <text v="Nơi đi" e="Origin"></text>
+        </field>
+		<field name="ten_noi_di" width="250" fieldType="EX">
+		  <text v="Nơi đi " e="Origin"></text>
+		</field>
+		<field name="ma_noi_den" width="0" hidden="false" >
+          <text v="Nơi đến" e="Destination"></text>
+        </field>	
+		<field name="ten_noi_den" width="250" fieldType="EX" >
+		  <text v="Nơi đến " e="Destination"></text>
+		</field>
+
+		<field name="tien_mua" dataType="N" format="FCAmount" width="120" fieldType="EX">
+          <text v="Tiền mua" e="Total Purchase Amount"></text>
+        </field>
+		<field name="tien_ch" dataType="N" format="FCAmount" width="120" fieldType="EX">
+          <text v="Tiền chi hộ" e="Total Purchase Amount"></text>
+        </field>
+		<field name="tien_ban" dataType="N" format="FCAmount" width="120" fieldType="EX">
+          <text v="Tiền bán" e="Total Purchase Amount"></text>
+        </field>
+		<field name="tien_th" dataType="N" format="FCAmount" width="120" fieldType="EX">
+          <text v="Tiền thu hộ" e="Total Purchase Amount"></text>
+        </field>
+		<field name="tien_ln" dataType="N" format="FCAmount" width="120" fieldType="EX">
+          <text v="Tiền lợi nhuận" e="Total Purchase Amount"></text>
+        </field>
+		<field name="dien_giai" width="250">
+          <text v="Diễn giải" e="Explain"></text>
+        </field>
+
+		<field name="unit_id" hidden="true" dataType="I" width="120" >
+          <text v="Unit ID" e="Unit ID"></text>
+        </field>
+        <field name="ma_unit" width="80" fieldType="EX" >
+          <text v="Đơn vị" e="Unit"></text>
+        </field>
+		<field name="ma_ct" width="0">
+          <text v="Mã c/từ" e="Voucher Code"></text>
+        </field>
+        <field name="so_ct" width="0">
+          <text v="Số c/từ" e="Voucher Number"></text>
+        </field>
+		<field name="ma_ngv" viewType="Combobox" inactivate="true" width="120">
+          <text v="Loại hóa đơn" e="Inv. Type"></text>
+          <viewInfo>
+            <options query="select ma_ngv, ten_ngv%l from dmngv where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+		<field name="status" viewType="Combobox" inactivate="true" width="150">
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options query="select ma_ttct, ten_ttct%l from dmttct where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+		<field name="user_id0" width="0">
+          <text v="" e=""></text>
+        </field>
+		<field name="username" width="120" fieldType="EX" >
+          <text v="Tài khoản tạo" e="Unit"></text>
+        </field>
+		<field name="nickname" width="200" fieldType="EX" >
+          <text v="Tên người tạo" e="Unit"></text>
+        </field>
+        <field name="id" dataType="N" fieldType="PK" format="0" hidden="true">
+          <text v="" e=""></text>
+        </field>
+		<field name="id_mbill" dataType="N" fieldType="PK" format="0" hidden="true">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+
+      &DefaultButton;
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000)
+
+IF @data = 0 BEGIN set @id_mbill = 0 END
+
+set @strKey = 'id_mbill = ''' + dbo.ISWIFTFunctionReplaceSQLParam(@id_mbill) + ''''
+
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 
+'left join sysunit b on a.unit_id = b.unit_id 
+left join dmkh c on a.ma_kh = c.ma_kh 
+left join vdmcangdi d on a.ma_noi_di = d.ma_noi_di 
+left join vdmcangden f on a.ma_noi_den = f.ma_noi_den
+left join ms61 g on a.id_mbill = g.id
+left join sysuserinfo h on a.user_id0 = h.user_id', 
+'b.ma_unit, c.ten_kh, d.ten_noi_di, f.ten_noi_den, g.mbl_no, g.so_tk, g.book_no, h.username, h.nickname, cast(0 as numeric(19, 2)) tien_mua, cast(0 as numeric(19, 2)) tien_ch, cast(0 as numeric(19, 2)) tien_ban, cast(0 as numeric(19, 2)) as tien_th, cast(0 as numeric(19, 2)) as tien_ln', '@@key', @strKey, @@filterKey, '', @pageIndex, 0, @@admin, @@userId,
+'select id_hbill, SUM(ISNULL(t_tieny2,0)) tien_mua,  SUM(ISNULL(t_tienx2,0)) tien_ch into #m72 from m72 WHERE ISNULL(id_hbill,0) <> 0 and id_hbill in (select id from #v) GROUP BY id_hbill;
+update #v set tien_mua = b.tien_mua, tien_ch = b.tien_ch from #v a join #m72 b on a.id = b.id_hbill;
+select id_hbill, SUM(ISNULL(t_tieny2,0)) tien_ban,  SUM(ISNULL(t_tienx2,0)) tien_th into #m54 from m54 WHERE ISNULL(id_hbill,0) <> 0 and id_hbill in (select id from #v) GROUP BY id_hbill;
+update #v set tien_ban = b.tien_ban, tien_th = b.tien_th from #v a join #m54 b on a.id = b.id_hbill;
+update #v set tien_ln = tien_ban - tien_mua from #v;'
+drop table #unitright
+         ]]>
+          </text>
+        </query>
+
+        <finding>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000), @strDetailKey nvarchar(3000); set @strDetailKey = ''
+
+set @strKey = 'ngay_ct between ''' + convert(char(8), @ngay_ct1, 112) + ''' and ''' + convert(char(8), @ngay_ct2, 112) + ''' and ' + @strFinding + ' and ' + dbo.ISWIFTFunctionGetUnitIDRightKeys(@@admin, @@userId, @ma_unit, 'a.unit_id') + @strDetailKey
+set @strKey = @strKey + 'and id_mbill = ''' + dbo.ISWIFTFunctionReplaceSQLParam(@id_mbill) + ''''
+
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 
+'left join sysunit b on a.unit_id = b.unit_id 
+left join dmkh c on a.ma_kh = c.ma_kh 
+left join vdmcangdi d on a.ma_noi_di = d.ma_noi_di 
+left join vdmcangden f on a.ma_noi_den = f.ma_noi_den
+left join ms61 g on a.id_mbill = g.id
+left join sysuserinfo h on a.user_id0 = h.user_id', 
+'b.ma_unit, c.ten_kh, d.ten_noi_di, f.ten_noi_den, g.mbl_no, g.so_tk, g.book_no, h.username, h.nickname, cast(0 as numeric(19, 2)) tien_mua, cast(0 as numeric(19, 2)) tien_ch, cast(0 as numeric(19, 2)) tien_ban, cast(0 as numeric(19, 2)) as tien_th, cast(0 as numeric(19, 2)) as tien_ln', '@@key', @strKey, @@filterKey, '', @pageIndex, 0, @@admin, @@userId,
+'select id_hbill, SUM(ISNULL(t_tieny2,0)) tien_mua,  SUM(ISNULL(t_tienx2,0)) tien_ch into #m72 from m72 WHERE ISNULL(id_hbill,0) <> 0 and id_hbill in (select id from #v) GROUP BY id_hbill;
+update #v set tien_mua = b.tien_mua, tien_ch = b.tien_ch from #v a join #m72 b on a.id = b.id_hbill;
+select id_hbill, SUM(ISNULL(t_tieny2,0)) tien_ban,  SUM(ISNULL(t_tienx2,0)) tien_th into #m54 from m54 WHERE ISNULL(id_hbill,0) <> 0 and id_hbill in (select id from #v) GROUP BY id_hbill;
+update #v set tien_ban = b.tien_ban, tien_th = b.tien_th from #v a join #m54 b on a.id = b.id_hbill;
+update #v set tien_ln = tien_ban - tien_mua from #v;'
+drop table #unitright
+         ]]>
+          </text>
+        </finding>
+      </script>
+
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$s611HBL(f){
+  this.constructor(f);
+}
+grid$s611HBL.prototype = new DirEvent();
+grid$s611HBL.prototype.afterInit = function(renderType){
+  var p = this._dir, g = p.grid(), dt = g.data, pa = p.options.dirAbove, ga = pa.grid(), ra = ga._currRow||0;
+	this.FormSentData(p);
+    this.refreshSub();
+}
+grid$s611HBL.prototype.refreshSub = function () {
+  var p = this._dir, g = p.grid(), dt = g.data, pa = p.options.dirAbove, ga = pa.grid(), ra = ga._currRow||0;
+  const btnThem = document.getElementById("TOOLBAR_s611HBL_0_add");
+
+  if (ga.data.count() == 0) {
+  	if (btnThem) {
+		btnThem.style.pointerEvents = "none";  // Vô hiệu hóa click
+		btnThem.style.opacity = "0.5";         // Làm mờ nút để biết là bị khóa
+		btnThem.title = "Nút này đã bị khóa";
+	}
+	p.setSubtitle(['%s1', 0, '%s2', '_', '%s3', 0, '%s4', 0])
+	
+	return;
+  }
+
+  	p.setSubtitle(['%s1', pa.valGrid(ra, 'ma_job', 0), '%s2', pa.valGrid(ra, 'so_job', 0), '%s3', pa.valGrid(ra, 'mbl_no', 0), '%s4', $.date(pa.valGrid(ra, 'ngay_ct', 0))]);
+}
+grid$s611HBL.prototype.FormSentData = function (p) {
+
+  idMbill = p.options.memvars.val('id_mbill');
+  maJob = p.options.memvars.val('ma_job');
+  soJob = p.options.memvars.val('so_job');
+  
+  p.options._id_mbill =  idMbill;
+  p.options._ma_job =  maJob;
+  p.options._so_job =  soJob;
+
+}
+         ]]>
+    </text>
+  </js>
+  <css>
+    <text>
+		<![CDATA[
+		.table-bottom{
+			left: 0px!important;
+			height: calc(100% - 77px);
+			top: 0px;
+			position: relative;
+			margin-top: 27px;
+			clear: both;
+			border-bottom: 1px solid #ddd;
+		}
+		#content .dir{
+			position: relative !important;
+			height: 50%;
+		}
+
+		@media only screen and (max-width: 767px) {
+		  .table-bottom{
+			margin-top: 42px;
+			height: calc(100% - 92px);
+		  }
+		}
+		]]>
+    </text>
+  </css>
+
+  <script>
+    &VoucherJSLoading;
+  </script>
+</dir>

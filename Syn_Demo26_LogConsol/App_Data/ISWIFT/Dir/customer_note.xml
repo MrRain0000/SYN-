@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+]>
+
+<dir id="customer_note" table="customer_note" fieldKey="id" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Ghi chú khách hàng"></title>
+  <title0 v="Thêm mới"></title0>
+  <title1 v="Sửa"></title1>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,320,120">
+      <fields>
+        <field name="id" hidden="true" fieldType="PK" dataType="N" format="0">
+          <text v="ID"></text>
+        </field>
+
+        <field name="ma_kh" label="1" field="1" allowBlank="false">
+          <text v="Mã khách hàng"></text>
+        </field>
+
+        <field name="note" label="1" field="-" allowBlank="false">
+          <text v="Ghi chú"></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text><![CDATA[
+function dir$customer_note(p){
+  this.constructor(p);
+}
+dir$customer_note.prototype = new DirEvent();
+dir$customer_note.prototype.afterInit = function(){
+  var p = this._dir;
+}
+dir$customer_note.prototype.beforeButtonDialogClick = function(id){
+  var p = this._dir, action = p.options.action || "NEW";
+  var ma_kh = $.trim(p.valForm("ma_kh") || ""), note = $.trim(p.valForm("note") || "");
+
+  if (id != "ok") return true;
+
+  if (ma_kh === ""){
+    $.alert("Vui lòng nhập mã khách hàng.", null, p);
+    return false;
+  }
+
+  if (note === ""){
+    $.alert("Vui lòng nhập ghi chú.", null, p);
+    return false;
+  }
+
+  if (action == "EDIT"){
+    p.request("EditNote", "", [["id", "N", p.valForm("id")], ["ma_kh", "C", ma_kh], ["note", "C", note]], function(pp, d, run){
+      if (run) {
+        if (pp.options.parent) pp.options.parent._refresh(true);
+        pp._close();
+      }
+    });
+    return false;
+  }
+
+  p.request("AddNote", "", [["ma_kh", "C", ma_kh], ["note", "C", note]], function(pp, d, run){
+    if (run) {
+      if (pp.options.parent) pp.options.parent._refresh(true);
+      pp._close();
+    }
+  });
+  return false;
+}
+    ]]></text>
+  </js>
+
+  <script>
+    <request code="AddNote" transaction="true">
+      <text><![CDATA[
+insert into customer_note(ma_kh, note)
+values (@ma_kh, @note)
+
+select '' as message, '$Processed' as toast
+      ]]></text>
+    </request>
+
+    <request code="EditNote" transaction="true">
+      <text><![CDATA[
+update customer_note
+set ma_kh = @ma_kh,
+    note = @note
+where id = @id
+
+select '' as message, '$Processed' as toast
+      ]]></text>
+    </request>
+  </script>
+
+</dir>

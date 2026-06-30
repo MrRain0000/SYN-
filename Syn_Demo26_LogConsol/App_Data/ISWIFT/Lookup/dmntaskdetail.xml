@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<dir id="dmntaskdetail" dirViewType="Lookup" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục chi tiết công việc" e="Detailed Task List"></title>
+  <grids>
+    <grid table="dmntaskdetail" fieldKey="ma_task" fieldName="ten_task" order="ma_task" allowFilter="true" allowOrder="true" key="" >
+      <fields join="">
+        <field name="ma_task" fieldType="PK" width="120">
+          <text v="Mã công việc" e="Task Code"></text>
+        </field>
+        <field name="ten_task" width="250" fieldType="EX">
+          <text v="Tên công việc" e="Task Name"></text>
+        </field>
+		<field name="stt" width="80">
+          <text v="STT" e="STT"></text>
+        </field>
+        <field name="ma_ntask" width="250">
+          <text v="Mã nhóm công việc" e="Task Group Name"></text>
+        </field>
+		
+      </fields>
+	  <script>
+		<query>
+		  <text>
+			<![CDATA[
+declare @key2 nvarchar(3000)
+select @key2 = @lookupKey + case when @val = '' then '' else ' and (@@fieldKey like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'' or @@fieldName like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'')' end
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmtask b on a.ma_task = b.ma_task', 'b.ten_task', N'@@key', @key2, @@filterKey, '', @pageIndex, 10, @@admin, @@userId
+			 ]]>
+		  </text>
+		</query>
+	  </script>
+    </grid>
+  </grids>
+</dir>

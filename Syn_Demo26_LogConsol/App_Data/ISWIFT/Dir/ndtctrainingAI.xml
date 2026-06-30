@@ -1,0 +1,187 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+]>
+
+
+<dir id="ndtctrainingAI" table="dmndtc" fieldKey="ma_nd" transaction="true" tryCatch="true" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Dữ liệu đào tạo cho AI" e="Training data for AI"></title>
+  <title0 v="Thêm mới - dữ liệu" e="Create New - data"></title0>
+  <title1 v="Sửa - dữ liệu" e="Edit - data"></title1>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120,120,120,120" >
+      <fields>
+
+		<field name="ma_nd" label="1" field="1" disabled="false" allowBlank="false" fieldType="PK" importable="5">
+          <text v="Mã nội dung" e="Content Code"></text>
+        </field>
+		<field name="quick_yn" dataType="B" blank="[260]" clientDefault="true" label="[100]" field="[40]" valueDefault="0" inactivate="false" nextRow="false" importable="15">
+          <text v="Đề xuất" e="Recommended"></text>
+        </field>
+		<field name="ten_nd" label="1" field="-" readOnly="false" disabled="false" importWidth="300" importable="10">
+			<text v="Tiêu đề" e="Title"></text>
+		</field>      
+		<field name="ten_nd2" label="1" field="-" nextRow="true" readOnly="false" disabled="false" importable="20">
+			<text v="Tiêu đề tiếng anh" e="English title"></text>
+		</field>  
+		
+		<field name="noi_dung" label="1" field="-" rows="20" readOnly="false" disabled="false" importWidth="400" importable="25">
+			<text v="Nội dung" e="Content"></text>
+		</field>  
+
+        <field name="status" viewType="Combobox" inactivate="true" label="1" field="2" valueDefault="1" disabled="false" importable="-1" hidden="false">
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="1 - Đang kích hoạt" e="1 - Activating"></text>
+              </option>
+              <option val="0">
+                <text v="0 - Không kích hoạt" e="0 - Not activated"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+		<field name="Code" label="1" field="1" hidden="true" importable="-1" disabled="true">
+          <text v="Mã đào tạo" e="Training Code"></text>
+        </field>
+
+		<field name="vs" label="1" field="1" nextRow="false" hidden="true" disabled="true" importable="-1">
+          <text v="Phiên bản" e="Version"></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function dir$ndtctrainingAI(p){
+  this.constructor(p);
+}
+dir$ndtctrainingAI.prototype = new DirEvent();
+
+dir$ndtctrainingAI.prototype.afterInit = function(renderType){
+	var p = this._dir, g = p.options.parent;
+	dir$ndtctrainingAILoadVS(p);
+	dir$ndtctrainingAIDisabledMasterField(p);
+}
+
+function dir$ndtctrainingAIDisabledMasterField(p){
+
+}
+function dir$ndtctrainingAILoadVS(p){
+
+	const CodeTrain = 'TTCK';
+	const userId = $.localVal('$USERINFO').Items[1];
+	
+	
+	if(p.options.action == 'NEW') {
+		p.request('LoadMaDaoTao', '', [['Code','C', CodeTrain], ['userIdCreate', 'I', userId]])
+	}
+}
+
+         ]]>
+    </text>
+  </js>
+	<css>
+		<text>
+			  <![CDATA[
+.modal-dialog-lg{min-width:720px!important;}
+.control-label.tt {color: #499b98; text-decoration: underline}
+.control-label.ma_nd, .control-label.noi_dung, .control-label.quick_yn {color: #499b98;}
+			  ]]>
+		</text>
+	</css>
+	<script>
+	<request code="LoadMaDaoTao">
+		<text>		
+		  <![CDATA[
+		
+		DECLARE @ma_daotao VARCHAR(32), @ten_daotao NVARCHAR(255), @vs INT;
+
+		SELECT TOP 1 
+			@ma_daotao = a.Code, 
+			@ten_daotao = b.ten_daotao,
+			@vs = a.vs
+		FROM ai_SystemTemplate a 
+			LEFT JOIN dmdaotao b ON b.ma_daotao = a.Code
+		WHERE a.Code = @Code
+
+		
+		SELECT ISNULL(@ma_daotao,'') [!Code], ISNULL(@ten_daotao,'') [!ten_daotao], @vs [!vs]
+		
+		]]>
+		</text>
+	</request>
+	<request code="LoadMaND">
+		<text>		
+		  <![CDATA[
+		
+		]]>
+		</text>
+	</request>
+		<query>
+		  <text>
+			<![CDATA[
+select @@fields into #@@table from @@table a where [%whereFieldKey]
+[%updateRef]
+select * from #@@table
+drop table #@@table
+			 ]]>
+		  </text>
+		</query>
+		<!-- <updated> -->
+		  <!-- <text> -->
+			<!-- <![CDATA[ -->
+<!-- update @@table set datetime2 = getdate(), user_id2 = @@userId where [%whereFieldKey] -->
+			 <!-- ]]> -->
+		  <!-- </text> -->
+		<!-- </updated> -->
+		<inserting>
+		  <text>
+			<![CDATA[
+if exists(select 1 from @@table a where [%whereFieldKey]) begin
+  select '$codeExistsNewMsg' as message, '@@firstFieldKey' as field
+  return
+end
+
+SELECT @datetime0 = getdate(), @datetime2 = getdate(), @user_id0 = @@userId, @user_id2 = @@userId
+
+
+			]]>
+		  </text>
+		</inserting>
+
+		<importing>
+			<text>
+			<![CDATA[
+DECLARE @ma_daotao VARCHAR(32), @ten_daotao NVARCHAR(255), @vs int;
+DECLARE @Code VARCHAR(32) = 'TTCK'
+
+
+SELECT TOP 1 @ma_daotao = a.Code, @ten_daotao = b.ten_daotao, @vs = a.vs
+FROM ai_SystemTemplate a 
+LEFT JOIN dmdaotao b ON b.ma_daotao = a.Code
+WHERE a.Code = @Code;
+
+-- Cập nhật thông tin chung cho #data một lần
+UPDATE #data 
+SET Code = @ma_daotao, vs = @vs
+	
+@@insert
+			
+			]]>
+			</text>
+		</importing>
+	</script>
+	<messages>
+		<message val="codeExistsNewMsg">
+		  <text v="Mã văn bản lưu hành đã tồn tại trong danh mục." e="The circulation document code already exists in the list."/>
+		</message>
+	</messages>
+</dir>

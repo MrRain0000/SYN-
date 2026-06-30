@@ -1,0 +1,342 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+  <!ENTITY DefaultButtonGridDetail SYSTEM "..\Include\XML\DefaultButtonGridDetail.xml">
+  <!ENTITY VoucherRequiredFields01 SYSTEM "..\Include\XML\VoucherRequiredFields01.xml">
+  <!ENTITY VoucherRequiredFields02 SYSTEM "..\Include\XML\VoucherRequiredFields02.xml">
+  <!ENTITY VoucherRequest SYSTEM "..\Include\XML\VoucherRequest.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+  <!ENTITY VoucherExtendFields SYSTEM "..\Include\XML\VoucherExtendFields.xml">
+
+  <!ENTITY VoucherExRateValid01 SYSTEM "..\Include\Script\VoucherExRateValid01.txt">
+  <!ENTITY VoucherExRateValid02 SYSTEM "..\Include\Script\VoucherExRateValid02.txt">
+  <!ENTITY VoucherNumberQuery SYSTEM "..\Include\Script\VoucherNumberQuery.txt">
+  <!ENTITY VoucherNumberBeforeSave SYSTEM "..\Include\Script\VoucherNumberBeforeSave.txt">
+  
+  <!ENTITY VoucherCurrStockCreateTempTable SYSTEM "..\Include\Script\VoucherCurrStockCreateTempTable.txt">
+  <!ENTITY VoucherCurrStockInsertNewTempTable SYSTEM "..\Include\Script\VoucherCurrStockInsertNewTempTable.txt">
+  <!ENTITY VoucherCurrStockCalc SYSTEM "..\Include\Script\VoucherCurrStockCalc.txt">
+  
+  <!ENTITY CheckUpdatingDeleting "
+  if exists(select 1 from m72 where id = @id and status in (6,7,9)) begin
+    select '$NotEditVoucherStatus' as message
+    return
+  end
+  if exists(select 1 from d72 with(index(id_pn)) where id_pn = @id) begin
+    select '$NotEditVoucherRetrieved' as message
+    return
+  end
+    ">
+]>
+
+
+<dir id="m72" table="m72" fieldKey="id" transaction="true" tryCatch="true" dirViewType="Dialog" dirObjectType="Voucher" voucherCode="PN1" width="Large" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Phiếu nhập kho" e="Receipt"></title>
+  <title0 v="Mới" e="New"></title0>
+  <title1 v="Sửa" e="Edit"></title1>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120" >
+      <fields>
+        <field name="ma_ngv" viewType="Combobox" valueDefault="" label="1" field="[180]" >
+          <text v="Loại nhập" e="Receipt Type"></text>
+          <viewInfo>
+            <options query="select ma_ngv, ten_ngv%l from dmngv where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+        <field name="ma_gd" viewType="Combobox" valueDefault="" label="1" field="[180]" >
+          <text v="Giao dịch" e="Transaction Code"></text>
+          <viewInfo>
+            <options query="select ma_gd, ten_gd%l from dmgd where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+        <field name="ma_kh" allowBlank="false" viewType="Lookup" label="1" field="1">
+          <text v="Mã đối tượng" e="Code"></text>
+          <viewInfo lookupType="One" lookupId="dmkh" lookupKey="status = 1" lookupCheck="1=1" lookupRef="ten_kh" lookupInfo="dmkh|ma_kh|ten_kh" />
+        </field>
+        <field name="ten_kh" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="Tên đối tượng" e="Customer Name"></text>
+        </field>
+        <field name="dien_giai" label="1" rows="1" field="-">
+          <text v="Diễn giải" e="Voucher Number"></text>
+        </field>
+        <field name="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+    </form>
+
+    <form gravity="TopRight" columns="120,120" >
+      <fields>
+        &VoucherRequiredFields01;
+        &VoucherRequiredFields02;
+      </fields>
+    </form>
+
+    <form tabPageIndex="1" gravity="MiddleLeft" height="320" columns="120,120,240" >
+      <text v="Chi tiết" e="Detail"></text>
+      <fields>
+        <field name="d72" allowBlank="false" label="" field="-" viewType="Grid">
+          <text v="Chi tiết" e="Detail"></text>
+        </field>
+      </fields>
+    </form>
+
+    <form gravity="BottomLeft" columns="120,120,120,120,120,0" >
+      <fields>
+        <field name="t_so_luong" label="1" field="1" dataType="N" disabled="true" format="Qty" >
+          <text v="Tổng số lượng" e="Total Quatity"></text>
+        </field>
+        <field name="t_tien_nt" label="1" nextRow="false" field="1" dataType="N" disabled="true" format="FCAmount" >
+          <text v="Tổng tiền" e="Total Amount"></text>
+        </field>
+        <field name="t_tien" nextRow="false" label="" field="1" disabled="true" dataType="N" format="Amount" >
+          <text v="Tổng tiền" e="Total Amount"></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  <grids>
+    <grid id="d72" table="d72" fieldKey="id, line" order="line" readOnly="false">
+      <fields>
+        <field name="id" foreignField="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+        <field name="line" foreignField="@@ROW" dataType="I" fieldType="PK" hidden="true">
+          <text v="Dòng" e="Line"></text>
+        </field>
+
+        <field name="ma_vt" width="100" allowBlank="false" viewType="Lookup" readOnly="false" >
+          <text v="Mã sản phẩm" e="Item"></text>
+          <viewInfo lookupType="One" lookupId="dmvt" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_vt" lookupInfo="dmvt|ma_vt|ten_vt" />
+        </field>
+        <field name="ten_vt" width="250" fieldType="EX" inactivate="true" readOnly="true" aliasName="b" join=" left join dmvt b on a.ma_vt = b.ma_vt ">
+          <text v="Tên sản phẩm" e="Item Name"></text>
+        </field>
+        <field name="dvt" width="60" readOnly="false" allowBlank="false" viewType="Lookup" aliasName="a">
+          <text v="Đvt" e="UOM"></text>
+          <viewInfo lookupType="One" lookupId="dmdvt" lookupKey="dvt in (select dvt from dmqddvt where ma_vt = #[ma_vt]#)" lookupCheck="dvt in (select dvt from dmqddvt where ma_vt = #[ma_vt]#)" lookupRef="ten_dvt" lookupInfo="dmdvt|dvt|ten_dvt" />
+        </field>
+        <field name="ten_dvt" width="120" inactivate="true" readOnly="true" hidden="true" aliasName="c" join=" left join dmdvt c on a.dvt = c.dvt ">
+          <text v="Tên đvt" e="UOM"></text>
+        </field>
+        <field name="ma_kho" width="100" clientDefault="true" allowBlank="true" viewType="Lookup" readOnly="false" >
+          <text v="Mã kho" e="Site"></text>
+          <viewInfo lookupType="One" lookupId="dmkho" lookupKey="unit_id = ![unit_id]! and status=1" lookupCheck="unit_id = ![unit_id]!" lookupRef="ten_kho" lookupInfo="dmkho|ma_kho|ten_kho" />
+        </field>
+        <field name="ten_kho" width="120" clientDefault="true" inactivate="true" hidden="true" aliasName="d" join=" left join dmkho d on a.ma_kho = d.ma_kho ">
+          <text v="Tên kho" e="Site"></text>
+        </field>
+        <field name="ma_lo" width="100" readOnly="false" allowBlank="false" viewType="Lookup" readOnlyCondition="[lo_yn]==0" allowBlankCondition="[lo_yn]==0" >
+          <text v="Mã lô" e="Lot"></text>
+          <viewInfo lookupType="One" lookupId="dmlo" lookupKey="ma_vt = #[ma_vt]# and status=1" lookupCheck="1=1" lookupRef="ten_lo" lookupInfo="dmlo|ma_lo|ten_lo" />
+        </field>
+        <field name="ten_lo" width="120" inactivate="true" readOnly="true" hidden="true" aliasName="e" join=" left join dmlo e on a.ma_vt = e.ma_vt and a.ma_lo = e.ma_lo ">
+          <text v="Tên lô" e="Lot"></text>
+        </field>
+        <field name="lo_yn" dataType="B" width="50" hidden="true" inactivate="true" readOnly="true" aliasName="b">
+          <text v="Td lô" e="Lot"></text>
+        </field>
+        <field name="ma_vi_tri" width="100" readOnly="false" clientDefault="true" allowBlank="false" viewType="Lookup" readOnlyCondition="[vi_tri_yn]==0" allowBlankCondition="[vi_tri_yn]==0" >
+          <text v="Mã vị trí" e="Location"></text>
+          <viewInfo lookupType="One" lookupId="dmvitri" lookupKey="ma_kho = #[ma_kho]# and status=1" lookupCheck="1=1" lookupRef="ten_vi_tri" lookupInfo="dmvitri|ma_vi_tri|ten_vi_tri" />
+        </field>
+        <field name="ten_vi_tri" width="120" inactivate="true" clientDefault="true" readOnly="true" hidden="true" aliasName="f" join=" left join dmvitri f on a.ma_kho = f.ma_kho and a.ma_vi_tri = f.ma_vi_tri ">
+          <text v="Tên vị trí" e="Location Name"></text>
+        </field>
+        <field name="vi_tri_yn" dataType="B" width="50" clientDefault="true" hidden="true" inactivate="true" readOnly="true" aliasName="d">
+          <text v="Td vị trí" e="Location"></text>
+        </field>
+        <field name="he_so" dataType="N" format="Rate" width="50" readOnly="true" inactivate="true" aliasName="a" hidden="true" >
+          <text v="Hệ số" e="Rate"></text>
+        </field>
+        <field name="so_luong" dataType="N" format="Qty" allowBlank="false" width="100" readOnly="false" >
+          <text v="Số lượng" e="Quantity"></text>
+        </field>
+        <field name="pn_tb" dataType="B" width="0" readOnly="false" hidden="true" >
+          <text v="Giá trung bình" e="Average Cost"></text>
+        </field>
+        <field name="gia_nt" dataType="N" format="FCPrice" width="100" readOnly="false" readOnlyCondition="[pn_tb] == 1" >
+          <text v="Giá %s" e="%s Price"></text>
+        </field>
+        <field name="tien_nt" dataType="N" format="FCAmount" width="100" readOnly="false" readOnlyCondition="[pn_tb] == 1" >
+          <text v="Tiền %s" e="%s Amount"></text>
+        </field>
+        
+        <field name="gia" dataType="N" format="Price" width="100" inactivate="true" readOnly="false" readOnlyCondition="[pn_tb] == 1" >
+          <text v="Giá" e="Price"></text>
+        </field>
+        <field name="tien" dataType="N" format="Amount" width="100" inactivate="true" readOnly="false" readOnlyCondition="[pn_tb] == 1" >
+          <text v="Tiền" e="Amount"></text>
+        </field>
+        <field name="sl_pn" dataType="N" inactivate="true" format="Qty" width="100" copy="false" aliasName="0*so_luong as " >
+          <text v="Sl đã nhập" e="Py.Qty"></text>
+        </field>
+        <field name="id_pn" dataType="N" inactivate="true" hidden="true" format="0" width="80" copy="false">
+          <text v="ID PN" e="ID PN"></text>
+        </field>
+        <field name="so_ct_pn" width="100" fieldType="EX" copy="false" readOnly="true" inactivate="true" link="m72|id_pn as id" aliasName="cast('' as nvarchar(3000)) as ">
+          <text v="Số PN t/tế" e="Receipt Py.No"></text>
+        </field>
+        <field name="line_pn" dataType="I" width="70" copy="false" inactivate="true">
+          <text v="Dòng pn" e="Receipt Line"></text>
+        </field>
+      </fields>
+
+      <buttons>
+        <button id="add">
+          <text v="$AddToolbar" e="$AddToobar"></text>
+        </button>
+        <button id="delete">
+          <text v="$DeleteToolbar" e="$DeleteToolbar"></text>
+        </button>
+        <button id="copy">
+          <text v="$CopyToolbar" e="$CopyToolbar"></text>
+        </button>
+        <button id="paste">
+          <text v="$PasteToolbar" e="$PasteToolbar"></text>
+        </button>
+        <button id="moveup">
+          <text v="$MoveUpToolbar" e="$MoveUpToolbar"></text>
+        </button>
+        <button id="movedown">
+          <text v="$MoveDownToolbar" e="$MoveDownToolbar"></text>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="retrieve">
+          <text v="$RetrieveToolbar" e="$RetrieveToolbar"></text>
+          <items>
+            <button id="10">
+              <text v="Lấy dữ liệu từ thực tế"  e=""/>
+            </button>
+          </items>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[<enc>ioGk8QB2X5WdRogNNYeMiipdkBT0ep3XG34WAIFXQnxbhx5/4B0rl31zZ8WYN4uPLXpBBX8RrajYMjRW7EcfbkGaDzxyEzCqlsFEBjLk4ToPVZPBMcfkUszCy7oiS1GjQvIsAnyEucSSUZJBJ+cGtbiJR2gKkvIPZbECUzKCnnnJ0k0QKJyrZMChKe+WjwXP4OW1Poinnc1SkafCSHYwJGsUoqUP8zyrCMB8d5oFj+OwH/mdLVEB8cuuInePyIGsd7XDpa8F1r5OH94fiAj18eJFBG2iQkPA2vUjQjgMLCrYpPC6fjqa3ZcFIAlm+pYwZolt7LLbjmvhWiBbtI6wkk50ruTp8OSVJ88omNvkHaaTxy7AWwBPakkXw8XgETcy</enc>]]>
+          </text>
+        </query>
+      </script>
+
+    </grid>
+  </grids>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>qxOibaB6dnFwycgD1kbupkRcEUEKaGvztpIcw1pxjUdmtXZYHAhUzkXFinhvv1UwCO4u50ueEkWOJ5GLgnCmCR7dTSbwUTxUVwXi+Fdnh7FpunBmSLNRj9ysatu7GssyC1Bi4V+f9VRLe/Exs7rSfwm8+0W9/bGgCbBgxAhm+KKexOYRdXv4oUdUPdWpinxOjqswVZ4xIgZapErCWtEXsq+1TgRhf8NyEQsV8xp6vwq1EpOZjDcGwKzSuDEteRGYISqBBHgydhRdRShr3V/jN6b6fQ+mcrGlu6Gbk038KWbY7PMz0M9iBEqr4GXfhL20tBuRzsrOMC04qnKKdZXdRDwhZCZgGA/zoic0hnZ2Vjm1EPUenS+9i4I7JUkuw+uudplASorHOoXFS2u+usaAoY+R/mfjC25ETw4Ljft0Y3DBqG85SyM2i3LEppeRlqBTaC+yjuDLv0fifZV8m3EuFa21Atcpj6yWy32PZ10HUlwVGTRij2Ovo0K9AgT2Mei/qZkl+vKKSRP48dC809Ro3POsQ462i/Z0bYJFsDDWmlgsYnF616y+aqROVvvEiBla4fBqub3towwttrM8bFdCsCsSebwA7QD/GCnMaA+7B1kDHK/AqSVHfxGU/F2rRakcbqhiLYIk/7xRqM0uSh4iw0w9sIM0XSqUL43YRqPblag6A3z8Q/Rd2jVK9vITwouWBZJvBtURVgdb5lTnUz87vJ99lvGaQ4mKZ1dwaB5KD1nc0ADIKwObwZ0UvFV1ipTX0khNAFaorsDEH4VuH7ztX93l2M8TNYNtYRnsSizTfnRRP84i8ad1ArQNTO9WXth0tbNRfhjWy/Tyb2EwH8IkLXSOMo5ZgD+Fa0IzBvVAC3kM4ah1OC01HpVjCgS1YxpD3ar5+/5SifZCaJ00UUHHRnOnrgYwQCo63Db+vfq8/TCSocApHADrIXUvNwgGUvb8SJZQc3iridpbDbVWLtr2peRlzBlLBxMRXDd33bXOYquUMQBZta0Tq3vwJGgEPWmnrxGQ7249dEFl+sc8glHXvkxfITEllB+8sqLQAiQRAZ3aT5N6nPsOaVJ4jFCIf5BXbtqusSL3uNEeS+yqgDwyyJXqmCsAeZc6jPo/xYnAQVUGFBAxsNhMZzxZ0Wxj4xS+9TWXD7a1YcSvRpbD7MGpYGmWeVwpYjP0ip2V/F/ApAYkuube+bncxDRGzp0sVUMRD4TyilT72HUNKWBzQ4iOGE2+nipLbJoH/RYNkRi6fffkANnrhryzgVO0sTP5ooS0/NsY59+UDoaYEtJU/o+5PrdyB5MdbrqvSM1PBDg6kiSlKEmU3jpYiNclXL6aQjtIFWX1jtW0G/EzFGOy85H9xmNHfrU0XWobLZJB1kzVGZgSQzGzIN/HV5p8mPjCstQ0XWzvhRawL9OPnf2ajB05DkVN/7io82tPafSiD9L+l5wCNhS8ubrOxvYjP9trr4fMDoNiObAyzj6bAeaDLZV9te1IQPOjgaPq81JdHMi4V2lfxGwgdA0z6p1eOc0k+IAvjT7IquTjnwaKy9I8wiRgtiWUIhotdX7Dbx7mrqNigfUFNIrFUoQ2erycbngHp5wngEF/HbpmXKCwmDa0XKxttdWRspp7Kjui0MQ1dX/m0y1qp0VQ6pnvMA+5H73wXsDTF2LKXHbMvuOz+0MytrxjMg==</enc>]]>&VoucherExRateValid01;<![CDATA[<enc>+qIu2RPpZjtPmIbV8cOCMAmh7p8bDDmNPz9wRTKMzRWquwM5Fy0+949r2L3dVi/0aiI3ROEc4XwBq7XdHpXiugY8PltbsN45vOVPDtnODJ5mDTj/jendqJiyJ0vv/k2ZYBP8oAzwyWRRhxnIu69i9Afj+fM0Us8/IgMxctQnPFvNtztBXs9UGb8rXiUcMw3IRy+oQQtUclh9KcrSIAHPgVohNwYnUqBDLJDTxrcBdQSxlbOyXPZI/aCm7dEmCYIvHdCmFn9NtRR3UlioDwSz7zlzVS1m7Fbbd3VnJb2DPcHSuQ37+oRmC1VVcJpUUCVFWtMkY7NhtmTQ4+tcgbWMvvPhv/eteBrslj02S5GMXKG1KUaW3co3uV4yAfYNF6NxjCDe9c6rFNW81LzVwKwNYVnuJCCgH6nm26+4Iv4cbH1jyxycELhLzk1tJvn1vK59VGp/eFkCWxWbCv7mO2jmIjnU0lHcjTC0/Eec9rAhAZwM8yR86jUQ62Kp7qwIlT+BE2g3uUxaq75Vv9oacR+Ock/KLUe59tDfp7QE2h1pslPWIv5VDrnoCoCZjvUanlpDZU7FQKNbbzSRSbuS2Ga/iOhlImPak5oQZLm89D+4J3niDLW24nVsPWuKEwbQvcNoL20tYfOWgM2OIf1K5ciQkDNIFfvDNhaLE5w1N0G/M5eCgJzdvFC8uJh56mZM9i0jRw4c4Ap95UQojbcE+n8BlWUeGNVWFWqY7P2EqvgyT2Z/SZ1JX2ve+lB5G8zw5MwzVS7LVpG92lOGfluDqe4Z+TLYigZD7uROfuJLUQOrMJwTcKYo2KVKtDn6oOSUo1fVqYktKDUuBjRKJtBJ4jsds08Mi6DlFJLRl5gQSwrWPz+b7AdJPc5yAjkGHR/QoujvmbKMF5YxIZwsbv7UK334fGUksnlJasqn/8Zlss6kHU9eQqt7MuHznKYwNukrG00t</enc>]]>
+    </text>
+  </js>
+
+  <css>
+    <text>
+      <![CDATA[<enc>e5OMrfwCCofCdiKuVEasBRGum4Ny4n9UcWctAQCmR4xw/8ZIxq3ynmolX5ABGmDaEZn15DncZzaiVBCTc4L7zRYobqeMJ+FXANoezxu+B2uzMkuT5m9sfdCyCq08EFBYsA4obenB3w/FEP3zwG0J0g==</enc>]]>
+    </text>
+  </css>
+
+  <script>
+    &VoucherRequest;
+
+    <request code="Item">
+      <text>
+        <![CDATA[<enc>dRntLk64h7Ht4ArNXSpxNirLI98njpeia0+Ki46M7TrFY4IZgLsD+l79OHvvU7WC61IFZ7P3UuFxkC+yZhiXQViOBxvy/BIFmXNgginL/JND4aeyat1x0R7R7RIdZgM4znmUxqzOTg9G+4gFNq7tJHwnVnohhC/8i6Q3kLIoYdHZr2wxs1ey+ZAd4i8+UVZl</enc>]]>
+      </text>
+    </request>
+    <request code="UOM">
+      <text>
+        <![CDATA[<enc>Z53f77Cwsrda/rSdOWb9VbJzxItM4CmuqM1hobNhYKl14M0G26f0uXCZvXfT7ru4mf1tV4UkxF2BHRGDfyOPJVJe4/3zT+EVXAjn1t3GPHZFODjhMNdDdjDZ1a5TPYZNa73UOyG2734OQaMLWWX0M4Ju7IYtZWHxEznj5g8Ga9vBqDg5+q/NQUS5fjpne0di</enc>]]>
+      </text>
+    </request>
+    <request code="Site">
+      <text>
+        <![CDATA[<enc>WsXaVCdBCyYXspYYWyvf002mFEz2GxHVNrEzRGKudtX8XK9LGuktD0vGhLFzg8kRzgT+c6VittopavPdDPXrxzrqDuKq8iZyORLiO1TS8xckQIic1eE3N27j3DRRPSfuH9jM/p5MtMLLR+xhUlz4zBYq6bGyeH6WdhWz7wm0Qk1h+qIZ/vJy1sX5GRlfuCEs</enc>]]>
+      </text>
+    </request>
+
+
+    <query>
+      <text>
+        <![CDATA[<enc>r07gHy2a1YsWBN5sJQoNxYa1sI4hSbyxaZPELeOK4RcruMCpSWfc9UthMqmOvYHTE2MipIQ+y/ONHqRuYxwMTw==</enc>]]>&CheckUpdatingDeleting;<![CDATA[<enc>gzJrT4xu5mtr7+EhBmJgUE0NTxPkZYVnSpJmloPVpeLWYH3NPAfeRVxM8lZ2fWlvWZlYC7KvQ29u9OmD5qFzNoPKj4Cqiok2dBZWwg63jWJlXfpdNTnEkfdLw9Krm5ZR6fyl92yEoa/qqSovkAvDZA7P1ZXRPGLiC3NVeuTM+SrMJMVSUwqnr1TB7oxo0kZTfWCmSNh/JdTbZCMep1YlwZwxDIya3vH08F2dqj7PDs9hHGQOhcl3irVQBSiWWJXsI8/Gm99D7tBqATy35tE03SPuvcpK1D2mILsCai18aXQ=</enc>]]>&VoucherNumberQuery;<![CDATA[<enc>QmMB5+UNpy2ntx8sd7injSqUJro7X03pTQ9wOr5vjwTRe12jYyHNZytHav+xv5FplJueG4MQRx7PPe4ZqxW0nuhcodpSiTQqi6fomePnpHmwlLY/hS9xhZN/blPxCctGqIyNKk+rMDY4SbRZDDmvpzeNvjK5SLMHnlAOpqiGZ0yU3UOwsNNeC1y8JLja085i27I/Pboq2DUgsFVIB82wlA==</enc>]]>
+      </text>
+    </query>
+
+    <declare>
+      <text>
+        <![CDATA[<enc>Y3eE1ZpGwySdkgSpEhNfrZELSCud8WTyRgVbBoJciPekYmxx6lMnKPgcBzEV01GSaXxpCXBteEjRWzwEMh1dDUNXeJiEZnCtxI/YypZ2NMHlHzm0tBZMo1AoKKSGTMcQ0rQRH2ehHCoxFD6PdvBBwS32cnTxjYLAsF6Ar6zJU5CbmhlrH++XHZkFWRkEJHjQw+uEojTqtK6dghjb6KWBRw==</enc>]]>
+      </text>
+    </declare>
+
+    &VoucherJSLoading;
+
+    <beforesave>
+      <text>
+        &VoucherNumberBeforeSave;
+      </text>
+    </beforesave>
+
+    <deleting>
+      <text>
+        &CheckUpdatingDeleting;
+        <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOHo2m/I5r6vL/VnI32yTLjZo3g4lV17JTn1w4Idh5UQXELGRDhj3lfaPmenquxV6LHj7papseYTVlidowCHhT76zQ0AwVcXvFQcwdJE1ljoszzjUKB3/BxwGhu8/B4/UgQ==</enc>]]>
+      </text>
+    </deleting>
+
+    <deleted>
+      <text>
+        <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOHbMbHFxDiuf+Onfho6OBmxzv0KElysEe05t5xizKxsrdh8nlW8zXxdClPVc+qaWNg==</enc>]]>&VoucherCurrStockCreateTempTable;<![CDATA[<enc>1292hBUi/tmvUYzojPEYNsfbAjb7/3gav/u25RFw+KUPwA5pdlYy1jW3jAQv4UcO6wgVeb1KikOSbNRvnsgczVvJapHewz+IsEfIK4lmHs88sOzMzGwcqAJJ3Eaf6+bG7Nso2F5nyvpGO/qVwBI4LTHck2HCFH775mB5u1tnHBXaYEvMZh0WlBLyHroSK0xS6t99hdJwEAfoGVuBnlgvilPt6APPNn2hb21jOU0gp/Dxr9bCQQGIZSJcD9JPhBai</enc>]]>&VoucherCurrStockCalc;<![CDATA[<enc>V6jWfqk+R5eOPXn3dIgqaPkOOP2ibuRSy4jj6qd1qn2IKHZyryE75Jzaon797sRUiPuFGmh696+mR9UhbQGhn/u2BAUUCzLTcnkCfwEht4dWTb9hEfRgOlGF8W1Vyy5G8objrYFwV+3sgO+UQAhFsb8Ua+ZECHrrqP4TeqTDwMydvCt6rdJ73YkJw9rKPrm2LKhFtQPB9sujHSABKZz+5s9EMR+Si7PF0kOkRw+WIXc=</enc>]]>
+      </text>
+    </deleted>
+
+    <updating>
+      <text>
+        <![CDATA[<enc>Jtg8wjmM3X34kAVbZ5FsRROv7Pe5GCkY7amlPaATlemgYXrDUjzS23utOv++wKGCNDvV8d5syjJ5qvhL3g3ox9XEJmKirlFRn0K02lrwmb/QO7yKY+ieIadLat6YJMmKNF1WNLmA4wYQ3oKJMnnkKOEZ73wOTOkSyGaQbVHRfeo=</enc>]]>
+      </text>
+    </updating>
+
+    <updated>
+      <text>
+        <![CDATA[<enc>sxD5Swu0R4mcxEHdwcy2ynVkJ6IiRfsuHiDzDrC78ELIJg2k4xX5PxEITwgSuDtWSiTOU3sqnIo/Bv0T8e877mOykxRlefRlCLRkZahBTe9qn/yz5WEuw7kg9Xwl7CsMKs6pnbux7eDEaYwAGOmj4Iz/miqCSX5UINuRIT4w49s=</enc>]]>
+      </text>
+    </updated>
+
+    <inserting>
+      <text>
+        <![CDATA[<enc>z1s4NkrNk+40z3uOtt5qcgjBOPYOzc+u7EaQcyfDObcxnFyoQqy6mMZGCZarMI4LSWp2P3/8eRlbzAG73r5Kulnr3XU9FzoZaiSs6K4ommATqb6GbtHXoTTeK790QdTK52hhuJpcl9ZGjbJ6cuMdEDyrFWidTTfvqUJkn5qDmFqdfxxjRdTWlVTCSLVUBLU5/J3K0kf53EvwOF/dPnLByA==</enc>]]>
+      </text>
+    </inserting>
+
+    <inserted>
+      <text>
+        <![CDATA[<enc>GQoD/xm6Qa3QqX0Q1jSAGfusyDWg8f6h7pmMoGtkDI8=</enc>]]>
+      </text>
+    </inserted>
+
+    <aftersave>
+      <text>
+        <![CDATA[<enc>fMBpxIW5zJ53a/T2CL46AO+mrglHOapnViKbYJiGhejBzQqqY1ovh227SzkzTUBX3yYFIV+ycA3lyfGnOwFZFR6cK8ntMkyX74/9cVZgjq5nsVr3rBc7R99ylJg4nncvlRlgjg41QZWpuTIv6GxmsvC0ImrxNpqhZHvc88sCgC0ibvypmU86VYU0Ys1VeUYEA0zA/Vq/rTJAEB0N4L1VjHrSlUn+nFXLzwkV+wChntIDmx3XLA0IIV1Oxz6kKwiJ</enc>]]>&VoucherCurrStockCreateTempTable;<![CDATA[<enc>ykB/QtXiTp9CS7OlI9gnB2zdcnNB+Be8g+gwwb65EX/ELE5EiJuD8D66LeEjsNZAMJE+3EM9BWrAxnQqGgT/zliWwaqnDaoVulIPn4GHGAzKNZyj0AXGia3sbvvdfQJOgFi9xh2fRbDe9yOgVlvv+NNTAZlryy95tlmdXAay5LYCQrSnzlusrpqDyGApNVZxTNO0FdN5NtRfQxlTD9ukcTDyGpbFe5MtMECiyZhxESZouLua6ucp3Kdb2uubG8g5</enc>]]>&VoucherCurrStockInsertNewTempTable;&VoucherCurrStockCalc;<![CDATA[<enc>7ywuoSrXZcBk0RR1cuFWUL/NbAcZHB5dU10sa6t/5NTDauNV1hzErnJJwAJUF3qZ5T/WdgkC3mXS3YnC+t8sQlJ0QXZMdo3+GiD5GnybVfeLobkW5jIywwqjFAXPXE9MwpEjk6KaVU0i4Wx7G6RHN6wpqUHrrXslLU2T0/NgAvC9EtdAPHM9CC2b0JoWrz4NF/uxJoaPLeFCY+Mm4Zz/NYrJKR0egqvAukbkzOZE8lKnEmpkUgyFvk3sRTT/8i+cLvJ/b97to9plohKh5ifSd5/33qPKtm6vySG5lI/K4uvyQiaKIg+I91B6aN1BXhS4sy7tdxE2irFqo8StDjEt2S8uzzwXwkkOxIb1l3zueevIMzBgkjdBDXRuyX6tXexe</enc>]]>
+      </text>
+    </aftersave>
+  </script>
+
+  <messages>
+    <message val="physicalRetrieve">
+      <text v="Chỉ xử lý nghiệp vụ sổ sách lấy dữ liệu từ thực tế" e="" />
+    </message>
+  </messages>
+</dir>

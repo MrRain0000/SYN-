@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<dir id="dmquocgia" dirViewType="Lookup" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục quốc gia" e="List of Country"></title>
+  <grids>
+    <grid table="dmquocgia" fieldKey="ma_qg" fieldName="ten_qg" order="ma_qg" allowFilter="true" allowOrder="true" key="" >
+      <fields join="">
+        <field name="ma_qg" fieldType="PK" width="120" filterType="Code" >
+          <text v="Mã quốc gia" e="Country Code"></text>
+        </field>
+        <field name="ten_qg" width="250">
+          <text v="Tên quốc gia" e="Country Name"></text>
+        </field>
+		<field name="ten_qg2" width="250">
+          <text v="Tên khác" e="Other Name"></text>
+        </field>
+      </fields>
+	  	<script>
+        <query>
+          <text>
+            <![CDATA[
+declare @key2 nvarchar(3000)
+select @key2 = @lookupKey + case when @val = '' then '' else ' and (@@fieldKey like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'' or @@fieldName like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'')' end
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', N'@@key', @key2, @@filterKey, '', @pageIndex, 10, @@admin, @@userId
+         ]]>
+          </text>
+        </query>
+      </script>
+    </grid>
+  </grids>
+</dir>

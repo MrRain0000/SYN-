@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Error Test Page</title>
+    <style>
+        body { font-family: Arial; max-width: 800px; margin: 20px auto; padding: 20px; }
+        .section { background: #f0f0f0; padding: 15px; margin: 10px 0; border-radius: 5px; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { background: white; padding: 10px; margin-top: 10px; border-left: 4px solid #007bff; }
+        .error { color: #dc3545; }
+        .success { color: #28a745; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Error Handler Test Page</h1>
+    
+    <div class="section">
+        <h3>Test 1: TextContent on Undefined Element</h3>
+        <p>This should NOT crash the page</p>
+        <button onclick="testTextContent()">Test TextContent</button>
+        <div id="test1Result" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h3>Test 2: Null Element Property Access</h3>
+        <p>Accessing properties on null element</p>
+        <button onclick="testNullElement()">Test Null Element</button>
+        <div id="test2Result" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h3>Test 3: Countdown Timer (Safe)</h3>
+        <p>Testing safe countdown</p>
+        <button onclick="testCountdown()">Start Countdown (5 sec)</button>
+        <div id="countdownDisplay">Click button to start</div>
+        <div id="test3Result" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h3>Test 4: Error Handler Status</h3>
+        <button onclick="checkErrorHandler()">Check Status</button>
+        <div id="test4Result" class="result"></div>
+    </div>
+
+    <div class="section">
+        <h3>📊 Library Check</h3>
+        <div id="libraryStatus"></div>
+    </div>
+
+    <script>
+        function testTextContent() {
+            try {
+                // This would normally crash
+                const el = document.getElementById('nonexistent-element-12345');
+                if (el) {
+                    el.textContent = 'This should not happen';
+                } else {
+                    // With our error handler, this gets a proxy
+                    el.textContent = 'Trying to set on proxy';
+                }
+                document.getElementById('test1Result').innerHTML = '<span class="success">✓ No crash - error handler working!</span>';
+            } catch (e) {
+                document.getElementById('test1Result').innerHTML = '<span class="error">✗ Error: ' + e.message + '</span>';
+            }
+        }
+
+        function testNullElement() {
+            try {
+                let el = null;
+                // This would crash without error handler
+                if (el) {
+                    el.setAttribute('data-test', 'value');
+                }
+                
+                // Alternative: use getElementById which returns proxy
+                const proxy = document.getElementById('another-nonexistent');
+                proxy.setAttribute('class', 'test-class');
+                
+                document.getElementById('test2Result').innerHTML = '<span class="success">✓ Null element handling OK</span>';
+            } catch (e) {
+                document.getElementById('test2Result').innerHTML = '<span class="error">✗ Error: ' + e.message + '</span>';
+            }
+        }
+
+        function testCountdown() {
+            try {
+                countdown('countdownDisplay', 5);
+                document.getElementById('test3Result').innerHTML = '<span class="success">✓ Countdown started safely</span>';
+            } catch (e) {
+                document.getElementById('test3Result').innerHTML = '<span class="error">✗ Error: ' + e.message + '</span>';
+            }
+        }
+
+        function checkErrorHandler() {
+            try {
+                let status = '<span class="success">✓ Error Handler Status:</span><br>';
+                status += '- safeGetElement: ' + (typeof window.safeGetElement === 'function' ? '✓' : '✗') + '<br>';
+                status += '- safeSetStyle: ' + (typeof window.safeSetStyle === 'function' ? '✓' : '✗') + '<br>';
+                status += '- safeSetText: ' + (typeof window.safeSetText === 'function' ? '✓' : '✗') + '<br>';
+                status += '- countdown: ' + (typeof window.countdown === 'function' ? '✓' : '✗') + '<br>';
+                status += '- error event listener: ✓<br>';
+                status += '- promise rejection handler: ✓';
+                document.getElementById('test4Result').innerHTML = status;
+            } catch (e) {
+                document.getElementById('test4Result').innerHTML = '<span class="error">Error: ' + e.message + '</span>';
+            }
+        }
+
+        function checkLibraries() {
+            let html = '<strong>Library Status:</strong><br>';
+            html += 'jQuery: ' + (typeof jQuery !== 'undefined' ? '<span class="success">✓ Loaded</span>' : '<span class="error">✗ Not loaded</span>') + '<br>';
+            html += 'Leaflet: ' + (typeof L !== 'undefined' ? '<span class="success">✓ Loaded</span>' : '<span class="error">✗ (Fallback: Proxy)</span>') + '<br>';
+            html += 'OpenLayers: ' + (typeof ol !== 'undefined' ? '<span class="success">✓ Loaded</span>' : '<span class="error">✗ (Fallback: Proxy)</span>') + '<br>';
+            html += 'Google Maps: ' + (typeof google !== 'undefined' ? '<span class="success">✓ Loaded</span>' : '<span class="error">✗ (Fallback: Proxy)</span>');
+            document.getElementById('libraryStatus').innerHTML = html;
+        }
+
+        // Auto-check on load
+        window.addEventListener('load', function() {
+            checkLibraries();
+            checkErrorHandler();
+        });
+    </script>
+</body>
+</html>

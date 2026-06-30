@@ -1,0 +1,108 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+]>
+
+
+<dir id="dmchungtu" table="dmchungtu" fieldKey="ma_ct" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục chứng từ" e="List of Voucher"></title>
+  <title0 v="Thêm mới" e="Create New"></title0>
+  <title1 v="Sửa" e="Edit"></title1>
+
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120" >
+      <fields>
+        <field name="ma_ct" format="U" label="1" field="1" allowBlank="false" fieldType="PK" importable="1" >
+          <text v="Mã chứng từ" e="Voucher Code"></text>
+        </field>
+        <field name="ten_ct" format="U" label="1" field="-" allowBlank="false" importable="5" >
+          <text v="Tên chứng từ" e="Voucher Name"></text>
+        </field>
+        <field name="ten_ct2" format="U" label="1" field="-" importable="10" >
+          <text v="Tên khác" e="Other Name"></text>
+        </field>
+		<field name="ma_ct_group" allowBlank="true" viewType="Lookup" label="1" field="-"  hidden="false" importable="20">
+			<text v="Danh sách c/từ" e="Voucher List"></text>
+			<viewInfo lookupType="Multi" lookupId="dmct" lookupKey="status=1 and ma_ct in (select ma_loai from dmploaict where status = 1)" lookupCheck="status=1" lookupRef="" lookupInfo="dmct|ma_ct|ten_ct" />
+		</field>
+        <field name="status" viewType="Combobox" inactivate="true" valueDefault="1" label="1" field="2" importable="25" >
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="1 - Còn sử dụng" e="1 - Use"></text>
+              </option>
+              <option val="0">
+                <text v="0 - Không sử dụng" e="0 - Not use"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function dir$dmchungtu(p){
+  this.constructor(p);
+}
+dir$dmchungtu.prototype = new DirEvent();
+dir$dmchungtu.prototype.afterInit = function(){
+  var p = this._dir;
+}
+dir$dmchungtu.prototype.afterInit = function(renderType){
+  var p = this._dir,g = p.grid()
+
+  dir$dmchungtuDisabledMasterField(p, g);
+
+}
+
+function dir$dmchungtuDisabledMasterField(p, g){
+  if(p.options.action == 'EDIT'){
+	  p.setDisabled('ma_ct', true);
+	 
+  }
+}
+
+    ]]>
+    </text>
+  </js>
+  
+  <css>
+	<text>
+	  <![CDATA[
+		.control-label.ma_ct, .control-label.ten_ct
+		{	
+			//font-weight:bold;	
+			color: #499b98;;
+		}
+	  ]]>
+	</text>
+  </css>
+  
+  <script>
+	<importing>
+      <text>
+        <![CDATA[
+		@@insert
+        ]]>
+      </text>
+    </importing>
+  </script>
+  
+  <messages>
+	<message val="codeExistsNewMsg">
+		<text v="Mã chứng từ đã tồn tại trong danh mục, vui lòng chọn một mã khác." e="The document code already exists in the catalog, please choose a different code."/>
+	</message>
+	<message val="codeExistsEditMsg">
+		<text v="Mã chứng từ đã tồn tại trong danh mục, vui lòng chọn một mã khác." e="The document code already exists in the catalog, please choose a different code."/>
+	</message>
+  </messages>
+
+</dir>

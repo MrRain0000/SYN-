@@ -1,0 +1,200 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<report xmlns="urn:schemas-iswift:struct-report">
+  <query>
+    <text>
+      <![CDATA[
+	DECLARE @q VARCHAR (3000), @key VARCHAR (3000)
+	-- Tạo đơn hàng s61
+	SELECT a.*, b.ten_noi_di, c.ten_noi_den 
+	INTO #s61
+	FROM s61 a 
+		left join vdmcangdi b on a.ma_noi_di = b.ma_noi_di
+		left join vdmcangden c on a.ma_noi_den = c.ma_noi_den
+	WHERE ngay_ct BETWEEN @ngay_ct1 and @ngay_ct2
+
+	-- Tạo phiếu bán m54
+	SELECT * 
+	INTO #m54_0 
+	FROM m54 
+	WHERE id_dh in (select id from #s61)
+
+	--- SUM tiền thanh toán
+	SELECT id_tt, SUM(tt) tt 
+	INTO #ttm54_0 
+	FROM cttt20
+	WHERE id_tt in (SELECT id FROM #m54_0) and ma_ct = 'TT0' 
+	GROUP BY id_tt
+
+	--- Lấy ra thanh toán
+	SELECT a.*, ISNULL(b.tt,0) tt 
+	INTO #m54 
+	FROM #m54_0 a 
+		left join #ttm54_0 b on a.id = b.id_tt
+
+	-- Xóa phiếu đơn hàng chưa phát sinh chứng từ bán/chi hộ
+	DELETE #s61 WHERE id not in (SELECT id_dh from #m54)
+
+	-- SUM Phiếu bán + chi hộ của m54
+	SELECT id_dh, ma_kh, ISNULL(SUM(t_tt),0) t_tt, ISNULL(SUM(t_ttx),0) t_ttx, ISNULL(SUM(t_tty),0) t_tty, ISNULL(SUM(tt),0) tt 
+	INTO #tm54 
+	FROM #m54 
+	GROUP BY id_dh ,ma_kh
+
+	-- Lấy ra tổng hợp giữa đơn hàng + phiếu bán
+SELECT a.id,a.ma_ct, a.so_ct, a.ngay_ct ngay_ct_job, a.so_tk, a.mbl_no, a.hbl_no, a.ten_noi_di, a.ten_noi_den, a.ma_job, a.so_job, a.ma_kh ma_kh_job, a.dien_giai dien_giai_job, b.ma_kh,b.t_tty, b.t_ttx, b.t_tt, b.tt into #s61_tm54  
+FROM #s61 a 
+	left join #tm54 b on a.id =b.id_dh
+--a.id,a.ma_ct, a.so_ct, a.ngay_ct ngay_ct_job,rtrim(a.ma_job) + a.so_job so_ct_job, a.ten_noi_di, a.ten_noi_den, a.ma_job, a.so_job, a.ma_kh ma_kh_job, a.dien_giai dien_giai_job, b.ma_kh,b.t_tty, b.t_ttx, b.t_tt, b.tt
+SELECT a.id, a.ma_ct, a.so_ct, a.ngay_ct_job, a.so_tk, a.mbl_no, a.hbl_no, a.ten_noi_di, a.ten_noi_den, a.ma_job, a.so_job, a.ma_kh_job, a.dien_giai_job, a.ma_kh, a.t_tty tien_ban, a.t_ttx tien_th, a.tt, (a.t_tt) tien_tong,(a.t_tt-a.tt) tien_cl,iif(t_tt-tt <= 0, 'X','') tat_toan, 
+		b.ten_kh,c.ten_kh ten_kh_job, d.so_hd into #d
+FROM #s61_tm54 a 
+	left join dmkh b on a.ma_kh = b.ma_kh 
+	left join dmkh c on a.ma_kh_job = c.ma_kh
+	left join (SELECT a.id_dh, a.ma_kh, ISNULL(STRING_AGG(b.so_hd, ', '),'') so_hd  
+				FROM m54 a 
+					left join (select id, so_hd from d54 where so_hd <> '') b on a.id = b.id 
+				WHERE ma_ct = 'PX3' GROUP BY id_dh, ma_kh) d on a.id = d.id_dh and a.ma_kh = d.ma_kh
+
+
+	SET @q = 'SELECT * FROM #d WHERE '
+	SELECT @Key = ''
+	IF @ma_kh <> '' SELECT @Key = @Key + CASE WHEN @Key = '' THEN '' ELSE ' and ' END + 'ma_kh like ''%' + REPLACE(@ma_kh, '''', '') + '%'''
+	IF @tt = 1 SELECT @Key = @Key + CASE WHEN @Key = '' THEN '' ELSE ' and ' END + 'tat_toan = ''X'''
+	IF @tt = 2 SELECT @Key = @Key + CASE WHEN @Key = '' THEN '' ELSE ' and ' END + 'tat_toan = '''''
+	IF @tt = 3 SELECT @Key = @Key + CASE WHEN @Key = '' THEN '' ELSE ' and ' END + '1=1'
+	IF @ps = 1 SELECT @Key = @Key + CASE WHEN @Key = '' THEN '' ELSE ' and ' END + 'ma_kh IN (SELECT ma_kh FROM dmkh WHERE nv_yn = 1 )'
+	IF @ps = 2 SELECT @Key = @Key + CASE WHEN @Key = '' THEN '' ELSE ' and ' END + 'ma_kh NOT IN (SELECT ma_kh FROM dmkh WHERE nv_yn = 1 )' 
+	SELECT @q = @q + CASE WHEN @Key = '' THEN '' ELSE @Key END
+
+	EXEC (@q)
+	PRINT @q
+
+]]>
+    </text>
+  </query>
+
+  <forms>
+    <form id="010" fileName="ss_cnptkhth" fileType="rdlc" exportExt="pdf" image="pdf">
+      <text v="Phiếu bán hàng (.pdf)" e="Payment Invoice"></text>
+    </form>
+    <form id="020" fileName="ss_cnptkhth" fileType="rdlc" exportExt="docx" image="word">
+      <text v="Phiếu bán hàng (.docx)" e="Payment Invoice "></text>
+    </form>
+	 <form id="030" fileName="ss_cnptkhth" fileType="rdlc" exportExt="xlsx" image="excel">
+      <text v="Phiếu bán hàng (.xlsx)" e="Payment Invoice"></text>
+    </form>	
+  </forms>
+
+  <fields>
+    <field name="isFC" type="B">
+      <text v="False" e="False"/>
+    </field>
+    <field name="title" type="C">
+      <text v="PHIẾU BÁN HÀNG" e="SALES INVOICE"/>
+    </field>
+    <field name="h_day" type="C">
+      <text v="Ngày" e="Date"/>
+    </field>
+    <field name="h_month" type="C">
+      <text v="tháng" e="Month"/>
+    </field>
+    <field name="h_year" type="C">
+      <text v="năm" e="Year"/>
+    </field>
+
+    <field name="h_so_seri" type="C">
+      <text v="Ký hiệu" e="Serial No."/>
+    </field>
+    <field name="h_so_ct" type="C">
+      <text v="Số" e="Invoice No."/>
+    </field>
+
+    <field name="h_don_vi_ban" type="C">
+      <text v="Đơn vị bán hàng:" e="Seller:"/>
+    </field>
+
+    <field name="h_nguoi_mua" type="C">
+      <text v="Họ tên người mua hàng:" e="Buyer:"/>
+    </field>
+    <field name="h_don_vi_mua" type="C">
+      <text v="Tên đơn vị:" e="Company:"/>
+    </field>
+    <field name="h_ma_so_thue" type="C">
+      <text v="Mã số thuế:" e="Tax Code:"/>
+    </field>
+    <field name="h_dia_chi" type="C">
+      <text v="Địa chỉ:" e="Address:"/>
+    </field>
+
+    <field name="h_company" type="C">
+      <text v="Đơn vị" e="Company"/>
+    </field>
+    <field name="h_address" type="C">
+      <text v="Địa chỉ:" e="Address:"/>
+    </field>
+    <field name="h_kh" type="C">
+      <text v="Tên khách hàng:" e="Customer Name:"/>
+    </field>
+    <field name="h_noi_giao" type="C">
+      <text v="Nơi giao" e="Ship - to"/>
+    </field>
+
+    <field name="h_vt" type="C">
+      <text v="Vật tư" e="Item"/>
+    </field>
+    <field name="h_dvt" type="C">
+      <text v="Đvt" e="UOM"/>
+    </field>
+    <field name="h_sl" type="C">
+      <text v="Số lượng" e="Quantity"/>
+    </field>
+    <field name="h_gia" type="C">
+      <text v="Giá" e="Price"/>
+    </field>
+    <field name="h_tien" type="C">
+      <text v="Tiền" e="Amount"/>
+    </field>
+    <field name="h_total" type="C">
+      <text v="Cộng tiền bán hàng hóa, dịch vụ:" e="Total Amount:"/>
+    </field>
+    <field name="h_bang_chu" type="C">
+      <text v="Bằng chữ:" e="In words:"/>
+    </field>
+    <field name="h_kiem_tra" type="C">
+      <text v="(Cần kiểm tra, đối chiếu khi lập, giao, nhận hóa đơn)" e="(Please do check, compare when issuing, delivering and receiving invoice)"/>
+    </field>
+    <field name="h_nguoi_mua_hang" type="C">
+      <text v="Người mua hàng" e="Buyer"/>
+    </field>
+    <field name="h_nguoi_ban_hang" type="C">
+      <text v="Người bán hàng" e="Seller"/>
+    </field>
+	
+	<field name="h_thue" type="C">
+      <text v="Thuế (%)" e="Tax (%)"/>
+    </field>
+	<field name="h_ck" type="C">
+      <text v="C.Khấu (%)" e="Discount (%)"/>
+    </field>
+	<field name="h_con_lai" type="C">
+      <text v="Tổng tiền" e="Total"/>
+    </field>
+	<field name="h_chi_phi" type="C">
+      <text v="Tổng chi phí:" e="Total Cost:"/>
+    </field>
+	<field name="h_tong_cong" type="C">
+      <text v="Tổng cộng:" e="Total All Amount:"/>
+    </field>
+	<field name="h_ly_do" type="C">
+      <text v="Lý do xuất kho:" e="Note"/>
+    </field>
+	<field name="h_ma_kho" type="C">
+      <text v="Kho" e="Warehouse"/>
+    </field>
+	<field name="h_so_luong" type="C">
+      <text v="Số lượng" e="Warehouse"/>
+    </field>
+  </fields>
+
+</report>

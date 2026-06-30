@@ -1,0 +1,273 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<report xmlns="urn:schemas-iswift:struct-report">
+  <query>
+    <text>
+      <![CDATA[
+
+SELECT a.unit_id, isnull(u.ma_so_thue, '') as ms_thue, a.so_ct, a.so_ct2 as ky_hieu, a.ong_ba as nguoi_mua_hang,  a.dia_chi, isnull(c.ten_tt, '') as ten_tt, a.ma_tt, a.dien_giai,
+	 cast(a.status as char(1)) as status, a.ma_nt, dbo.iswiftFunctionReadCurrency(a.ma_nt, a.t_tien_nt) as t_tt_in_word, isnull(t_tien_nt,0) t_tien_nt
+	  , replace(str(day(a.ngay_ct),2),' ','0') day, replace(str(month(a.ngay_ct),2),' ','0') month, cast(year(a.ngay_ct) as char(4)) year, a.ngay_ct,
+	  a.ma_job + a.so_job ma_so_job, a.ma_kh,
+	  d.ten_kh
+	FROM m48 a with(nolock)
+		LEFT JOIN dmtt c on a.ma_tt = c.ma_tt
+		LEFT JOIN dmkh d on a.ma_kh = d.ma_kh
+		LEFT JOIN sysunit u on a.unit_id = u.unit_id
+	WHERE a.id = @id
+
+SELECT TOP 0 id, CONVERT(VARCHAR(32),'') tk_no, CONVERT(NVARCHAR(32),'') ten_tai_khoan, ma_kh, t_tt tien, dien_giai, so_ct_p vu_viec INTO #d FROM m72
+INSERT INTO #d SELECT id, '63211', 'TIEN MUA HANG CHUA VAT', ma_kh, t_tieny2, dien_giai, so_ct_p FROM m72
+INSERT INTO #d SELECT id, '133111', 'TIEN VAT' ,ma_kh, t_tty, dien_giai, so_ct_p FROM m72 WHERE t_tty <> 0 and ma_kh <> ''
+INSERT INTO #d SELECT id, '131112', 'CHI HO', ma_kh_ch, t_ttx, dien_giai, so_ct_p FROM m72 WHERE t_ttx <> 0 and ma_kh_ch <> ''
+
+
+SELECT ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS stt, a.id_hd,
+	  b.tk_no, b.ten_tai_khoan, b.ma_kh, b.tien, b.dien_giai, b.vu_viec, 
+	  DENSE_RANK() OVER (ORDER BY b.vu_viec DESC) AS GroupID,
+	  ISNULL(c.ma_bp, '''') as ma_bp, 
+      CONVERT(VARCHAR(32), '') as lsx, CONVERT(VARCHAR(32), '') as san_pham, 
+      CONVERT(VARCHAR(32), '') as hop_dong, CONVERT(VARCHAR(32), '') as phi, CONVERT(VARCHAR(32), '') as khe_uoc,
+	  ISNULL(c.ten_kh, '') as ten_kh, 
+	  d.ten_pttt,
+	  CASE WHEN b.tk_no = '63211' THEN 1 WHEN b.tk_no = '133111' THEN 2 WHEN b.tk_no = '131112' THEN 3 ELSE 4 END AS irank_so_tk
+	FROM d48 a WITH(nolock) 
+	LEFT JOIN #d b on a.id_hd = b.id
+	LEFT JOIN dmkh c on b.ma_kh = c.ma_kh
+	LEFT JOIN dmpttt d on a.ma_pttt = d.ma_pttt
+	WHERE a.id = @id ORDER BY  GroupID,irank_so_tk
+
+SELECT ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS stt, a.id_hd, a.tien_nt, a.tien, 
+      b.so_ct_p vu_viec, b.t_tt, b.ma_kh_ch,
+	  ISNULL(c.ten_kh, '') as ten_kh,
+	  d.ten_kh ten_kh_ch,
+	  e.ten_pttt
+	FROM d48 a WITH(nolock) 
+	LEFT JOIN m72 b on a.id_hd = b.id
+	LEFT JOIN dmkh c on b.ma_kh = c.ma_kh
+	LEFT JOIN dmkh d on b.ma_kh_ch = d.ma_kh
+	LEFT JOIN dmpttt e on a.ma_pttt = e.ma_pttt
+	WHERE a.id = @id 
+
+DROP TABLE #d 
+
+]]>
+    </text>
+  </query>
+
+  <forms>
+    <form id="005" fileName="m48_04" fileType="rdlc" exportExt="pdf" image="pdf">
+      <text v="Đề nghị thanh toán(pdf)" e="Payment Request(pdf)"></text>
+    </form>
+	<form id="010" fileName="m48_04" fileType="rdlc" exportExt="xlsx" image="excel">
+      <text v="Đề nghị thanh toán(excel)" e="Payment Request(excel)"></text>
+    </form>
+	<form id="015" fileName="m48_04" fileType="rdlc" exportExt="word" image="word">
+      <text v="Đề nghị thanh toán(word)" e="Payment Request(word)"></text>
+    </form>
+	
+	<form id="split" >
+      <text v="-" e="-"></text>
+    </form>
+	<form id="020" fileName="m48_01" fileType="rdlc" exportExt="xlsx" image="excel">
+      <text v="Phiếu kế toán thanh toán(excel)" e="Payment Accounting Voucher(excel)"></text>
+    </form>
+	<!-- <form id="split" > -->
+      <!-- <text v="-" e="-"></text> -->
+    <!-- </form> -->
+	
+	<!-- <form id="040" fileName="m48_02" fileType="rdlc" exportExt="pdf" image="pdf"> -->
+      <!-- <text v="phiếu tạm ứng (pdf)" e="Pay"></text> -->
+    <!-- </form> -->
+	 <!-- <form id="060" fileName="m48_02" fileType="rdlc" exportExt="xlsx" image="excel"> -->
+      <!-- <text v="phiếu tạm ứng (excel)" e="Pay"></text> -->
+    <!-- </form> -->
+	
+	<!-- <form id="020" fileName="m48_01" fileType="rdlc" exportExt="docx" image="worf"> -->
+      <!-- <text v="phiếu chi (word)" e="Pay"></text> -->
+    <!-- </form> -->
+	<!-- <form id="050" fileName="m48_02" fileType="rdlc" exportExt="docx" image="worf"> -->
+      <!-- <text v="phiếu tạm ứng (word)" e="Pay"></text> -->
+    <!-- </form> -->
+  </forms>
+
+  <fields>
+    <field name="isFC" type="B">
+      <text v="False" e="False"/>
+    </field>
+    <field name="title" type="C">
+      <text v="PHIẾU ĐỀ NGHỊ THANH TOÁN" e="PAYMENT REQUEST FORM"/>
+    </field>
+	<field name="title2" type="C">
+      <text v="PHIẾU TẠM ỨNG" e="ADVANCE PAYMENT"/>
+    </field>
+    <field name="h_day" type="C">
+      <text v="Ngày" e="Date"/>
+    </field>
+    <field name="h_month" type="C">
+      <text v="tháng" e="Month"/>
+    </field>
+    <field name="h_year" type="C">
+      <text v="năm" e="Year"/>
+    </field>
+
+
+    <field name="h_don_vi_ban" type="C">
+      <text v="Đơn vị bán hàng:" e="Seller:"/>
+    </field>
+
+    <field name="h_nguoi_mua" type="C">
+      <text v="Họ tên người tạm ứng:" e="Full Name:"/>
+    </field>
+    <field name="h_don_vi_mua" type="C">
+      <text v="Tên đơn vị:" e="Company:"/>
+    </field>
+    <field name="h_ma_so_thue" type="C">
+      <text v="Mã số thuế:" e="Tax Code:"/>
+    </field>
+    <field name="h_dia_chi" type="C">
+      <text v="Địa chỉ:" e="Address:"/>
+    </field>
+	<field name="h_so_ct" type="C">
+      <text v="Mã Số:" e="Number:"/>
+    </field>
+    <field name="h_company" type="C">
+      <text v="Đơn vị" e="Company"/>
+    </field>
+    <field name="h_address" type="C">
+      <text v="Địa chỉ:" e="Address:"/>
+    </field>
+    <field name="h_ten_kh" type="C">
+      <text v="Tên nhà cung cấp:" e="Customer Name:"/>
+    </field>
+    <field name="h_noi_giao" type="C">
+      <text v="Nơi giao" e="Ship - to"/>	
+    </field>
+	<field name="h_dien_giai" type="C">
+      <text v="Lý do chi tiền:" e="Ship - to"/>
+    </field>
+	<field name="h_stt" type="C">
+      <text v="STT" e="No."/>
+    </field>
+    <field name="h_dvt" type="C">
+      <text v="Đvt" e="UOM"/>
+    </field>
+    <field name="h_sl" type="C">
+      <text v="Số lượng" e="Quantity"/>
+    </field>
+	<field name="h_id_hd" type="C">
+      <text v="Số hóa đơn" e="Price"/>
+    </field>
+    <field name="h_gia" type="C">
+      <text v="Giá" e="Price"/>
+    </field>
+    <field name="h_tien" type="C">
+      <text v="Tiền" e="Amount"/>
+    </field>
+	<field name="h_ten_pttt" type="C">
+      <text v="Phương thức TT" e="In words:"/>
+    </field>
+    <field name="h_total" type="C">
+      <text v="Tổng tiền:" e="Total Amount:"/>
+    </field>
+	<field name="h_so_tien" type="C">
+      <text v="Số tiền:" e="Amount:"/>
+    </field>
+	<field name="h_so_tien2" type="C">
+      <text v="Số tiền" e="Amount"/>
+    </field>
+
+    <field name="h_bang_chu" type="C">
+      <text v="Bằng chữ:" e="In words:"/>
+    </field>
+    <field name="h_kiem_tra" type="C">
+      <text v="(Cần kiểm tra, đối chiếu khi lập, giao, nhận hóa đơn)" e="(Please do check, compare when issuing, delivering and receiving invoice)"/>
+    </field>
+    <field name="h_nguoi_mua_hang" type="C">
+      <text v="Người ứng tiền:" e="Advancer:"/>
+    </field>
+    <field name="h_nguoi_ban_hang" type="C">
+      <text v="Người bán hàng" e="Seller"/>
+    </field>
+	
+	<field name="h_thue" type="C">
+      <text v="Thuế (%)" e="Tax (%)"/>
+    </field>
+	<field name="h_ck" type="C">
+      <text v="C.Khấu (%)" e="Discount (%)"/>
+    </field>
+	<field name="h_con_lai" type="C">
+      <text v="Tổng tiền" e="Total"/>
+    </field>
+	<field name="h_chi_phi" type="C">
+      <text v="Tổng chi phí:" e="Total Cost:"/>
+    </field>
+	<field name="h_tong_cong" type="C">
+      <text v="Tổng cộng:" e="Total All Amount:"/>
+    </field>
+
+	
+	<field name="h_ma_job" type="C">
+      <text v="Mã đơn hàng" e="Total All Amount"/>
+    </field>
+	<field name="h_so_job" type="C">
+      <text v="Số lô/ file" e="Batch/File Number."/>
+    </field>	
+	<field name="h_dien_giais" type="C">
+      <text v="Diễn giải" e="Description"/>
+    </field>
+	<field name="h_kh" type="C">
+      <text v="Tên khách hàng" e="Customer Name"/>
+    </field>
+	<field name="h_ma_kh" type="C">
+      <text v="Mã khách hàng" e="Customer Code"/>
+    </field>
+	<field name="h_nhan_tien" type="C">
+      <text v="Đã nhận đủ số tiền (viết bằng chữ):............................................................................................................................................................" 
+	        e="Received the full amount (written in words):..................................................................................................................................................."/>
+    </field>
+	<field name="h_ghi_chu_nt" type="C">
+      <text v="...................................................................................................................................................................................................................." 
+	        e="...................................................................................................................................................................................................................."/>
+    </field>
+	
+	<field name="h_dien_giai2s" type="C">
+      <text v="Làm hàng cho/ Diễn giải" e="Description"/>
+    </field>
+	<field name="h_makh" type="C">
+      <text v="Đối tượng thanh toán:" e="Payer"/>
+    </field>
+	<field name="h_tenkh" type="C">
+      <text v="Đối tượng thanh toán" e="Payer"/>
+    </field>
+	
+	
+	<field name="h_tk_no" type="C">
+      <text v="Tài khoản nợ" e="Debit Account"/>
+    </field>	
+	<field name="h_ten_tk" type="C">
+      <text v="Tên tài khoản" e="Account Name"/>
+    </field>	
+	<field name="h_vu_viec" type="C">
+      <text v="Vụ việc" e="Incident"/>
+    </field>	
+	<field name="h_ma_bp" type="C">
+      <text v="Bộ phận" e="Department"/>
+    </field>	
+	<field name="h_lsx" type="C">
+      <text v="Lsx" e="Lsx"/>
+    </field>	
+	<field name="h_san_pham" type="C">
+      <text v="Sản phẩm" e="Product"/>
+    </field>	
+	<field name="h_hop_dong" type="C">
+      <text v="Hợp đồng" e="Contract"/>
+    </field>	
+	<field name="h_phi" type="C">
+      <text v="Phí" e="Fee"/>
+    </field>	
+	<field name="h_khe_uoc" type="C">
+      <text v="Khế ước" e="Agreement"/>
+    </field>
+  </fields>
+</report>

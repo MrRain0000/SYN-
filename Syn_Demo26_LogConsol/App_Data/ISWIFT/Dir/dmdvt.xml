@@ -1,0 +1,109 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+]>
+
+
+<dir id="dmdvt" table="dmdvt" fieldKey="dvt" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục đơn vị tính" e="List of units"></title>
+  <title0 v="Thêm mới" e="Create New"></title0>
+  <title1 v="Sửa" e="Edit"></title1>
+
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120" >
+      <fields>
+        <field name="dvt" format="U" label="1" field="1" allowBlank="false" fieldType="PK" importable="1" >
+          <text v="Đơn vị tính" e="Unit code"></text>
+        </field>
+        <field name="ten_dvt" format="U" label="1" field="-" allowBlank="false" importable="5" >
+          <text v="Tên đvt" e="Unit name"></text>
+        </field>
+        <field name="ten_dvt2" format="U" label="1" field="-" importable="10" >
+          <text v="Tên khác" e="Other name"></text>
+        </field>
+		<field name="ma_loai" format="U" viewType="Lookup" label="1" field="[120]" allowBlank="true" importable="15" >
+           <text v="Mã loại" e="Type code"></text>	
+           <viewInfo lookupType="One" lookupId="dmloaidvt" lookupKey="status = 1" lookupCheck="1=1" lookupRef="ten_loai" lookupInfo="dmloaidvt|ma_loai|ten_loai" importCheck="@@DF and z.status=1"/>
+        </field>
+        <field name="ten_loai" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+           <text v="" e=""></text>
+        </field>
+        <field name="status" viewType="Combobox" inactivate="true" valueDefault="1" label="1" field="2" >
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="1 - Còn sử dụng" e="1 - Use"></text>
+              </option>
+              <option val="0">
+                <text v="0 - Không sử dụng" e="0 - Not use"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function dir$dmdvt(p){
+  this.constructor(p);
+}
+dir$dmdvt.prototype = new DirEvent();
+dir$dmdvt.prototype.afterInit = function(){
+  var p = this._dir;
+}
+dir$dmdvt.prototype.afterInit = function(renderType){
+  var p = this._dir,g = p.grid()
+
+  dir$dmdvtDisabledMasterField(p, g);
+
+}
+
+function dir$dmdvtDisabledMasterField(p, g){
+  if(p.options.action == 'EDIT'){
+	  p.setDisabled('dvt', true);
+  }
+}
+         ]]>
+    </text>
+  </js>
+  
+  <css>
+	<text>
+	  <![CDATA[
+		.control-label.dvt, .control-label.ten_dvt
+		{	
+			//font-weight:bold;	
+			color: #499b98;;
+		}
+	  ]]>
+	</text>
+   </css>
+  
+   <script>
+	<importing>
+      <text>
+        <![CDATA[
+		@@insert
+        ]]>
+      </text>
+    </importing>
+   </script>
+  
+   <messages>
+	<message val="codeExistsNewMsg">
+		<text v="Mã đơn vị tính đã tồn tại trong danh mục, vui lòng chọn một mã khác." e="The unit of measure code already exists in the catalog, please choose a different code."/>
+	</message>
+	<message val="codeExistsEditMsg">
+		<text v="Mã đơn vị tính đã tồn tại trong danh mục, vui lòng chọn một mã khác." e="The unit of measure code already exists in the catalog, please choose a different code."/>
+	</message>
+   </messages>
+
+</dir>

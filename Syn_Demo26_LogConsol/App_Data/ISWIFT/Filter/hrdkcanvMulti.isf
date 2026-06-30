@@ -1,0 +1,83 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonFilter.xml">
+]>
+
+<dir id="hrdkcanvMulti" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Đăng ký hàng loạt" e=""></title>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120,120"  >
+      <fields>
+        <field name="ngay_tu" label="1" field="1" aliasName="@DFDFrom" allowBlank="false" dataType="D">
+          <text v="Ngày từ/đến" e="Date From/To"></text>
+        </field>
+        <field name="ngay_den" label="" field="1"  allowBlank="false" dataType="D" nextRow="false" >
+          <text v="Ngày đến" e="Voucher Date"></text>
+        </field>
+				<field name="ma_bp" format="U" viewType="Lookup" label="1" field="3" clientDefault="true" >
+					<text v="Bộ phận" e="Department"></text>
+					<viewInfo lookupType="Multi" lookupId="hrdmbp" lookupKey="status=1" lookupCheck="1=1"  />
+				</field>
+				<field name="ma_nv" fieldType="EXParam" viewType="Lookup" label="1" field="3" clientDefault="true"  >
+					<text v="Nhân viên" e="Employee ID"></text>
+					<viewInfo lookupType="Multi" lookupId="hrdmnv" lookupKey="status=1" lookupCheck="1=1" />
+				</field>
+
+				<field name="ma_ca" fieldType="PK" format="U" viewType="Lookup" label="1" field="1" clientDefault="true" >
+					<text v="Ca đăng ký" e=""></text>
+					<viewInfo lookupType="One" lookupId="hrdmca" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_ca" lookupInfo="hrdmca|ma_ca|ten_ca" />
+				</field>
+				<field name="ten_ca" nextRow="false" fieldType="EX" readOnly="true" clientDefault="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+					<text v="" e=""></text>
+				</field>
+				<field name="nh_ca" viewType="Lookup" label="1" field="1">
+					<text v="Nhóm ca đăng ký" e=""></text>
+					<viewInfo lookupType="One" lookupId="hrdmnh" lookupKey="ma_loai_nh = 'CA0' and status=1" lookupCheck="ma_loai_nh = 'CA0'" lookupRef="ten_nh_ca" lookupInfo="dmnh|ma_nh|ten_nh" />
+				</field>
+				<field name="ten_nh_ca" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+					<text v="" e=""></text>
+				</field>
+
+				<field name="xu_ly" viewType="Combobox" inactivate="true" label="1" field="2" >
+					<text v="Xử lý" e="Process"></text>
+					<viewInfo>
+						<options>
+							<option val="1">
+								<text v="1 - Chép đè lại đăng ký cũ" e=""></text>
+							</option>
+							<option val="0">
+								<text v="0 - Không chép đè" e=""></text>
+							</option>
+						</options>
+					</viewInfo>
+				</field>
+			</fields>
+    </form>
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>wT491sdbaOkOA7p3WMjzEib7KpaS8/BV4DekBwQJdoBf8r9jWgqBw7s2U/480PRyAkWRqFeTow8vTtwBJZDExeZce+H6qbuXMBxXsw+g+Gpdsk4AEEoUEfbOKlcUWzrqlejfXuByWZlbWtgziAB9gKvH44o6Qzinki5GEPkxWEanAjzv0NATgjjcDo3a8kN5OIgs2AGpv5fwW8R6assWH9YJP+KSqDv0rI9IDDh8+Cn7C7IT1PIdeW8gYeYxsU9jgyvFYjzca+bTucaHljRHhJUM4K9zzRwxNI6ZXyAxsk4ZCyytHpNA90W+25aBF7HCht51Zo6G/WsCJnJ4K1LTQVgTBomE653p7PlLhPL+vnRktpQ8gMjVf04zXVpQcsL+o2+mQzSoDynNVfdoqcJC1zLjdvc1wJ+kus9OekWtn9J+E1TSi1BQAIgbDIkr0gA+cgM/VrhQmWmv7ls7iuZcwgPoN7sEhc5FC8jnat3VImMcyjtbtV+S1JSXbh9VDUEA+x0kv5Nv97N9m1W8LHFkYbWJGbP6EZxi4yWAczMCBJrjxSZIm+8IAuLiJdvhXuHd4rnBR6uN+cEZ9APeWmZbH2Km85rjOJbB+BzPQwDkaeM=</enc>]]>
+    </text>
+  </js>
+
+  <script>
+		<processing>
+			<text>
+				<![CDATA[<enc>7HQlZB04zjog046b4ux6toH3Y64f9/ViUoQDK2Dmn8WUd3FYAFmHXU0rGwJIHYYlPbxJIHwBVrWx9kLFZavFYOVBQPNWTUgnTkgdRuvVmX6t8ObrnwI1lHRHCB3Y8vIEH2HiMFL/MCJkzAxESzm3frHGEVMsT1g+cH+s9qLMKOnDipxPtMwKzN9pQ8XS7NJQBrhpYKnMQqy4s9MIeLDEirKPBmvFOuvs2wyi1yC1Y5zTpPUlc5K7yrNmJRjXgmFd</enc>]]>
+			</text>
+		</processing>
+
+	</script>
+	<messages>
+    <message val="NotEnoughInfoEmp">
+      <text v="Phải nhập thông tin bộ phận hoặc nhân viên" e="" />
+    </message>
+		<message val="NotEnoughInfoCa">
+			<text v="Phải nhập thông tin ca hoặc nhóm ca" e="" />
+		</message>
+	</messages>
+</dir>

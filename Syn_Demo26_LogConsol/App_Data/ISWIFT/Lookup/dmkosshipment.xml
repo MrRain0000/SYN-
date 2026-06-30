@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<dir id="dmkosshipment" dirViewType="Lookup" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục hình thức lô hàng" e="Shipment Type List"></title>
+  <grids>
+    <grid table="dmkosshipment" fieldKey="ma_kos" fieldName="ten_kos" order="ma_kos" allowFilter="true" allowOrder="true" key="" >
+      <fields>
+        <field name="ma_kos" fieldType="PK" width="120" filterType="Code" >
+          <text v="Mã hình thức" e="Shipment Type Code"></text>
+        </field>
+        <field name="ten_kos" width="250">
+          <text v="Tên hình thức" e="Shipment Type Name"></text>
+        </field>
+		<field name="ten_kos2" width="250">
+          <text v="Tên tiếng anh" e="English Name"></text>
+        </field>
+      </fields>
+	  <script>
+        <query>
+          <text>
+            <![CDATA[
+declare @key2 nvarchar(3000)
+select @key2 = @lookupKey + case when @val = '' then '' else ' and (@@fieldKey like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'' or @@fieldName like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'')' end
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', N'@@key', @key2, @@filterKey, '', @pageIndex, 10, @@admin, @@userId
+         ]]>
+          </text>
+        </query>
+      </script>
+    </grid>
+  </grids>
+</dir>

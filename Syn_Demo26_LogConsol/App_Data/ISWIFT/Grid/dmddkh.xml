@@ -1,0 +1,114 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+   <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGrid.xml">
+]>
+
+<dir id="dmddkh" dirViewType="Grid" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục nơi đi/ đến của khách hàng" e="Customer Pickup/Delivery Location List"></title>
+  <subtitle v="Xem, sửa dữ liệu..." e="View, update data..."></subtitle>
+  <grids>
+    <grid table="dmddkh" fieldKey="ma_so_thue, ma_noi_di, ma_noi_den" order="ma_so_thue" allowFilter="true" allowOrder="true" >
+      <fields>	
+		<field name="ma_so_thue" width="150" fieldType="PK">
+          <text v="Mã số thuế" e="Tax Code"></text>
+        </field>
+		<field name="ten_kh" width="150" fieldType="EX">
+          <text v="Tên khách hàng" e="Customer Name"></text>
+        </field>
+		<field name="dien_thoai" width="120" fieldType="EX" >
+          <text v="Điện thoại" e="Tel"></text>
+        </field>
+		<field name="ma_noi_di" width="150" fieldType="PK">
+          <text v="Mã nơi đi" e="Orgin"></text>
+        </field>
+		<field name="ma_noi_den" width="150" fieldType="PK">
+          <text v="Mã nơi đến" e="Destination"></text>
+        </field>
+		<field name="ma_giaohang" width="120">
+          <text v="Mã giao hàng" e="Delivery Code"></text>
+        </field>
+		<field name="ghi_chu" width="500">
+          <text v="Ghi chú" e="Note"></text>
+        </field>
+		<field name="status" viewType="Combobox" width ="150" valueDefault="1">
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options query="select ma_tt, ten_tt%l from dmttsd where status = 1 order by ma_tt">
+            </options>
+          </viewInfo>
+        </field>
+	  </fields>
+	  &DefaultButton;
+	<script>
+        <query>
+          <text>
+            <![CDATA[
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmkh0 b on a.ma_so_thue = b.ma_so_thue ', 'b.ten_kh, b.dien_thoai', '@@key', '', @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+         ]]>
+          </text>
+        </query>
+
+        <finding>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000)
+set @strKey = @strFinding
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmkh0 b on a.ma_so_thue = b.ma_so_thue ', 'b.ten_kh, b.dien_thoai', '@@key', @strKey, @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+         ]]>
+          </text>
+        </finding>
+      </script>
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+	<![CDATA[
+		function grid$dmddkh(f){
+			this.constructor(f);
+		}
+		grid$dmddkh.prototype = new DirEvent();
+		grid$dmddkh.prototype.afterInit = function(){
+
+		}
+	]]>
+    </text>
+  </js>
+
+<css>
+    <text>
+      <![CDATA[
+.tree-form{
+    width: 250px;
+}
+.ic-view-dept{
+  background-position: 0px 0px;
+}
+		.table-bottom{
+			left: 0px!important;
+			height: calc(100% - 77px);
+			top: 0px;
+			position: relative;
+			margin-top: 27px;
+			clear: both;
+			border-bottom: 1px solid #ddd;
+		}
+		#content .dir{
+			position: relative !important;
+			height: 100%;
+		}
+
+		@media only screen and (max-width: 767px) {
+		  .table-bottom{
+			margin-top: 42px;
+			height: calc(100% - 92px);
+		  }
+		}
+		]]>
+    </text>
+  </css>
+  <script>
+
+  </script>
+
+</dir>

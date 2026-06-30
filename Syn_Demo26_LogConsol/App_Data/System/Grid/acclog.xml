@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dir id="acclog" table="v_AccountingLog" fieldKey="LogID" dirViewType="Grid" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Nhật ký kế toán" e="Accounting Journal"></title>
+  <subtitle v="Xem chi tiết hoạt động hệ thống kế toán" e="View detailed accounting logs"></subtitle>
+
+  <grids>
+    <grid table="v_AccountingLog" fieldKey="LogID" order="LogID desc" allowFilter="true" allowOrder="true">
+      <fields>
+        <field name="LogID" fieldType="PK" width="60" align="center">
+          <text v="ID" e="ID"></text>
+        </field>
+        <field name="ActionDate" width="120" align="center">
+          <text v="Ngày" e="Date"></text>
+        </field>
+        <field name="ActionTimeVal" width="100" align="center">
+          <text v="Giờ" e="Time"></text>
+        </field>
+        <field name="ActionName" width="180">
+          <text v="Hành động" e="Action Name"></text>
+        </field>
+        <field name="Username" width="120">
+          <text v="Người thực hiện" e="Username"></text>
+        </field>
+        <field name="Description" width="350">
+          <text v="Mô tả chi tiết" e="Description"></text>
+        </field>
+      </fields>
+
+      <buttons>
+        <button id="view">
+          <text v="Xem chi tiết" e="View Details"></text>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="export">
+          <text v="Xuất Excel" e="Export Excel"></text>
+        </button>
+      </buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', '@@key', '', @@filterKey, '', @pageIndex, 50, 1, @@userId
+            ]]>
+          </text>
+        </query>
+        <finding>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000)
+set @strKey = 'ActionTime between ''' + convert(varchar(32), @ngay_ct1, 120) + ''' and ''' + convert(varchar(32), DATEADD(day, 1, @ngay_ct2), 120) + ''' and ' + @strFinding
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', '@@key', @strKey, @@filterKey, '', @pageIndex, 50, 1, @@userId
+            ]]>
+          </text>
+        </finding>
+      </script>
+    </grid>
+  </grids>
+
+  <css>
+    <text>
+		<![CDATA[
+		.table-bottom{
+			left: 0px!important;
+			height: calc(100% - 77px);
+			top: 0px;
+			position: relative;
+			margin-top: 27px;
+			clear: both;
+			border-bottom: 1px solid #ddd;
+		}
+		#content .dir{
+			position: relative !important;
+			height: 100%;
+		}
+
+		@media only screen and (max-width: 767px) {
+		  .table-bottom{
+			margin-top: 42px;
+			height: calc(100% - 92px);
+		  }
+		}
+		]]>
+    </text>
+  </css>
+</dir>

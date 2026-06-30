@@ -1,0 +1,291 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridVoucher.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+]>
+
+<dir id="ms614PM" dirViewType="Grid" dirObjectType="Voucher" voucherCode="OTH" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Đơn hàng Trucking" e="Trucking Order"></title>
+  <subtitle v="Thêm, sửa, xóa..." e="New, Edit, Delete..."></subtitle>
+
+  <grids>
+    <grid table="ms61" fieldKey="id" order="ngay_ct desc" allowFilter="true" allowOrder="true" key ="ma_ct = ''@@voucherCode''">
+      <fields>
+        <field name="ngay_ct" width="100" dataType="D" align="center">
+          <text v="Ngày c/từ" e="Voucher Date"></text>
+        </field>
+		<field name="ma_job" width="100" hidden = "false" link="V" >
+          <text v="Mã job" e="Job Code"></text>
+        </field>
+		<field name="so_job" width="100" link="V" >
+          <text v="Số job" e="Job Number"></text>
+        </field>
+		<field name="mbl_no" width="150">
+          <text v="Số MBL" e="MBL No"></text>
+        </field>
+	  	<field name="hbl_no" width="150">
+          <text v="Số HBL" e="HBL No"></text>
+        </field>
+        <field name="ma_kh" width="120" hidden = "false">
+          <text v="Mã khách hàng" e="Customer Code"></text>
+        </field>
+        <field name="ten_kh" width="250" fieldType="EX" >
+          <text v="Khách hàng" e="Customer"></text>
+        </field>		
+
+		<field name="so_tk" width="120">
+          <text v="Số tờ khai" e="Declaration No"></text>
+        </field>
+		<!-- <field name="book_no" width="120"> -->
+          <!-- <text v="Book No" e="Book No"></text> -->
+        <!-- </field> -->
+		<field name="ma_noi_di" width="120" hidden="false">
+          <text v="Mã nơi lấy cont" e="Pickup Location Code"></text>
+        </field>
+		<field name="ten_noi_di" width="250" fieldType="EX">
+		  <text v="Nơi lấy cont" e="Pickup Location"></text>
+		</field>
+		
+		<field name="ma_noi_den" width="120" hidden="false" >
+          <text v="Mã nơi hạ cont" e="Drop-off Location Code"></text>
+        </field>	
+		<field name="ten_noi_den" width="250" fieldType="EX" >
+		  <text v="Nơi hạ cont" e="Drop-off Location"></text>
+		</field>
+		
+		<field name="tien_mua" dataType="N" format="FCAmount" width="120" fieldType="EX">
+          <text v="Tiền mua" e="Purchase Cost"></text>
+        </field>
+		<field name="tien_ch" dataType="N" format="FCAmount" width="120" fieldType="EX">
+          <text v="Tiền chi hộ" e="Disbursement Cost"></text>
+        </field>
+		<field name="tien_ban" dataType="N" format="FCAmount" width="120" fieldType="EX">
+          <text v="Tiền bán" e="Sales Amount"></text>
+        </field>
+		<field name="tien_th" dataType="N" format="FCAmount" width="120" fieldType="EX">
+          <text v="Tiền thu hộ" e="Reimbursement Amount"></text>
+        </field>
+		<field name="tien_ln" dataType="N" format="FCAmount" width="120" fieldType="EX">
+          <text v="Tiền lợi nhuận" e="Profit Amount"></text>
+        </field>
+		<field name="dien_giai" width="250">
+          <text v="Diễn giải" e="Explain"></text>
+        </field>
+
+		<field name="unit_id" hidden="true" dataType="I" width="120" >
+          <text v="Unit ID" e="Unit ID"></text>
+        </field>
+        <field name="ma_unit" width="80" fieldType="EX" >
+          <text v="Đơn vị" e="Unit"></text>
+        </field>
+		<field name="ma_ct" width="0">
+          <text v="Mã c/từ" e="Voucher Code"></text>
+        </field>
+        <field name="so_ct" width="0">
+          <text v="Số c/từ" e="Voucher Number"></text>
+        </field>
+		<field name="ma_ngv" viewType="Combobox" inactivate="true" width="120">
+          <text v="Loại hóa đơn" e="Inv. Type"></text>
+          <viewInfo>
+            <options query="select ma_ngv, ten_ngv%l from dmngv where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+		<field name="status" viewType="Combobox" inactivate="true" width="150">
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options query="select ma_ttct, ten_ttct%l from dmttct where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+		<field name="user_id0" width="0">
+          <text v="" e=""></text>
+        </field>
+		<field name="username" width="120" fieldType="EX" >
+          <text v="Tài khoản tạo" e="Unit"></text>
+        </field>
+		<field name="nickname" width="200" fieldType="EX" >
+          <text v="Tên người tạo" e="Unit"></text>
+        </field>
+        <field name="id" dataType="N" fieldType="PK" format="0" hidden="true">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+
+      &DefaultButton;
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000)
+
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 
+'left join sysunit b on a.unit_id = b.unit_id 
+left join dmkh c on a.ma_kh = c.ma_kh 
+left join vdmcangdi d on a.ma_noi_di = d.ma_noi_di 
+left join vdmcangden f on a.ma_noi_den = f.ma_noi_den', 
+'b.ma_unit, c.ten_kh, d.ten_noi_di, f.ten_noi_den, cast(0 as numeric(19, 2)) tien_mua, cast(0 as numeric(19, 2)) tien_ch, cast(0 as numeric(19, 2)) tien_ban, cast(0 as numeric(19, 2)) as tien_th, cast(0 as numeric(19, 2)) as tien_ln', '@@key', @strKey, @@filterKey, '', @pageIndex, 0, @@admin, @@userId,
+'select id_mbill, SUM(ISNULL(t_tieny2,0)) tien_mua,  SUM(ISNULL(t_tienx2,0)) tien_ch into #m72 from m72 where ISNULL(id_mbill,0) <> 0 and id_mbill in (select id from #v) GROUP BY id_mbill;
+update #v set tien_mua = b.tien_mua, tien_ch = b.tien_ch from #v a join #m72 b on a.id = b.id_mbill;
+select id_mbill, SUM(ISNULL(t_tieny2,0)) tien_ban,  SUM(ISNULL(t_tienx2,0)) tien_th into #m54 from m54 where ISNULL(id_mbill,0) <> 0 and id_mbill in (select id from #v) GROUP BY id_mbill;
+update #v set tien_ban = b.tien_ban, tien_th = b.tien_th from #v a join #m54 b on a.id = b.id_mbill;
+update #v set tien_ln = tien_ban - tien_mua from #v;'
+drop table #unitright
+         ]]>
+          </text>
+        </query>
+
+        <finding>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000), @strDetailKey nvarchar(3000); set @strDetailKey = ''
+if @cont_no <> '' set @strDetailKey = @strDetailKey + ' and x.cont_no like N''' + dbo.ISWIFTFunctionReplaceSQLValue(@cont_no) + '%'''
+if @seal_no <> '' set @strDetailKey = @strDetailKey + ' and x.seal_no like N''' + dbo.ISWIFTFunctionReplaceSQLValue(@seal_no) + '%'''
+
+if @strDetailKey <> '' set @strDetailKey = ' and exists(select 1 from v61 x where a.id = x.id ' + @strDetailKey + ')'
+
+set @strKey = 'ngay_ct between ''' + convert(char(8), @ngay_ct1, 112) + ''' and ''' + convert(char(8), @ngay_ct2, 112) + ''' and ' + @strFinding + ' and ' + dbo.ISWIFTFunctionGetUnitIDRightKeys(@@admin, @@userId, @ma_unit, 'a.unit_id') + @strDetailKey
+
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 
+'left join sysunit b on a.unit_id = b.unit_id 
+left join dmkh c on a.ma_kh = c.ma_kh 
+left join vdmcangdi d on a.ma_noi_di = d.ma_noi_di 
+left join vdmcangden f on a.ma_noi_den = f.ma_noi_den', 
+'b.ma_unit, c.ten_kh, d.ten_noi_di, f.ten_noi_den, cast(0 as numeric(19, 2)) tien_mua, cast(0 as numeric(19, 2)) tien_ch, cast(0 as numeric(19, 2)) tien_ban, cast(0 as numeric(19, 2)) as tien_th, cast(0 as numeric(19, 2)) as tien_ln', '@@key', @strKey, @@filterKey, '', @pageIndex, 0, @@admin, @@userId,
+'select id_mbill, SUM(ISNULL(t_tieny2,0)) tien_mua,  SUM(ISNULL(t_tienx2,0)) tien_ch into #m72 from m72 where ISNULL(id_mbill,0) <> 0 and id_mbill in (select id from #v) GROUP BY id_mbill;
+update #v set tien_mua = b.tien_mua, tien_ch = b.tien_ch from #v a join #m72 b on a.id = b.id_mbill;
+select id_mbill, SUM(ISNULL(t_tieny2,0)) tien_ban,  SUM(ISNULL(t_tienx2,0)) tien_th into #m54 from m54 where ISNULL(id_mbill,0) <> 0 and id_mbill in (select id from #v) GROUP BY id_mbill;
+update #v set tien_ban = b.tien_ban, tien_th = b.tien_th from #v a join #m54 b on a.id = b.id_mbill;
+update #v set tien_ln = tien_ban - tien_mua from #v;'
+drop table #unitright
+         ]]>
+          </text>
+        </finding>
+      </script>
+
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$ms614PM(f){
+  this.constructor(f);
+}
+grid$ms614PM.prototype = new DirEvent();
+grid$ms614PM.prototype.cellFocus = function(o){
+  DirEvent.prototype.cellFocus.apply(this, arguments);
+  this.reloadInvGrid(o);
+}
+grid$ms614PM.prototype.beforeInit = function(renderType){
+  var p = this._dir;
+  if (renderType == 0) {
+    $("<div>").addClass('bottom-resize').attr('id', 'bar_resize_grid').appendTo($("#content"))
+    p.options.renderCompleted = function() {
+      var g = p.grid(), dt = g.data, m = new Memvars(), r = (dt.count() > 0)? 0: null;
+	  var dataValue = (dt.count() <= 0) ? 0 : 1;
+
+      if (r !== null){
+	  	m.add([['id_mbill', 'I', dt.val(r, 'id')], ['xu_ly', 'I', 1], ['ma_kh', 'C', dt.val(r, 'ma_kh')], ['ma_job', 'C', dt.val(r, 'ma_job')], ['so_job', 'C', dt.val(r, 'so_job')], ['unit_id', 'I', dt.val(r, 'unit_id')], ['data', 'I', dataValue]]);
+        p.options._currentCode = dt.val(r, 'ma_kh') + '#' + dt.val(r, 'id');
+      }
+      else {
+		m.add([['id_mbill', 'I', 0], ['xu_ly', 'I', 1], ['ma_kh', 'C', ''], ['ma_job', 'C', ''], ['so_job', 'C', ''], ['unit_id', 'I', 0], ['data', 'I', dataValue]]);
+        p.options._currentCode = '#'
+      }
+
+      p.options._dirHD = $.createDir(false, { controller: "m72PO", memvars: m, focusWhenCreated: false, applyShortWhenCreated: false, folder: "Grid", dirViewType: "",subtitle:"", dirAbove: p, renderCompleted: function() {
+        var gridDir = $("#content").find(".dir");
+        var oG1Resize = $(gridDir.get(0));
+        var oG2Resize = $(gridDir.get(1));
+        $("#bar_resize_grid").boxresize({ divBox1: oG1Resize, divBox2: oG2Resize, resizeWidth: false});
+      } });
+      p.options.renderCompleted = null;
+    }
+  }
+}
+
+grid$ms614PM.prototype.afterInit = function(renderType){
+  var p = this._dir, phd = p.options._dirHD, m = new Memvars(), g = p.grid(), dt = g.data;
+
+  if (renderType == 0) {
+    var wHeight = $(window).height(), hBar = 70;
+    if($(window).width() < 767)
+      hBar = 60;
+    $("#content").css("height", (wHeight - hBar) + "px");
+  } else {
+
+	if(dt.count() <= 0) {
+		this.reloadInvGridNull();
+	} else {
+	    p.options._currentCode = '#';
+		this.reloadInvGrid();
+	}
+  }
+}
+grid$ms614PM.prototype.selectItemChanged = function(dt){
+  var p = this._dir;
+  this.reloadInvGrid();
+}
+grid$ms614PM.prototype.reloadInvGrid = function(){
+  var p = this._dir, phd = p.options._dirHD, m = phd.options.memvars, g = p.grid(), r = g._currRow||0, dt = g.data, curr = dt.val(r, 'ma_kh') + '#' + dt.val(r, 'id');
+  if (phd && dt.count() > 0 && curr != p.options._currentCode) {
+	m.add([['id_mbill', 'I', dt.val(r, 'id')], ['xu_ly', 'I', 1], ['ma_kh', 'C', dt.val(r, 'ma_kh')], ['ma_job', 'C', dt.val(r, 'ma_job')], ['so_job', 'C', dt.val(r, 'so_job')], ['unit_id', 'I', dt.val(r, 'unit_id')], ['data', 'I', 1]]);
+    p.options._currentCode = curr;
+    phd._refresh();
+  }
+}
+grid$ms614PM.prototype.reloadInvGridNull = function(){
+  var p = this._dir, phd = p.options._dirHD, m = phd.options.memvars, g = p.grid(), r = g._currRow||0, dt = g.data;
+  var dataValue = (dt.count() <= 0) ? 0 : 1;
+
+	m.add([['id_mbill', 'I', 0], ['xu_ly', 'I', 1], ['ma_kh', 'C', ''], ['ma_job', 'C', ''], ['so_job', 'C', ''], ['unit_id', 'I', 0], ['data', 'I', dataValue]]);
+	phd._refresh();
+}
+grid$ms614PM.prototype.beforeButtonGridClick = function (id, gindex, r) {
+  var p = this._dir, g = p.grid(), dt = g.data;
+  switch (id) {
+    case 'refresh':
+	if(dt.count() > 0) {
+      p.options._currentCode = '#';
+      this.reloadInvGrid();
+	}
+    default:
+      break;
+  }
+  return true;
+}
+         ]]>
+    </text>
+  </js>
+  <css>
+    <text>
+		<![CDATA[
+.table-bottom{
+	left: 0px!important;
+	height: calc(100% - 77px);
+	top: 0px;
+	position: relative;
+	margin-top: 27px;
+	clear: both;
+	border-bottom: 1px solid #ddd;
+}
+#content DIR_ms614PM_Grid.dir{
+	position: relative !important;
+	height: 50%;
+}
+@media only screen and (max-width: 767px) {
+  .table-bottom{
+	margin-top: 42px;
+	height: calc(100% - 92px);
+  }
+}
+		]]>
+    </text>
+  </css>
+
+  <script>
+    &VoucherJSLoading;
+  </script>
+</dir>

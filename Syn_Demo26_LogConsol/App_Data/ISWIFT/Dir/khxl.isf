@@ -1,0 +1,681 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+  <!ENTITY CheckUpdatingDeleting "
+	if exists(select 1 from dmkh0 where ma_so_thue = @ma_so_thue and status in (1)) begin
+	select '$NotEditVoucherStatus' as message
+		return
+		end
+	">
+]>
+
+
+<dir id="khxl" table="dmkh0" fieldKey="ma_so_thue" transaction="true" tryCatch="true" dirViewType="Dialog" voucherCode="TC1" width="Large" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh sách chăm sóc khách hàng" e="Customer Care List"></title>
+  <title0 v="Thêm" e="New"></title0>
+  <title1 v="Sửa" e="Edit"></title1>
+	<forms>
+	<form gravity="TopLeft" columns="120,120,120,120,120,120,120,120" >
+		<fields>
+			<field name="tt" nextRow="true" fieldType="EX" readOnly="true" inactivate="true" label="[150]" field="0">
+				<text v="Thông tin khách hàng:" e="Customer Information: "></text>
+			</field>
+			<field name="unit_id" dataType="I" hidden="true" readOnly="true" inactivate="true" label="1" field="1" importable="-1">
+				 <text v="" e=""></text>
+			</field>
+			<field name="ma_so_thue" label="1" field="2" fieldType="PK" disabled="true">
+			  <text v="Mã số thuế" e="Tax Code"></text>
+			</field>
+			<field name="ten_kh" label="1" field="-">
+			  <text v="Tên khách hàng" e="Customer Name" ></text>
+			</field>
+			<field name="ten_kh2" label="1" field="-">
+			  <text v="Tên khác" e="Other Name"></text>
+			</field>
+			<field name="dia_chi" label="1" field="-">
+			  <text v="Địa chỉ" e="Address"></text>
+			</field>
+			<field name="nguoi_lh" label="1" field="-" nextRow="false"> 
+			  <text v="Người liên hệ" e="Contact"></text>
+			</field>
+			<field name="e_mail" label="1" field="2">
+			  <text v="Email" e="Email"></text>
+			</field>
+			<field name="fax" label="1" field="-" nextRow="false" >
+			  <text v="Fax" e="Fax"></text>
+			</field>
+			<field name="home_page" label="[120]" field="-" nextRow="true">
+			  <text v="Trang chủ" e="Home Page"></text>
+			</field>
+			<field name="ten_nh_kh1" nextRow="true" fieldType="EX" readOnly="false" inactivate="true" label="1" field="-">
+			  <text v="Nhóm 1" e="Group 1"></text>
+			</field>
+			<field name="ten_nh_kh2" nextRow="true" fieldType="EX" readOnly="false" inactivate="true" label="1" field="-" >
+			  <text v="Nhóm 2" e="Group 2"></text>
+			</field>
+			<field name="ten_nh_kh3" nextRow="true" fieldType="EX" readOnly="false" inactivate="true" label="1" field="-" >
+			  <text v="Nhóm 3" e="Group 3"></text>
+			</field>
+			
+			<field name="dien_thoai_ex" nextRow="true" label="[120]" field="" allowBlank="true" fieldType="EX" disabled="false">
+				<text v="Điện thoại &lt;input class='buttonimg' width ='16px' height ='16px' type='image' alt='copy' name='dien_thoai' src='/Images/copy.png' onclick='copyText(this.name);' &gt;" e="Phone &lt;input class='buttonimg' width ='16px' height ='16px' type='image' alt='copy' name='dien_thoai' src='/Images/copy.png' onclick='copyText(this.name);' &gt;"></text>
+			</field>
+			<field name="dien_thoai" nextRow="false" label="[300]" field="" allowBlank="true" disabled="false" fieldType="EX">
+				<text v="&lt;select id='dien_thoai_ex' class='input-field dien_thoai C form-control materail-input' style='' tabindex='1' &gt;&lt;/select&gt;" 						
+					  e="&lt;select id='dien_thoai_ex' class='input-field dien_thoai C form-control materail-input' style='' tabindex='1' &gt;&lt;/select&gt;"></text>
+			</field>
+			<field name="call_main" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" hidden="false" label="[30]" field="">
+				<text v="&lt;img class='dien_thoai' name='00' width ='24px' height ='24px' alt='call' style='' src='/Images/phone.png' onclick='getCall(this);' &gt;" e="&lt;img class='dien_thoai' width ='24px' height ='24px' alt='call' style='' src='/Images/phone.png' onclick='getCall(this);' &gt;"></text>
+			</field>
+			<field name="zalo_main" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" hidden="false" label="[30]" field="0">
+				<text v="&lt;a id = 'dien_thoai' onclick='getCall2(this);' title='zalo' target='_blank' &gt;&lt;img alt='zalo' style='' src='/Images/iconzalo.png' &gt;&lt;/a&gt;" e="&lt;a id = 'dien_thoai' onclick='getCall2(this);' title='zalo' target='_blank' &gt;&lt;img alt='zalo' style='' src='/Images/iconzalo.png' &gt;&lt;/a&gt;"></text>
+			</field>
+			<field name="google_main" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" hidden="false" label="[30]" field="0">
+				<text v="&lt;a id = 'dien_thoai' class='dien_thoai' onclick='getGoogle(this);' target='_blank' &gt;&lt;img src='/Images/searchgg.png' &gt; &lt;/a&gt;" e="&lt;a id = 'dien_thoai1' class='dien_thoai' onclick='getGoogle(this);' target='_blank' &gt;&lt;img src='/Images/searchgg.png' &gt; &lt;/a&gt;"></text>
+			</field>
+			<field name="ttcg_main" label="0" field="[80]" fieldType="EX" nextRow="false" allowBlank="true" importable="-1" hidden="true" disabled="true">
+			  <text v="&lt;a id='ttcg_main' class='Phone main number' &gt;&lt;/a&gt;" e=""></text>
+			</field>
+			<field name="dien_thoai_detail" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" hidden="false" label="[30]" field="">
+					<text v="&lt;a onclick='openPopups(`popup_dmttsdt`, `dien_thoai`);' class='a-copy' &gt;&lt;i class='fa-solid fa-plus'&gt; &lt;/i&gt;&lt;/a&gt;" e="&lt;img class='dien_thoai' width ='24px' height ='24px' alt='call' style='' src='/Images/phone.png' onclick='getCall(this);' &gt;"></text>
+			</field>
+			
+			<field name="dien_thoai_t1" label="1" field="1" allowBlank="true" importable="33" disabled="false">
+			  <text v="Số Skip &lt;input class='buttonimg' width ='16px' height ='16px' type='image' alt='copy' name='dien_thoai_t1' src='/Images/copy.png' onclick='copyText(this.name);' &gt;" e="Phone T1" ></text>
+			</field>	
+			<field name="call_t1" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" hidden="false" label="[30]" field="0">
+				<text v="&lt;img class='dien_thoai_t1' name='03' width ='24px' height ='24px' alt='call' style='' src='/Images/phone.png' onclick='getCall(this);' &gt;" e="&lt;img class='dien_thoai_t1' width ='24px' height ='24px' alt='call' style='' src='/Images/phone.png' onclick='getCall(this);' &gt;"></text>
+			</field>
+			<field name="zalo_t1" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" hidden="false" label="[30]" field="0">
+				<text v="&lt;a id = 'dien_thoai_t1' onclick='getCall2(this);' title='zalo' target='_blank' &gt;&lt;img alt='zalo' style='' src='/Images/iconzalo.png' &gt;&lt;/a&gt;" e="&lt;a id = 'dien_thoai_t1' onclick='getCall2(this);' title='zalo' target='_blank' &gt;&lt;img alt='zalo' style='' src='/Images/iconzalo.png' &gt;&lt;/a&gt;"></text>
+			</field>
+			<field name="google_t1" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" hidden="false" label="[30]" field="0">
+				<text v="&lt;a id = 'dien_thoai_t11' class='dien_thoai_t1' onclick='getGoogle(this);' target='_blank' &gt;&lt;img src='/Images/searchgg.png' &gt; &lt;/a&gt;" e="&lt;a id = 'dien_thoai_t11' class='dien_thoai_t1' onclick='getGoogle(this);' target='_blank' &gt;&lt;img src='/Images/searchgg.png' &gt; &lt;/a&gt;"></text>
+			</field>
+			<field name="ttcg_t1" label="0" field="[80]" nextRow="false" fieldType="EX" allowBlank="true" hidden="true" disabled="true">
+			  <text v="&lt;a id = 'ttcg_t1' class='dien_thoai_t1' &gt;&lt;/a&gt;" e=""></text>
+			</field>
+			<field name="dien_thoai_t1_detail" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" hidden="false" label="[30]" field="0">
+				<text v="&lt;a onclick='openPopups(`popup_dmttsdt`, `dien_thoai_t1`);' class='a-copy' &gt;&lt;i class='fa-solid fa-plus'&gt; &lt;/i&gt;&lt;/a&gt;" e="&lt;img class='dien_thoai_t1' width ='24px' height ='24px' alt='call' style='' src='/Images/phone.png' onclick='getCall(this);' &gt;"></text>
+			</field>
+			<field name="ghi_chu" label="1" field="-" inactivate="false" disabled="false">
+			  <text v="Ghi chú" e="Notes"></text>
+			</field>
+		</fields>
+	</form>
+	<form gravity="TopRight" columns="120,120,120,120" >
+	<fields>
+		<field name="tt" nextRow="true" fieldType="EX" readOnly="true" inactivate="true" label="[150]" field="0">
+				<text v="Thông tin thanh toán:" e="Payment Information: "></text>
+		</field>
+		<field name="recording_file" nextRow="false" fieldType="EX" label="[300]" field="0" allowBlank="true" importable="1" disabled="true">
+		  <text v="&lt;a id='mo_file_record' onclick='openMediaPlayer(this);' &gt; &lt;img src='/Images/icons8-voice-id-100.png' alt='GHI ÂM' class='img-recording' &gt; &lt;/a&gt;" e="ID"></text>
+		</field>
+        <field name="ten_tt" nextRow="true" fieldType="EX" readOnly="false" inactivate="true" label="1" field="-">
+          <text v="Thanh toán" e="Payment"></text>
+        </field>
+		<field name="so_tk" label="1" field="-" nextRow="true" allowBlank="true">
+          <text v="Số tài khoản" e="Account Number"></text>
+        </field>
+
+        <field name="ten_nh" nextRow="true" fieldType="EX" readOnly="false" inactivate="true" label="1" field="-" disabled="true">
+          <text v="Ngân hàng" e="Bank"></text>
+        </field>
+		
+		<field name="gioi_han_no" label="1" field="1" dataType="N" format="">
+          <text v="Giới hạn tiền nợ" e="Debt Limit"></text>
+        </field>
+		<field name="ky_han_no" label="1" field="1" dataType="N" nextRow="false" format="">
+          <text v="Kỳ hạn nợ" e="Debt Maturity"></text>
+        </field>
+		<field name="ma_nvbh" label="1" field="[120]" allowBlank="true" disabled="true">
+			<text v="Mã nhân viên" e="Employee Code"></text>
+		</field>
+		<field name="ten_nvbh" nextRow="true" fieldType="EX" readOnly="false" inactivate="true" label="1" field="-" clientDefault="true">
+          <text v="Tên nhân viên" e="Employee Name"></text>
+        </field>
+		<field name="phong_kd" label="1" field="1" nextRow="true" dataType="N" format="">
+          <text v="Phòng kinh doanh" e="Sales Department"></text>
+        </field>
+		<field name="ten_plkh" nextRow="true" fieldType="EX" readOnly="false" inactivate="true" label="1" field="-" disabled="true">
+          <text v="P/loai khách hàng" e="Customer Classification"></text>
+        </field>
+		<field name="tt" nextRow="true" fieldType="EX" readOnly="true" inactivate="true" label="[150]" field="0">
+				<text v="Nơi khách hàng từ, đến:" e="Payment Information: "></text>
+		</field>
+		<field name="ma_noi_di" viewType="Lookup" label="1" field="1" allowBlank="true">
+			<text v="Nơi đi" e="Origin"></text>
+			<viewInfo lookupType="One" lookupId="vdmcangdi" lookupKey="(hc_yn = 1 or kkh_yn =1) and status = 1" lookupCheck="1=1" lookupRef="ten_noi_di" lookupInfo="vdmcangdi|ma_noi_di|ten_noi_di" />
+		</field>
+		<field name="ten_noi_di" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-"  aliasName="cast('' as nvarchar(4000)) as ">
+			<text v="" e=""></text>
+		</field> 
+		<field name="ma_noi_den" viewType="Lookup" label="1" field="1" allowBlank="true">
+			<text v="Nơi đến" e="Destination"></text>
+			<viewInfo lookupType="One" lookupId="vdmcangden" lookupKey="(hc_yn = 1 or kkh_yn =1) and status = 1" lookupCheck="1=1" lookupRef="ten_noi_den" lookupInfo="vdmcangden|ma_noi_den|ten_noi_den" />
+		</field>
+		<field name="ten_noi_den" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-"  aliasName="cast('' as nvarchar(4000)) as ">
+			<text v="" e=""></text>
+		</field>
+	</fields>
+	</form>
+	<form tabPageIndex="1" gravity="MiddleRight" height="300" columns="120,120,120,120,120,120,120,120" >
+		<text v="Lời nhắn cuộc gọi" e="Call Notes"></text>
+		<fields>
+			<field name="lslncuocgoi" allowBlank="true" label="" field="-" viewType="Grid">
+			  <text v="Lời nhắn cuộc gọi" e="Call Notes"></text>
+			</field>
+		</fields>
+	</form>
+	<form tabPageIndex="2" gravity="MiddleLeft" height="300" columns="120,120,360" >
+      <text v="Điện thoại khách hàng" e="Phone number"></text>
+		 <fields>
+			<field name="dmdtcn" allowBlank="true" label="" field="-" viewType="Grid">
+			  <text v="Điện thoại khách hàng" e="Phone number"></text>
+			</field>
+		</fields>
+    </form>
+	<form tabPageIndex="3" gravity="MiddleLeft" height="300" columns="120,120,360" >
+      <text v="Nơi đi/ đến khách hàng" e="Customer Origin/Destination Locations"></text>
+		 <fields>
+			<field name="dmddkh" allowBlank="true" label="" field="-" viewType="Grid">
+			  <text v="Nơi đi/ đến khách hàng" e="Customer Origin/Destination Locations"></text>
+			</field>
+		</fields>
+    </form>
+	<form tabPageIndex="4" gravity="MiddleLeft" height="300" columns="120,120,360" >
+      <text v="Báo giá cước" e="Freight Quotation"></text>
+		 <fields>
+			<field name="bgcvc" allowBlank="true" label="" field="-" viewType="Grid">
+			  <text v="Báo giá cước" e="Phone number"></text>
+			</field>
+		</fields>
+    </form>
+	<form tabPageIndex="8" gravity="MiddleLeft" height="300" columns="120,120,360" >
+      <text v="Đính kèm" e="Attach Files"></text>
+      <fields>
+        <field name="xfile" label="1" field="2" viewType="File" fieldType="EXParam">
+          <text v="Chọn files" e="Attach Files"></text>
+          <viewInfo fileFieldId0="ma_so_thue" fileGroup="dmkh0" fileExtension="*" maxFileSize="10240" maxFileCount="10"></viewInfo>
+        </field>
+      </fields>
+    </form>
+	<form gravity="BottomLeft" columns="100,100,100,100,100,100,130" >
+      <fields>
+	   <field name="t_so_luong" label="1" field="1" dataType="N" disabled="true" format="Amount" hidden="true" fieldType="EX" >
+          <text v="Tổng số lượng" e="Total Quatity"></text>
+        </field>
+        <field name="t_tien1" nextRow="false" label="1" field="1" disabled="true" dataType="N" format="Amount" hidden="true"  fieldType="EX">
+          <text v="Tổng tiền" e="Total Amount"></text>
+        </field>
+		<field name="t_tien2" nextRow="false" label="0" field="1" disabled="true" dataType="N" format="Amount" hidden="true" fieldType="EX">
+          <text v="Tổng tiền bán" e="Total Amount"></text>
+        </field>
+		<field name="t_tt" label="" field="1" nextRow="false" disabled="true" dataType="N" format="Amount" hidden="true"  fieldType="EX">
+          <text v="" e=""></text>
+        </field>
+        <field name="t_tienx2" nextRow="false" label="[60]" field="[100]" disabled="true" dataType="N" format="Amount" hidden="true"  fieldType="EX">
+          <text v="Phụ thêm" e="Add Amount"></text>
+        </field>
+
+
+		<field name="t_ln" nextRow="true" blank="2" label="1" field="1" disabled="true" dataType="N" format="Amount" hidden="true"  fieldType="EX">
+          <text v="Tổng lợi nhuận" e="Total Profit"></text>
+        </field>
+		<field name="t_tl_ln" nextRow="false" label="[80]" field="[60]" disabled="true" dataType="N" format="FCAmount" hidden="true"  fieldType="EX">
+          <text v="% Lợi nhuận" e="% Profit"></text>
+        </field>
+		
+        <field name="t_thue_nt" blank="2" label="1" field="1" dataType="N" disabled="true" format="FCAmount" hidden="true" fieldType="EX">
+          <text v="Tổng thuế" e="Total Tax"></text>
+        </field>
+        <field name="t_thue" label="" field="1" nextRow="false" disabled="true" dataType="N" format="Amount" hidden="true" fieldType="EX">
+          <text v="" e="Total Tax"></text>
+        </field>
+        <field name="t_tt_nt" nextRow="false" label="1" field="1" dataType="N" disabled="true" format="FCAmount" hidden="true" fieldType="EX">
+          <text v="Tổng thanh toán" e="Total Amount"></text>
+        </field>
+        
+		<field name="t_so_luongx" label="1" field="1" dataType="N" disabled="true" format="Amount" hidden="true" fieldType="EX">
+          <text v="Tổng số lượng" e="Total Quatity"></text>
+        </field>
+		 <field name="t_tien_ntx2"  blank="2" nextRow="true" label="1" field="1" dataType="N" disabled="true" format="FCAmount" hidden="true" fieldType="EX">
+          <text v="Tổng tiền bán" e="Total Bill Amount"></text>
+        </field>
+       
+      </fields>
+    </form>
+	</forms>
+	<grids>
+		<grid id="lslncuocgoi" table="lslncuocgoi" fieldKey="ma_so_thue, line" order="line" allowFilter="true" readOnly="false" allowOrder="true">
+		  <fields>
+			<field name="ma_so_thue" fieldType="PK" copy="false" hidden="true">
+			  <text v="" e=""></text>
+			</field>							
+			<field name="line" foreignField="@@ROW" dataType="I" fieldType="PK" hidden="true">
+			  <text v="Dòng" e="Line"></text>
+			</field>
+			<field name="ngay_goi" dataType="D" valueDefault="new Date()" allowBlank="true" width="80" readOnly="false" disabled="true" hidden="false">
+			  <text v="Ngày gọi" e="Date of call"></text>
+			</field>
+			<field name="gio_goi" width="80" inactivate="true" readOnly="false" disabled="true" hidden="false">
+			  <text v="Giờ gọi" e="Time of call"></text>
+			</field>
+			<field name="phone_type" width="100" inactivate="true" readOnly="false" disabled="true" hidden="true">
+			  <text v="Phone Type" e="Phone Type"></text>
+			</field>
+			<field name="ma_nv" width="100" inactivate="true" readOnly="false" disabled="true">
+			  <text v="Nhân viên" e="Employee"></text>
+			</field>
+			<field name="ma_donvi" width="100" inactivate="true" readOnly="false" disabled="true" hidden="true">
+			  <text v="Đơn vị" e="Unit"></text>
+			</field>
+			<field name="ma_bp" width="100" inactivate="true" readOnly="false" disabled="true" hidden="true">
+			  <text v="Bộ phận" e="Department"></text>
+			</field>
+			<field name="ma_pb" width="100" inactivate="true" readOnly="false" disabled="true" hidden="true">
+			  <text v="Phòng ban" e="Division"></text>
+			</field>
+			<field name="sdt_vua_goi" allowBlank="true" width="120" readOnly="false" disabled="true">
+			  <text v="Số điện thoại" e="Phone number"></text>
+			</field>
+			<field name="ma_td" width="150" allowBlank="true" readOnly="false" disabled="true" >
+			  <text v="Mã cuộc gọi" e="Call Code"></text>
+			</field>
+			<field name="ma_plkh" width="150" allowBlank="true"  readOnly="false" disabled="true" >
+			  <text v="P/loại khách hàng" e="Customer Classification"></text>
+			</field>
+			<field name="ngay_goi_lai" dataType="D" allowBlank="true" width="120" readOnly="false" disabled="true" >
+			  <text v="Ngày gọi lại" e="Callback date"></text>
+			</field>
+			<field name="dien_giai" width ="250" readOnly="false" disabled="true" >
+			  <text v="Ghi chú cuộc gọi" e="Call Note"></text>
+			</field>
+		  </fields>
+      <buttons>
+        <button id="refresh">
+          <text v="Hiện tất cả" e="Show All"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+		  <script>
+			<query>
+			  <text>
+				<![CDATA[<enc>9TEUL10FF1z13CoX4ywBHODGwjt3kxbcgpDh39O/79LY7sYH04hSaw5NMh0aiGlrNpgzTRNVwyoQGLTNme52Yf2lyKhy45x/kPkggaB/UokvQFpOHx7dI+DJqLipRij68sP1yYyeES3lf6Xrw5QNXNc5VqdLTLXWNU2x9w970WMghZ0Z1Bo+bWhanZAWzhz5avvxkxdi+4MpUylpmrAH0A==</enc>]]>
+			  </text>
+			</query>
+		  </script>
+		</grid>
+		
+		<grid id="dmdtcn" table="dmdtcn" fieldKey="ma_so_thue" order="ma_so_thue" allowFilter="true" readOnly="true" allowOrder="true">
+		  <fields>
+			<field name="ma_so_thue" allowBlank="true" width="200" readOnly="false" >
+				<text v="Mã số thuế" e="Citizen ID"></text>
+			</field>
+			<field name="ten_kh" allowBlank="true" width="200" readOnly="false" align="right" fieldType="EX" aliasName="b">
+			  <text v="Tên khách hàng" e="Phone number"></text>
+			</field>
+			<field name="dien_thoai" allowBlank="true" width="200" readOnly="false" align="right">
+			  <text v="Điện thoại khách hàng" e="Phone number"></text>
+			</field>
+			<field name="ghi_chu" allowBlank="true" width="200" readOnly="false" >
+				<text v="Ghi chú" e="Citizen ID"></text>
+			</field>
+			<field name="ghi_chu2" allowBlank="true" width="200" readOnly="false" >
+				<text v="Ghi chú 2" e="Citizen ID"></text>
+			</field>
+		  </fields>
+		  <script>
+			<query>
+			  <text>
+				<![CDATA[<enc>Ola3cYzy5l7pQ/Zh8Wd9FU3CAOLVfl0Tzg848PLEBM7a4rqungLLJyeL98wcGwMdSDsH+B5FJOcJ1NmTzqzbPp0GnBynLKuQAnc0ynxc7SuttMAT7PKgBNI93IoYvM5i5sCvTHTlCEr1Jo98e6YWQIhuzXrqzpbZA4GRfEWyzlyouOf1Gx+CquUMAb0kkGj6xCFq1j3Zq7GJyeip+YUHRjP0MsyBBryA+Z/6Qb5/lFbSGZd+r4BvakgKEx3RIkoA</enc>]]>
+			  </text>
+			</query>
+		  </script>
+		</grid>
+		<grid id="dmddkh" table="dmddkh" fieldKey="ma_so_thue" order="ma_so_thue" allowFilter="true" readOnly="true" allowOrder="true">
+		  <fields>
+			<field name="ma_so_thue" allowBlank="true" width="200" readOnly="false" >
+				<text v="Mã số thuế" e="Tax Code"></text>
+			</field>
+			<field name="ten_kh" allowBlank="true" width="200" readOnly="false" align="right" fieldType="EX" aliasName="b">
+			  <text v="Tên khách hàng" e="Customer Name"></text>
+			</field>
+			<field name="ma_noi_di" allowBlank="true" width="200" readOnly="false" >
+				<text v="Mã nơi đi" e="Orgin"></text>
+			</field>
+			<field name="ten_noi_di" allowBlank="true" width="200" readOnly="false" align="right" fieldType="EX" aliasName="c">
+			  <text v="Tên nơi đi" e="Orgin"></text>
+			</field>
+			<field name="ma_noi_den" allowBlank="true" width="200" readOnly="false" >
+				<text v="Mã nơi đến" e="Destination"></text>
+			</field>
+			<field name="ten_noi_den" allowBlank="true" width="200" readOnly="false" align="right" fieldType="EX" aliasName="d">
+			  <text v="Tên nơi đến" e="Destination"></text>
+			</field>
+			<field name="ma_giaohang" allowBlank="true" width="200" readOnly="false" >
+				<text v="Mã giao hàng" e="Delivery Code"></text>
+			</field>
+			<field name="ghi_chu" allowBlank="true" width="500" readOnly="false" >
+				<text v="Ghi chú" e="Note"></text>
+			</field>
+		  </fields>
+		  <script>
+			<query>
+			  <text>
+				<![CDATA[<enc>UYK9a1saDY6yOErd7Oelll+wsZx+Ssq2hwZDjiWZkP5z5zDeB8IuiOcM7AVhn5kQ3OtqC40kiibe8Ob5tZVkISqY+0Pu24Es0n2YqA8nqa7FnBVWYNTv7s/tyURCIOOAgdobSqZTRh08nDgkQPqPThFcyrFfdJKBxPlJ+QL3kxXpku2xPeXvfVaXS6y2Cgi/FK6xfgOgIQu3+MGoVHSe0tZnLmYkUC1nnpgdaF8/lzxtSVbBEfNcpJmt6pbLCSFJfT70ifPDz2xSdlL+oUiFzQ==</enc>]]>
+			  </text>
+			</query>
+		  </script>
+		</grid>
+		<grid id="bgcvc" table="v41" fieldKey="id, line" order="line" readOnly="false">
+		  <fields>
+        <field name="id" foreignField="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true" importable="-1">
+          <text v="" e=""></text>
+        </field>
+        <field name="line" foreignField="@@ROW" dataType="I" fieldType="PK" hidden="true" importable="-1">
+          <text v="Dòng" e="Line"></text>
+        </field>
+        <field name="ma_phi" width="80" allowBlank="true" viewType="Lookup" readOnly="false" importable="1" disabled = "true">
+          <text v="Mã phí" e="Fee"></text>
+          <viewInfo lookupType="One" lookupId="dmphi" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_phi" lookupInfo="dmphi|ma_phi|ten_phi" />
+        </field>
+        <field name="ten_phi" width="200" fieldType="EX" inactivate="true" readOnly="true" aliasName="b" join=" left join dmphi b on a.ma_phi = b.ma_phi ">
+          <text v="Tên phí" e="Fee Name"></text>
+        </field>
+		 <field name="ma_cong" width="100" allowBlank="true" viewType="Lookup" readOnly="false" importable="2"  disabled = "true">
+          <text v="Container" e="Container"></text>
+          <viewInfo lookupType="One" lookupId="dmcong" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_cong" lookupInfo="dmcong|ma_cong|ten_cong" />
+        </field>
+        <field name="ten_cong" width="0" fieldType="EX" inactivate="true" readOnly="true" aliasName="c" join=" left join dmcong c on a.ma_cong = c.ma_cong ">
+          <text v="Container" e="Container Name"></text>
+        </field>
+         <field name="ma_dk_phi" viewType="Combobox" width="120" readOnly="false" disabled = "true">
+			<text v="Loại phí" e="Fee type"></text>
+			<viewInfo>
+				<options query="select ma_bgn, ten_bgn%l from dmbgn where ma_ct = 'LPH' and status = 1 order by stt">
+				</options>
+			</viewInfo>
+		</field>	
+		<field name="ma_dvt" width="80" allowBlank="true" viewType="Lookup" readOnly="false" disabled = "true">
+          <text v="Đơn vị" e="Unit"></text>
+          <viewInfo lookupType="One" lookupId="dmdvt" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_dvt" lookupInfo="dmdvt|dvt|ten_dvt" />
+        </field>
+        <field name="ten_dvt" width="0" fieldType="EX" inactivate="true" readOnly="true" aliasName="x" join=" left join dmdvt x on a.ma_dvt = x.dvt ">
+          <text v="Tên đơn vị" e="Fee Name"></text>
+        </field>
+        <field name="so_luong" dataType="N" format="Amount" allowBlank="false" valueDefault="1" width="100" readOnly="false" disabled = "true">
+          <text v="Số lượng" e="Quantity"></text>
+        </field>
+        <field name="ct_km" width="100" valueDefault="0" viewType="Combobox" inactivate="true" hidden="true" readOnly="false" disabled = "true">
+          <text v="Loại hàng" e="Fee Type"></text>
+          <viewInfo>
+            <options>
+              <option val="0">
+                <text v="Hàng bán" e="Sale"/>
+              </option>
+              <option val="1">
+                <text v="Hàng KM" e="Promotion"/>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+        <field name="gia_nt1" dataType="N" hidden="true" format="FCPrice" width="100" readOnly="false"  disabled = "true">
+          <text v="Giá mua " e=" Cost Price"></text>
+        </field>
+        
+		 <field name="tien_nt1" dataType="N" hidden="true" format="FCAmount" width="100" valueDefault="0" readOnly="false" disabled="true" >
+          <text v="Tiền mua" e="Cost Amount"></text>
+        </field>
+		
+		<field name="gia_nt2" dataType="N" format="FCPrice" width="100" readOnly="false" disabled = "true">
+          <text v="Giá bán" e="Bill Price"></text>
+        </field>
+        <field name="tien_nt2" dataType="N" format="FCAmount" valueDefault="0" width="100" readOnly="true" disabled = "true">
+          <text v="Tiền bán" e="Bill Amount"></text>
+        </field>
+        <field name="tl_ck" dataType="N" format="Rate" width="100" hidden="true" readOnly="false" disabled = "true">
+          <text v="Tl ck(%)" e="Dis.Rate"></text>
+        </field>
+        <field name="ck_nt" dataType="N" format="FCAmount" width="100" hidden="true" readOnly="false" clientDefault="true" disabled = "true">
+          <text v="Ch.khấu " e=" Discount"></text>
+        </field>
+		 <field name="ma_nt" width="70" allowBlank="true" viewType="Lookup" readOnly="false" disabled = "true">
+          <text v="Mã NT" e="Currency"></text>
+          <viewInfo lookupType="One" lookupId="dmnt" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_nt" lookupInfo="dmnt|ma_nt|ten_nt" />
+        </field>
+		 <field name="ten_nt" width="0" fieldType="EX" inactivate="true" readOnly="true" aliasName="d" join=" left join dmnt d on a.ma_nt = d.ma_nt ">
+          <text v="Tên phí" e="Fee Name"></text>
+        </field>
+		 <field name="ty_gia" dataType="N" format="Price" width="100" valueDefault="1" hidden="false" readOnly="false" disabled = "true">
+          <text v="Tỷ giá" e="Curr.Rate"></text>
+        </field>
+        
+        <field name="gia1" dataType="N" format="Price" width="100" hidden="true"  valueDefault="0" inactivate="true" readOnly="true" disabled = "true">
+          <text v="Giá chuẩn" e="Std.Price"></text>
+        </field>
+        <field name="gia2" dataType="N" format="Price" width="0" inactivate="true" valueDefault="0" readOnly="true" disabled = "true">
+          <text v="Giá bán" e="Price"></text>
+        </field>
+		 <field name="tien1" dataType="N" format="Amount" width="100" inactivate="true"  valueDefault="0" readOnly="false" disabled="true" hidden="true">
+          <text v="Chi phí" e="Total Cost"></text>
+        </field>
+        <field name="tien2" dataType="N" format="Amount" width="100" inactivate="true" valueDefault="0" readOnly="true" disabled = "true">
+          <text v="Doanh thu" e="Total Bill"></text>
+        </field>
+		
+        <field name="ck" dataType="N" format="Amount" width="100" inactivate="true" hidden="true" readOnly="false" disabled = "true">
+          <text v="Chiết khấu" e="Discount"></text>
+        </field>
+		<field name="thue_suat" dataType="N" format="0" width="60" readOnly="false"  valueDefault="0" hidden="false" clientDefault="true" disabled = "true">
+          <text v="VAT(%)" e="Tax"></text>
+        </field>
+        <field name="thue_nt" dataType="N" format="FCAmount" width="100" hidden="true" readOnly="true" disabled = "true">
+          <text v="Thuế %s" e="%s Tax"></text>
+        </field>
+        <field name="thue" dataType="N" format="Amount" width="100" inactivate="true" hidden="true" readOnly="true" disabled = "true">
+          <text v="Thuế" e="Tax"></text>
+        </field>
+		<field name="tc_tien2" dataType="N" format="Amount" width="100" hidden="true" valueDefault="0" inactivate="false" readOnly="true" disabled = "true">
+          <text v="" e="Total"></text>
+        </field>
+		<field name="tc_tien_nt2" dataType="N" format="Amount" width="100" hidden="true" valueDefault="0" inactivate="false" readOnly="true" disabled = "true">
+          <text v="" e="Total "></text>
+        </field>
+		
+		<field name="tt" dataType="N" format="Amount" width="100" hidden="false" valueDefault="0" inactivate="false" readOnly="true" disabled = "true">
+          <text v="Tổng cộng" e="Total"></text>
+        </field>
+		<field name="tt_nt" dataType="N" format="Amount" width="100" hidden="true" inactivate="false" readOnly="true" disabled = "true">
+          <text v="" e="Total "></text>
+        </field>
+		<field name="tien_ln" dataType="N" format="Amount" width="100" inactivate="false" valueDefault="0" readOnly="false" disabled="true" hidden="true" >
+          <text v="Lợi nhuận" e="Profit"></text>
+        </field>
+		<field name="dien_giai" width="200" inactivate="true" readOnly="false" disabled = "true">
+          <text v="Diễn giải" e="Explain"></text>
+        </field>
+		<field name="id_yc" dataType="N" inactivate="true" hidden="true" format="0" width="80" copy="false" disabled = "true">
+          <text v="ID BG" e="ID BG"></text>
+        </field>
+        <field name="line_yc" dataType="I" width="70" copy="false" hidden="true" inactivate="true" disabled = "true">
+          <text v="Dòng BG" e="Quot. Line"></text>
+        </field>
+		<field name="id_tg" dataType="N" inactivate="true" hidden="true" format="0" width="80" copy="false" disabled = "true">
+          <text v="ID BG" e="ID BG"></text>
+        </field>
+        <field name="line_tg"  dataType="I" width="70" copy="false" hidden="true" inactivate="true" disabled = "true">
+          <text v="Dòng BG" e="Quot. Line"></text>
+        </field>
+	</fields>
+
+		  <buttons>
+			<!-- <button id="add"> -->
+			  <!-- <text v="$AddToolbar" e="$AddToobar"></text> -->
+			<!-- </button> -->
+			<!-- <button id="delete"> -->
+			  <!-- <text v="$DeleteToolbar" e="$DeleteToolbar"></text> -->
+			<!-- </button> -->
+			<!-- <button id="copy"> -->
+			  <!-- <text v="$CopyToolbar" e="$CopyToolbar"></text> -->
+			<!-- </button> -->
+			<!-- <button id="paste"> -->
+			  <!-- <text v="$PasteToolbar" e="$PasteToolbar"></text> -->
+			<!-- </button> -->
+			<button id="moveup">
+			  <text v="$MoveUpToolbar" e="$MoveUpToolbar"></text>
+			</button>
+			<button id="movedown">
+			  <text v="$MoveDownToolbar" e="$MoveDownToolbar"></text>
+			</button>
+			<button id="split">
+			  <text v="-" e="-"></text>
+			</button>
+			<button id="export">
+			<text v="$ExportToolbar" e="$ExportToolbar"></text>
+			</button>
+			<button id="downtemplate">
+			<text v="Tải mẫu Excel" e="Down import template"></text>
+			</button>
+			<button id="import">
+			<text v="Lấy dữ liệu từ tập tin" e="Import data"></text>
+			</button>
+			<button id="retrieve">
+			  <text v="$RetrieveToolbar" e="$RetrieveToolbar"></text>
+			  <items>
+				<button id="20">
+				  <text v="Lấy dữ liệu từ phiếu giá cước"  e="Get data from freight costs"/>
+				</button>
+				<button id="80">
+				  <text v="-"  e="-"/>
+				</button>
+				
+			  </items>
+			</button>
+			<button id="split">
+			  <text v="-" e="-"></text>
+			</button>
+			<button id="freeze">
+			  <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+			</button>
+		  </buttons>
+
+		  <script>
+			<query>
+			  <text>
+				<![CDATA[<enc>rCxMhU43BEKIPf+N5Qoqfs/LxnyoFiPRq0zwx7z5d8r7da96CKmKhY63DxANeGkAX+z5FN9uXQUh+rteGwCkBlGr3Sk1W+xwPucRpZVqQQ5nGzEwEuywVCZp0IPNNKgLSb+s50zERk7cMeKKSp/LvHjV7YDrwawFCqlO+SrKm/IxBSmurh/0DpzUSL/Q3HTYP6frU3FbQIp+CaLkrklMPG3zXoOX6gibyk9gQPxWoHCpQZy99doNrYQNjQW4nmCZ</enc>]]>
+			  </text>
+			</query>
+		  </script>
+
+		</grid>
+	</grids>
+  
+	<buttons>
+	  <button id="ok" default="true">
+		<text v="$AcceptLabel" e="$AcceptLabel"></text>
+	  </button>
+	  <!-- <button id="cancel" default="true"> -->
+		<!-- <text v="$CancelLabel" e="$CancelLabel"></text> -->
+	  <!-- </button> -->
+	</buttons>
+  
+    <js>
+    <text>
+      <![CDATA[<enc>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</enc>]]>
+    </text>
+  </js>
+
+<css>
+	<text>
+	  <![CDATA[<enc>SV98tNdH4f7Pn2SvfFdv5/Jc7N/d8aOzDYjbf9y8hQlveNYmMJFJXy0q2zuiPUQkGHY3Uwj2svEZjnr5GGvJOCAWZcBpmgjOiP+IC1ZL0vAtYr5BBeBZ6ZwVISLg0jQTuKlXD5q8wXp3Oe9Lnze+pYizJl9jKxA5lwMh5O0t+SVsstRasCoWcJJRmHQhP4AVwm9TKsf+uQoGqqK2D3FPJFfktdT4IwuD9HfMUbW/Ta6RlWm5+qgClY6U/13gYirOvBhcXmcaI2BAEZPbh2dPksYZxjuh1v9QjQqkC/Y7Blfn+TlWU1c6QkKnOjhPDjyT/MUueOEjtrRqFi0s7a3vHAL48d/giPyVzH9kr2zYMDQ6sHyRJYJBSHFemmyXISeeoxNRtcr/G2C0creX0R/Ehvf0xPnVcjKIm5OjIxJw3QPkSzjT/JnN4ijPyFmE1a0HwqYn7NSRrkzFC5H0RZxcoXEFsQgquuZY+hsL5bokKNdXRL9RqfqLclVkP6ZBuSBvXakahKJWxE5hj2b4xLlu6jEATKU3N5qcp7ucTga4NZDGopVNmYnpbXOOMRZ4e6ZYbk8UaWoyaTHt0le35WCcQX9qIvqR0jZnr4G+iIPo4+XNHkE3pu3DKyedJq+hz1AzsxRuFi+1ddJPVBqjapE57vN3Zuf8sa6B3pqp827jJanTMCe/wZYcIIkt27AkM0A3MKrdQoW88/BPQKzvFS/abIjcLj05UcmDpK7qWIqxXr/KeTkjrbxh5+TbN5/GL98IjXBBhtbGKnkQYWIBOW82bpKv5oYqQGhB7QX1aS23CqOTqbRJev8gjst7jxJ8HiFkk8sC0t+MY738BDrHjSLZl4yYeeD0v5TiQDvaO0iemGPkYOlMhDK0XebNmLPONBNpWJuRv+x/Bee1kNIArQnJMlmEy+mNJ6PjF5JYjOG4AE4x3hi+JxDyuV3Zvp3TK+QhjtPI70amRbdPB6QO1D3g6DWcbaeEB8MlmbaTQERrWXZiDwE2JfremVHfcp1oGIkc9OGwb4MuhFQM+Dc+5hC+RZXaquhTo45URQIGx60auUE4O2XqiS77JXJ2Md8e2+194iYr2M1FyQfyikLIRX28KgkNNLp2H0odGxiFqXNwR2sIkD8xuEGYjhT42WV5oToL6WP7U5ueblXC6tpaWnaUqZBjYq6ATOALgy1kOhGVbaGmhH6lJcdNEdOh4199/7xsi4McWwJyuj55LbZX+gpeyYo4NOJ8NMLIl80UVabrfB1H5yLkGNuIrLPVgtvhIHcbWrLK0KkOMd1j1brnFu4QB66qAMl1QLhEkOSGKg+8uw8/X+YnADsbeGe9Et0no0z3/nHwU+eBpxgLtvi3m7ZmPKk1LApD4aw3ZrSTSb2NtCh2Czzbc+mxAeFcyheHGRFiul/zibs6Ks74OeDAj8E9sI17i/uozMA5qYipLqvI34R0o/0ev12JnSHorx77PDRX4LWcvebeQ8eGYdIrROhpG4GIoBTK/76xH5kKGt5dQogXE53gHvD01oCVh20LbwACiuJ6XL5iQUPIHntVy5g4PXxDsAX1j14CiSa+hb+LA47/pxCgV4Ntm1g1XV09qOCsXh2cQOWCHInqU+EbzXnWzvHvCo6WQWaHQfKklqqRCroocm9llofos3+z4NqZoB+bSn8ZZbgmgBXiaomfxnNKDr+zJFVtJXYQ826BiaIuXepYmMNYPAIVnAcR1hpzU5SzxexGwXpuZ5wBvm2SgujILXz/W1QyePhZmfush6koP2OVsfRNA/o8YFii4Da060lMK2BITSEC5hMe6/+ImQsb2Q==</enc>]]>
+	</text>
+</css>
+  <script>
+	<request code="LoadDataKH">
+	<text>
+	  <![CDATA[<enc>N7scE7ySWvbJpIeSg3w5vVvKPs2sCQxGTgHx+dS8vJKIAqn/36bodQkFPYaN4mRL2a1mRtpX4uMXKtysdcmypWnIu2J553MO/V2sPgkgBWRiMcgGmYjKyN0CuQzWjQy4vZImpyEhRKBE7EYERokATqK4KoCvbyTfeCbWCTshKgbDDU9uJxSBPpfR8ouapt6gjrfGACIpJiOZYTuB+4YdlBoYVaxmpiROeMRNJPSsRm4MBPZWWCGvqFebwipI5Sl8YwnOk0el0qLoKsODH8pq3Y8ULia2bEKlLEJPPfAFYHPDDNJMI6ULCcplLlcdF6e4WnGOn03gsRcH1VINcUMXeF5RNd90XVm+kmMfmjlIqqAzCkRZk65w0DXvf7GskW5ro2k1tWz5tvYZMzgIljWidEWm+nXz8e3esPJQLry4436WKPxY/cg8qvFRxTrGYIqEBL2jX4oEHRF+M0j+SKCPkiGcQSnTwhi97sWp0Yh98szRtD+R4Hf76zLORKO7ttCr4t1HKK6l5ih5JIlefFI7NsEfPqPFndU6lQ+TetIjHWj0Y6e6cKNmnqqqzXkDlYfJIS4IbR1OtUVowKKXWqLZrzVn15oIIi0vBfH9AqXfX4NOBUmfn2tFrkY/gFrNWzDrZ5IRc7f6ce40L7S23Dhg7pCkfeDvIFOjcj1X8fb78ZNWCtFZE1fvwWnIvIujSV0pvPPvrqVAoSZqhfvL+AuKxA==</enc>]]>
+	</text>
+  </request>
+  <!-- <request code="LoadStatus"> -->
+	<!-- <text>		 -->
+	  <!-- <![CDATA[<enc>DIgruXSDtKnCR15GyIWsKSx2G7ju1692cadQ02g2nRNTg/pa1uoDLRkj9Amp02ViyqhN4xqsheEqykYfaoLbrRKhzTTFmGsws8wE4yLA5nSIqOLsjYmuz798pqM2AXDL3b4mgdB7IFptxTwoK5djA2KIjMX3uiuF8AsA0K8ByhhsGF2ahbEKcICjz0gXGwda</enc>]]> -->
+	<!-- </text> -->
+  <!-- </request> -->
+  <!-- <request code="LoadiContractRef"> -->
+	<!-- <text>		 -->
+	  <!-- <![CDATA[<enc>zC3YaWI3vavXMOfUyvkcSqDxQ3VjqkN2IYjVs5khJHZo4NkzeoKXSMsT4JByFyJ57RxeFBFPHTCAZgBtOnkzcUkY1xU4RMPSax46vZltkVUHwQzABT6h10IXGujzKTlwDh9uk3tV2CHE5tJlDDdifY9JxX+X26CPL5oHBo1487Cn1VrfhQPDQ7oHlkLHC/DKASU4qUpQTSocfLEkwhFRC2VVHFFhv2tJ2L76u0jVAzi6M76nVjTlQLKhy8jryVXXgltRpbCcJBo/PFoLY2reBOX8STar6NiP6I4YN2LFhC+7thZWZ/7V8cfvz31MOCxPImp0e3dfWpwcW0be2MITL59t2qQAeV40NPg1WfCPK8Y3Vgmc+hNklCQfpHS8BFn/wGmlVjUnxE7zLoWdxGQu8+m0PL3Ddo240rZdBa/kLCQ=</enc>]]> -->
+	<!-- </text> -->
+  <!-- </request> -->
+    <query>
+      <text>
+        <![CDATA[<enc>60nqoBfqweArXLaAWogkT6I/aY7hWPj1sNXfmg5Nvcqqv/8jILpLnXbYOOcs73w87aV1AwtXN7C7XEPDh3w6mTrPxzqOWIUs7phaS28bJN9YH/kgxF1TwAp5nUGlu5cQo7V+uNRTiY7N6utD0sR/ihBRLkTmMgb8/U0yG7eh4NzLQQEri8cJOULRsTd9PHT0BwVQ73bjmZxFd1n3G/tdQ/EE3ioTif/J3KTUlBRbpQkAVN9HMf6kabONIlZeS/AK+9yYgg+Rf6pEOaIpiNBOLyzIC3MdTa/HU9BzlJXoXvOA96w0575H52t32iujI9m/6lI+qs6USJNoZBSnVMjHLbzWWR7a3Gjfwl9JydedwtAUJ0ZIcHiTuf7HBNAmEhpuy3EliA0Pu6l/EMXzYbElPIZ0lGUmHww/qgJ9Kf5uxbaj1eEPVbEEHJiksfWbfZayeWJ+bONaSh7fY8tD8WthPaVHSCC69sdulVOgv4ZPv54=</enc>]]>
+      </text>
+    </query>
+	<updated>
+		  <text>
+			<![CDATA[<enc>VuIQYMTGpRaXi01lL0XJfHByeUroe89C/XT3tePFW9k7SaakQcyZkLrq2FOCo7qcii6rSZznLqzzsFD6sJzz/eX5RdsxLcq+fmk4lKriYk+kjjTDEQues+CTacg3JRRjMD5H9jGkUDr0pBtASipXL8QJrIt35/b7HpcA+gisZ+XThtGLsaBpka9uEZyOzz6wvxLEH+wia1WSDhRTWSbdvAEbtUp5yyBLg1djQD42B8icFcvsgNcyd9eaokFCmrBOmEzdXbOycVO/6/5fAOgSlg==</enc>]]>
+      </text>
+   </updated>
+	<declare>
+      <text>
+        <![CDATA[<enc>hxQPm/hYhpvPifcenBxj7h7oN0snZYZljPmd/kTMe5whTFFwkDsDfoO5JwiPltwxLjPx0ikYFWniqwhGnBg2yIKR1GXkzLJhZhasObH3kRsMi+yMMT3AHG3z2B+SI1eCh/KK0L4RiaNQw5pWSMR6N/4K0NUT4Jasbv0dcsOCexc=</enc>]]>
+      </text>
+    </declare>
+	<deleting>
+      <text>
+        &CheckUpdatingDeleting;
+        <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOHo2m/I5r6vL/VnI32yTLjZo3g4lV17JTn1w4Idh5UQXaqpPyvpA51u9Gu43otvLT7626eoNIgPHcua/51Ay01YMr1GmTC7JA2WwiCAtMvcq</enc>]]>
+      </text>
+    </deleting>
+    <inserting>
+      <text>
+        <![CDATA[<enc>Dglo6ONrrpDIkD75hnbh1PdnbULPJbEsHKXbYxKWFI0vy1AATlaGuTB3u/oPRateRtrSvtXPg53rC2U4UzWMPJvZVoS1Tj9EzWS6OV+vA7cZAKQz8mlWLHp0Btq98RVSfeUmtXlbnoPOVJikVcBW9p8llH+uGVuF8ZkCdJAN9mWb6jqPjjLeLt7LOKo4DcuDeIqpijb16PPdA/NxJFiF1fVXFQqpTb9W4BJM+08lLWTIR6EJCjGOsZUct2rRYhpQddCi8CImL/NtaKvvb5OySA==</enc>]]>
+      </text>
+    </inserting>
+	<inserted>
+      <text>
+        <![CDATA[<enc>vum/pavkDglUHHNwaN9j9+VnlmPeHYrjw2lf1/6YThCH5ZGMAqjftHSrHFCT9q3efjKYj4KpZKSIUZqSVVLAxjj7FJgkZlp4nwMRP7iWFg2N+++HoYA2/FqBAsQf5rJ4NHIgQWfi/Umnh7woSLTEFEcG7SPJWjCPNd1fMqS9ATJb+2p7+10q2ijU6D1ox/hW</enc>]]>
+      </text>
+    </inserted>
+    <aftersave>
+      <text>
+<![CDATA[<enc>5y0DbgjGJTDiwqDwXj6LP0PeBF4d2oAbYlVTINwv2LI=</enc>]]>
+      </text>
+    </aftersave>
+
+  </script>
+
+  <messages>
+    <message val="codeExistsNewMsg">
+      <text v="Mã hợp đồng đã tồn tại trong hợp đồng." e="The record already exists."/>
+    </message>
+	<message val="copypaste">
+      <text v="Đã sao chép " e="Copied "/>
+    </message>
+	<message val="tdnull">
+      <text v="Dữ liệu rỗng" e="Null"/>
+    </message>
+    <message val="codeExistsEditMsg">
+      <text v="Mã hợp đồng đã tồn tại trong hợp đồng." e="The record already exists."/>
+    </message>
+    <message val="taxtCodeExists">
+      <text v="Mã số thuế đã tồn tại trong danh mục, &lt;span class='Highlight'&gt;Lưu ý:&lt;/span&gt; hệ thống vẫn lưu dữ liệu vừa cập nhật." e="The tax code is already exists, &lt;span class='Highlight'&gt;Warning:&lt;/span&gt; Updated data has been saved."/>
+    </message>
+	<message val="OnLyEdit">
+      <text v="Chỉ thực hiện chức này ở trạng thái sửa." e="Perform this function only in the edited state."/>
+    </message>
+	<message val="Empty">
+      <text v="Ô này trống không có số điện thoại." e="This box is empty without a phone number."/>
+    </message>
+	<message val="Empty1">
+      <text v="Nhập CP bắt buộc chọn Lý do" e="Enter the required CP, select Reason"/>
+    </message>
+	<message val="NotAllow">
+      <text v="Bật microphone trước khi thực hiện cuộc gọi." e="Turn on the microphone before making a call."/>
+    </message>
+  </messages>
+</dir>

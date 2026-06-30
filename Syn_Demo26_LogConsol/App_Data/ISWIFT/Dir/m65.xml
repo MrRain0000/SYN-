@@ -1,0 +1,767 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+  <!ENTITY DefaultButtonGridDetail SYSTEM "..\Include\XML\DefaultButtonGridDetail.xml">
+  <!ENTITY VoucherRequiredFields01 SYSTEM "..\Include\XML\VoucherRequiredFields12.xml">
+  <!ENTITY VoucherRequiredFields02 SYSTEM "..\Include\XML\VoucherRequiredFields02.xml">
+  <!ENTITY VoucherRequest SYSTEM "..\Include\XML\VoucherRequest.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+  <!ENTITY VoucherExtendFields SYSTEM "..\Include\XML\VoucherExtendFields.xml">
+
+  <!ENTITY VoucherExRateValid01 SYSTEM "..\Include\Script\VoucherExRateValid05.txt">
+  <!ENTITY VoucherExRateValid02 SYSTEM "..\Include\Script\VoucherExRateValid02.txt">
+  <!ENTITY VoucherNumberQuery SYSTEM "..\Include\Script\VoucherNumberQuery.txt">
+  <!ENTITY VoucherNumberBeforeSave SYSTEM "..\Include\Script\VoucherNumberBeforeSave.txt">
+  <!ENTITY JobNumberBeforeSave SYSTEM "..\Include\Script\JobNumberBeforeSave.txt">
+
+  <!ENTITY VoucherCurrStockCreateTempTable SYSTEM "..\Include\Script\VoucherCurrStockCreateTempTable.txt">
+  <!ENTITY VoucherCurrStockInsertNewTempTable SYSTEM "..\Include\Script\VoucherCurrStockInsertNewTempTable.txt">
+  <!ENTITY VoucherCurrStockCalc SYSTEM "..\Include\Script\VoucherCurrStockCalc.txt">
+
+  <!ENTITY VoucherPurchaseRequest SYSTEM "..\Include\XML\VoucherPurchaseRequest.xml">
+  <!ENTITY VoucherSaleRequestGrid SYSTEM "..\Include\Script\VoucherSaleRequestGrid.txt">
+
+  <!ENTITY CheckUpdatingDeleting "
+  if exists(select 1 from m65 where id = @id and status in (5,6,7,9)) begin
+    select '$NotEditVoucherStatus' as message
+    return
+  end
+  
+
+    ">
+]>
+
+<dir id="m65" table="m65" fieldKey="id" transaction="true" tryCatch="true" dirViewType="Dialog" dirObjectType="Voucher" voucherCode="HU0" width="Large" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Lập phiếu đề nghị hoàn ứng" e="Create Reimbursement Request Form"></title>
+  <title0 v="Mới - Lập phiếu đề nghị hoàn ứng " e="New - Create Reimbursement Request Form"></title0>
+  <title1 v="Sửa - Lập phiếu đề nghị hoàn ứng" e="Edit - Create Reimbursement Request Form"></title1>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120,120,120,120,120,120"  >
+      <fields>
+		<field name="ma_ngv" viewType="Combobox" valueDefault="" label="1" field="1" hidden="true" >
+          <text v="Loại hóa đơn" e="Inv. Type"></text>
+          <viewInfo>
+            <options query="select ma_ngv, ten_ngv%l from dmngv where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+        <field name="ma_kh" allowBlank="false" viewType="Lookup" label="1" field="1" disabled = "false">
+          <text v="Người ứng" e="Employee Code"></text>
+          <viewInfo lookupType="One" lookupId="dmnvbh" lookupKey="status = 1 and nv_yn = 1" lookupCheck="1=1" lookupRef="ten_kh" lookupInfo="dmkh|ma_kh|ten_kh" />
+        </field>
+        <field name="ten_kh" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+
+		<field name="dien_giai" label="1" rows="1" field="-">
+          <text v="Diễn giải" e="Explain"></text>
+        </field>
+
+		<field name="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+		  <text v="" e=""></text>
+		</field>
+      </fields>
+    </form>
+
+    <form gravity="TopRight" columns="120,120" >
+      <fields>
+        <field name="unit_id" viewType="Combobox" dataType="I" clientDefault="true" inactivate="true" label="[60]" field="[180]" >
+		  <text v="Đơn vị" e="Unit"></text>
+		  <viewInfo>
+			<options cache="false" query="select unit_id, ten_unit%l from sysunit where unit_id in (select unit_id from dbo.ISWIFTFunctionGetUnitIDRight(@@userId, @@admin, ''))">
+			</options>
+		  </viewInfo>
+		</field>
+		<field name="i_so_ct" inactivate="true" hidden="true" label="[60]" field="[60]">
+		  <text v="Số tăng" e="Number"></text>
+		</field>
+
+		<field name="ma_nk" inactivate="true" label="[60]" field="[60]" hidden="true" clientDefault="true" viewType="Lookup">
+		  <text v="Quyển/Số ct" e="Book/No"></text>
+		  <viewInfo lookupType="One" lookupId="dmnk" lookupKey="unit_id in (0, ![unit_id]!) and exists(select 1 from dmnk3 x where x.ma_nk = a.ma_nk and x.ma_ct = '@@voucherCode' and (x.user_id in (0, @@userId) or @@admin = 1)) and (ngay_hl1 is null or ![ngay_ct]! &gt;= ngay_hl1) and (ngay_hl2 is null or ![ngay_ct]! &lt;= ngay_hl2) " lookupCheck="1=1" lookupRef="ten_nk" lookupInfo="dmnk|ma_nk|ten_nk" />
+		</field>
+
+		<field name="ten_nk" nextRow="false" fieldType="EX" readOnly="true" clientDefault="true" inactivate="true" label="" field="[100]" aliasName="cast('' as nvarchar(4000)) as ">
+		  <text v="" e=""></text>
+		</field>
+
+		<field name="ma_job" allowBlank="false" label="[60]" field="[60]" viewType="Lookup" hidden="false" tabIndex="1">
+		  <text v="Mã/Số" e="Code/No"></text>
+		<viewInfo lookupType="One" lookupId="dmchungtu" lookupKey="status = 1 and ma_ct_group LIKE  '%@@voucherCode%'" lookupCheck="1=1" lookupRef="" lookupInfo="dmchungtu|ma_ct|ten_ct" />
+		</field>
+		<field name="ten_job" nextRow="false" fieldType="EX" readOnly="true" clientDefault="true" inactivate="true" label="" field="" aliasName="cast('' as nvarchar(4000)) as " hidden="true">
+		  <text v="" e=""></text>
+		</field>
+		<field name="so_job" format="U" allowBlank="false" label="" field="[120]" nextRow="false" copy="false">
+		  <text v="Số c/từ" e="Voucher No"></text>
+		</field>
+
+		<field name="ngay_ct" label="[60]" field="1" valueDefault="new Date()" copy="false" allowBlank="false" dataType="D">
+		  <text v="Ngày c/từ" e="Voucher Date"></text>
+		</field>
+		<field name="so_ct" format="U" allowBlank="false" label="0" field="[60]" hidden="false" nextRow="false">
+		  <text v="Số c/từ" e="Voucher No"></text>
+		</field>
+
+		<field name="ngay_lct" label="1" field="1" hidden="true" valueDefault="new Date()" allowBlank="false" disabled="true" dataType="D">
+		  <text v="Ngày lập ct" e="Create Date"></text>
+		</field>
+
+        &VoucherRequiredFields02;
+		
+      </fields>
+    </form>
+    <form tabPageIndex="1" gravity="MiddleLeft" height="320" columns="120,120,240" >
+      <text v="Chi tiết" e="Detail"></text>
+      <fields>
+        <field name="d65" allowBlank="true" label="" field="-" viewType="Grid">
+          <text v="Chi tiết" e="Detail"></text>
+        </field>
+      </fields>
+    </form>
+
+
+    <form tabPageIndex="10" gravity="MiddleLeft" height="200" columns="120,120,360" >
+      <text v="Đính kèm" e="Attach Files"></text>
+      <fields>
+        <field name="xfile" label="1" field="2" viewType="File" fieldType="EXParam">
+          <text v="Chọn files" e="Attach Files"></text>
+          <viewInfo fileFieldId0="id" fileGroup="HU0" fileExtension="*" maxFileSize="10240" maxFileCount="10"></viewInfo>
+        </field>
+      </fields>
+    </form>
+	
+	<form gravity="BottomLeft" columns="120,120,120,120,120,0" >
+      <fields>
+        <field name="t_tien_nt" label="1" field="1" dataType="N" disabled="true" format="FCAmount" >
+          <text v="Tổng tiền" e="Total Amount"></text>
+        </field>
+        <field name="t_tien" nextRow="false" label="" field="1" disabled="true" dataType="N" format="Amount" >
+          <text v="Tổng tiền" e="Total Amount"></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+  <grids>
+    <grid id="d65" table="d65" fieldKey="id, line" order="line" readOnly="false">
+      <fields>
+        <field name="id" foreignField="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+        <field name="line" foreignField="@@ROW" dataType="I" fieldType="PK" hidden="true">
+          <text v="Dòng" e="Line"></text>
+        </field>
+        <field name="tk_co" width="100" hidden="true">
+          <text v="Tài khoản có" e="Credit Account"></text>
+        </field>
+        <field name="id_pc" width="80" allowBlank="false" viewType="Lookup" readOnly="false">
+          <text v="ID phiếu" e="Voucher ID"></text>
+          <viewInfo lookupType="Two" lookupId="ctchi20" lookupRef="so_ct_hd" lookupKey="ma_kh = ![ma_kh]! and unit_id = ![unit_id]! and ngay_ct &lt;= ![ngay_ct]! and pb_yn = 0" />
+        </field>
+        <field name="so_ct_hd" width="100" fieldType="EX" inactivate="true" aliasName="b.so_ct as " join="left join ctchi20 b on a.id_pc = b.id" >
+          <text v="Số phiếu" e="Voucher No"></text>
+        </field>
+		<field name="ma_ct_hd" width="100" fieldType="EX"  inactivate="true" aliasName="b.ma_ct as ">
+          <text v="Mã phiếu" e="Voucher Code"></text>
+        </field>
+        <field name="ngay_ct_hd" width="100" dataType="D"  inactivate="true" fieldType="EX" aliasName="b.ngay_ct as ">
+          <text v="Ngày phiếu" e="Voucher Date"></text>
+        </field>
+        <field name="ma_nt_hd" width="100" fieldType="EX"  inactivate="true" aliasName="b.ma_nt as ">
+          <text v="Ngoại tệ" e="Currency"></text>
+        </field>
+        <field name="ty_gia_hd" dataType="N" format="FCAmount" width="120" inactivate="true" fieldType="EX" aliasName="b.ty_gia as ">
+          <text v="Tỷ giá hđ" e="EX Inv"></text>
+        </field>
+        <field name="tien_hd_nt" dataType="N" format="FCAmount" width="120" fieldType="EX" aliasName="b.tien as ">
+          <text v="Tiền trên hóa đơn" e="Invoice Amount"></text>
+        </field>
+        <field name="da_pb_nt" dataType="N" format="FCAmount" width="120" fieldType="EX" aliasName="0*b.tien as ">
+          <text v="Đã phân bổ" e="Pcs UOM"></text>
+        </field>
+        <field name="cl_nt" dataType="N" format="FCAmount" width="100" fieldType="EX" aliasName="0*b.tien as " >
+          <text v="Còn lại" e=""></text>
+        </field>
+        <field name="tien_nt" dataType="N" allowBlank="false" format="FCAmount" width="120" readOnly="false">
+          <text v="Tiền phải thanh toán" e="Money payable"></text>
+        </field>
+        <field name="tien" dataType="N" format="Amount" width="120" inactivate="true">
+          <text v="Tiền" e="Amount"></text>
+        </field>
+		
+		<field name="ma_pttt" viewType="Lookup" width="100" allowBlank="false" readOnly="false">
+          <text v="Mã PT thanh toán" e="Payment Methods Code"></text>
+          <viewInfo lookupType="One" lookupId="dmpttt" lookupKey="status = 1" lookupCheck="1=1" lookupRef="ten_pttt" lookupInfo="dmpttt|ma_pttt|ten_pttt" />
+        </field>
+        <field name="ten_pttt" fieldType="EX" inactivate="true" width="150" aliasName="d.ten_pttt as " join="left join dmpttt d on a.ma_pttt = d.ma_pttt">
+          <text v="Tên PT thanh toán" e="Payment Methods Name"></text>
+        </field>
+        <field name="dien_giai" width="300" readOnly="false">
+          <text v="Diễn giải" e="Explain"></text>
+        </field>
+
+      </fields>
+
+      <buttons>
+        <button id="add">
+          <text v="$AddToolbar" e="$AddToobar"></text>
+        </button>
+        <button id="delete">
+          <text v="$DeleteToolbar" e="$DeleteToolbar"></text>
+        </button>
+        <button id="copy">
+          <text v="$CopyToolbar" e="$CopyToolbar"></text>
+        </button>
+        <button id="paste">
+          <text v="$PasteToolbar" e="$PasteToolbar"></text>
+        </button>
+        <button id="moveup">
+          <text v="$MoveUpToolbar" e="$MoveUpToolbar"></text>
+        </button>
+        <button id="movedown">
+          <text v="$MoveDownToolbar" e="$MoveDownToolbar"></text>
+        </button>
+		<!-- <button id="retrieve"> -->
+          <!-- <text v="$RetrieveToolbar" e="$RetrieveToolbar"></text> -->
+          <!-- <items> -->
+            <!-- <button id="20"> -->
+              <!-- <text v="Lấy dữ liệu phiếu của người thanh toán"  e="Get data from freight costs"/> -->
+            <!-- </button> -->
+            <!-- <button id="80"> -->
+              <!-- <text v="-"  e="-"/> -->
+            <!-- </button> -->
+            
+          <!-- </items> -->
+        <!-- </button> -->
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+set nocount on
+DECLARE @q nvarchar(3000)
+
+select a.id, a.so_ct, a.ma_ct, a.ngay_ct, a.ma_nt, a.ty_gia, a.ma_kh, b.ten_kh,a.tien, a.tien*0 as da_pb_nt,a. tien*0 as cl_nt ,a.tien*0 as tien_nt into #v
+from ctchi20 a 
+left join dmkh b  on a.ma_kh = b.ma_kh
+where a.ma_kh = @ma_kh and pb_yn = 0
+set @q = '
+	update #v set da_pb_nt = b.tt_nt from #v a join (select ma_kh, ma_nt, id, sum(tt_nt) as tt_nt from ctct20 where loai_tt = 1 and id in (select id from #v) group by ma_kh, ma_nt, id) b on a.id = b.id and a.ma_kh = b.ma_kh and a.ma_nt = b.ma_nt
+	update #v set cl_nt=tien-da_pb_nt
+	update #v set tien_nt = cl_nt'
+exec (@q)
+
+select @@fields into #t from d65 a @@join where @@key order by line
+
+IF @action = 'NEW' BEGIN
+		insert into #t (a.id, a.line, a.id_pc, b.so_ct_hd, b.ma_ct_hd,b.ngay_ct_hd,b.ma_nt_hd,b.ty_gia_hd,b.tien_hd_nt,b.da_pb_nt,b.cl_nt,a.tien_nt, a.tien)
+		select 0, 0, a.id, a.so_ct, a.ma_ct, a.ngay_ct, a.ma_nt, a.ty_gia, a.tien, a.da_pb_nt, a.cl_nt, a.tien_nt, a.tien_nt * a.ty_gia
+		FROM #v a 
+		WHERE a.ma_kh <> '' and @copy = 0	
+END
+
+SELECT a.id, SUM(b.tt_nt) AS da_pb_nt 
+INTO #datt
+FROM ctchi20 a 
+JOIN (
+    SELECT ma_kh, ma_nt, id, SUM(tt_nt) AS tt_nt 
+    FROM ctct20 
+    WHERE loai_tt = 1 
+    AND id IN (SELECT id FROM ctchi20) 
+    GROUP BY ma_kh, ma_nt, id
+) b ON a.id = b.id AND a.ma_kh = b.ma_kh AND a.ma_nt = b.ma_nt
+GROUP BY a.id;
+
+UPDATE #t set da_pb_nt = isnull(b.da_pb_nt, 0), cl_nt = a.tien_hd_nt - isnull(b.da_pb_nt, 0) FROM #t a LEFT JOIN #datt b on a.id_pc = b.id
+
+select * from #t order by line
+
+drop table #t, #datt, #v
+
+
+         ]]>
+          </text>
+        </query>
+      </script>
+
+    </grid>
+  </grids>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function dir$m65(p){
+  this.constructor(p);
+}
+dir$m65.prototype = new DirEvent();
+dir$m65.prototype.beforeInit = function(renderType){
+  this._dir.options._files = null;
+    document._dir = this._dir;
+
+}
+dir$m65.prototype.afterInit = function(renderType){
+  var p = this._dir, g = p.grid();
+  var exp = {
+    tien_tg: ['*tien', '(([!ma_ngv] == 1)?[ty_gia_hd]:[!ty_gia])*[tien_nt]'],
+    t_tien_nt: ['@t_tien_nt', '[tien_nt]'],
+    t_tien: ['@t_tien', '[tien]']
+  }
+  p.applyExpression(exp, g, false); //Ko can de quy tinh cong thuc
+  
+  g.FomulaApplied = {
+    "!ty_gia":["tien_tg", "t_tien"],
+    "tien_nt":["tien_tg","t_tien_nt","t_tien"],
+	"id_hd": ["tien_tg","t_tien_nt", "t_tien"],
+  } //Gan lai valid của từng cột sẽ tính các công thức nào theo thứ tự.
+  
+  p.options.FCColumns = {FC: ['t_tien_nt'], BC: ['t_tien']};
+  g.FCColumns = {FC: ['tien_nt'], BC: ['tien']};
+  var oldTG = '', oTG = p.jObject('ma_nt'); //Neu ty gia thay doi
+  oTG.focus(function(){ oldTG = oTG.fval(); }).blur(function(){ if (oldTG != oTG.fval()) onExRateChanged(oTG, p);});
+  p.applyFCColumns();
+  p.applyFCColumns(g);
+  p.setFCHidden(oTG.fval());
+  
+  dir$m65DisabledMasterField(p);
+  dir$m65HiddenColumnByTran(p);
+  dir$m65DisabledStatusByAction(p);
+  dir$m65LoadDataJob(p);
+
+}
+dir$m65.prototype.beforeButtonDialogClick = function (id) {
+  var p = this._dir;
+  switch (id) {
+    case 'ok':
+		  
+    default:
+      break;
+  }
+  return true;
+}
+dir$m65.prototype.beforeButtonGridClick = function (id, gindex) {
+  var p = this._dir;
+  switch (id) {
+
+    default:
+      break;
+  }
+  return true;
+}
+
+dir$m65.prototype.gridCellValueChange = function (o, g, r, c, v) {
+  var p = this._dir;
+  var funResetInv = function() {
+    p.valGrid(r, 'id_pc', g.gridIndex, '');
+    p.valGrid(r, 'so_ct_hd', g.gridIndex, '');
+	p.valGrid(r, 'ma_ct_hd', g.gridIndex, '');
+    p.valGrid(r, 'ngay_ct_hd', g.gridIndex, null);
+    p.valGrid(r, 'ma_nt_hd', g.gridIndex, '');
+    p.valGrid(r, 'tien_hd_nt', g.gridIndex, 0);
+    p.valGrid(r, 'ty_gia_hd', g.gridIndex, 0);
+    p.valGrid(r, 'da_pb_nt', g.gridIndex, 0);
+    p.valGrid(r, 'cl_nt', g.gridIndex, 0);
+	p.valGrid(r, 'tien_nt', g.gridIndex, 0);
+	p.valForm('t_tien_nt', 0, true);
+	p.valForm('t_tien', 0, true);
+	
+  }
+  switch (c) {
+    case 'id_pc':
+      if ($.isNumeric(v)) p.grequest(g, 'Invoice', '', ['id_pc'], function(pp, d, run){}, r);
+      else funResetInv();
+      break;
+	  
+    default:
+      break;
+  }
+}
+dir$m65.prototype.formFieldValueChange = function (o, cF, v) {
+  var p = this._dir;
+  switch (cF){
+]]>&VoucherExRateValid01;<![CDATA[
+    case 'ma_gd':
+      dir$m65HiddenColumnByTran(p);
+      break;
+    case 'ty_gia':
+      p.calcExpressionAll(0, '!ty_gia');
+      break;
+	case 'ma_kh':
+		p.reloadGrid(0, ['ma_kh', 'C', v]);
+		if(p.options.action == "NEW")
+		{
+			if(p.valForm('ma_kh') !== '') p.request('requestTongCong', '',['ma_kh','id'])
+		}
+	break;
+	case 'ma_job':
+		dir$m65LoadDataJob(p);
+	break;
+    default:
+      break;
+  }
+}
+function getRequest(o) {
+   var p = document._dir;
+   if (p.options.action =="NEW"){
+	  p.showFilter("m65ctchi20", null, {_ngay_ct2: p.valForm('ngay_ct'),_ma_kh: p.valForm('ma_kh'), _ten_kh: p.valForm('ten_kh'), _unit_id: p.valForm('unit_id')});	  
+	}
+	else $.showToast(p.msg('OnLyNew'));
+}
+]]>&VoucherExRateValid02;<![CDATA[
+dir$m65.prototype.gridDetailActionChange = function(gindex, action, r){
+  if(gindex > 0) return true;
+  
+  var p = this._dir;
+  if (action == 'AfterDeleteRow' || action == 'AfterAppendGrid') dir$m65DisabledMasterField(p, p.grid(gindex));
+  return true;
+}
+
+function dir$m65LoadDataJob(p){
+	var majob = p.valForm('ma_job');
+	if(p.options.action == "NEW") {
+	
+		if ( majob != "" ) p.request('so_job', '',['ngay_ct','ma_job'])
+		else p.valForm('so_job',"",true);
+	}
+}
+function dir$m65DisabledMasterField(p, g){
+	if (p.options.action == "NEW")
+	{
+		p.setDisabled(['ma_nt','ma_ngv', 'so_job','so_ct'], true);
+	}
+	else {
+		p.setDisabled(['unit_id', 'ngay_ct', 'ma_job', 'so_job', 'so_ct'], true);
+	}
+}
+
+function dir$m65HiddenColumnByTran(p){
+    if (p.options.action == 'NEW') p.valForm('ma_job',"",true);
+
+}
+function dir$m65DisabledStatusByAction(p){
+  var o = p.jObject('status');
+  if (p.options.action != 'VIEW') o.find("[value=9],[value=7],[value=5],[value=6]").remove();
+}
+         ]]>
+    </text>
+  </js>
+  <css>
+    <text>
+      <![CDATA[
+.control-label.t_tien_nt, .input-field.t_tien_nt, .input-field.t_tien {
+  font-weight:bold;
+}
+.control-label.ma_job, .control-label.so_job, .control-label.ma_kh
+{	
+	color: #499b98;
+}
+.tien_nt span {
+	color: rgb(255, 0, 0)
+}
+
+.id_hd span {
+color: #ab6926;
+}
+.grid-input-field.id_hd
+{
+	color: #ab6926;	
+}
+.input-field.status, .input-field.unit_id,.control-label.tt,.control-label.tt2,.control-label.tt3,.input-field.ma_gd
+{
+	color: #ab6926;
+}
+.cl_nt span
+{
+	color: #499b98;
+}
+
+.grid-input-field.cl_nt
+{
+	color: #499b98;
+}		
+      ]]>
+    </text>
+  </css>
+  <script>
+
+
+    &VoucherRequest;
+    &VoucherPurchaseRequest;
+    <request code="Invoice">
+      <text>
+        <![CDATA[
+if isnumeric(@id_pc) = 1 begin
+  declare @tt_nt numeric(19,5)
+SELECT @tt_nt =  b.tt_nt 
+FROM ctchi20 a 
+	join (select ma_kh, ma_nt, id, sum(tt_nt) as tt_nt 
+		from ctct20 
+		where loai_tt = 1 and id in (select id from ctchi20) 
+		group by ma_kh, ma_nt, id) b on a.id = b.id and a.ma_kh = b.ma_kh and a.ma_nt = b.ma_nt
+WHERE a.id = @id_pc
+
+  select max(ngay_ct) as [#ngay_ct_hd], isnull(max(ma_nt), '') as [#ma_nt_hd], isnull(max(ty_gia), 0) as [#ty_gia_hd], isnull(max(tien_nt), 0) as [#tien_hd_nt], @tt_nt as [#da_pb_nt], isnull(max(tien_nt), 0) - @tt_nt as [#cl_nt] from ctchi20 where id = @id_pc
+end
+else
+	select null as [#ngay_ct_hd], '' as [#ma_nt_hd], 0 as [#tien_hd_nt], 0 as [#da_pb_nt]
+]]>
+      </text>
+    </request>
+	<request code="so_job">
+		<text> <![CDATA[ exec st_get_voucher_number 'm65', @ma_job, @ngay_ct ]]> </text>
+	</request>
+	<request code="requestTongCong">
+		<text> 
+		<![CDATA[ 
+DECLARE @q nvarchar(3000)
+
+select a.id, a.so_ct, a.ma_ct, a.ngay_ct, a.ma_nt, a.ty_gia, a.ma_kh, b.ten_kh,a.tien, a.tien*0 as da_pb_nt,a. tien*0 as cl_nt ,a.tien*0 as tien_nt into #v
+from ctchi20 a 
+left join dmkh b  on a.ma_kh = b.ma_kh
+where a.ma_kh = @ma_kh and pb_yn = 0
+set @q = '
+	update #v set da_pb_nt = b.tt_nt from #v a join (select ma_kh, ma_nt, id, sum(tt_nt) as tt_nt from ctct20 where loai_tt = 1 and id in (select id from #v) group by ma_kh, ma_nt, id) b on a.id = b.id and a.ma_kh = b.ma_kh and a.ma_nt = b.ma_nt
+	update #v set cl_nt=tien-da_pb_nt
+	update #v set tien_nt = cl_nt
+	update #v set tien = cl_nt'
+exec (@q)
+
+select ISNULL(SUM(tien_nt),0) [!t_tien_nt], ISNULL(SUM(tien),0) [!t_tien] from #v
+
+				]]> 
+		</text>
+	</request>
+    <query>
+      <text>
+        <![CDATA[
+if @action = 'EDIT' begin
+]]>&CheckUpdatingDeleting;<![CDATA[
+end
+select @@fields into #@@table from @@table a where [%whereFieldKey]
+[%updateRef]
+select * from #@@table
+
+declare @script nvarchar(4000)
+if @action in ('EDIT', 'VIEW') exec ISWIFTStoreGetListFiles 'xfile', @id, '@@voucherCode', '', @script output
+if @script is null set @script = ''
+
+if @action = 'NEW' begin
+  declare @ma_nk varchar(32), @ten_nk nvarchar(3000), @ngay_ct date, @so_ct varchar(32), @i_so_ct int, @unit_id int
+  select @ngay_ct = getdate(), @unit_id = @@unit
+]]>&VoucherNumberQuery;<![CDATA[
+  if @so_ct is null
+    select '' as [so_ct], 0 as [i_so_ct], @unit_id as [unit_id], '' as ma_nk, '' as ten_nk
+  else
+    select @so_ct as [so_ct], @i_so_ct as [i_so_ct], @unit_id as [unit_id], @ma_nk as ma_nk, @ten_nk as ten_nk
+end
+else select @script as script
+drop table #@@table
+         ]]>
+      </text>
+    </query>
+
+    <declare>
+      <text>
+        <![CDATA[
+declare @warning nvarchar(256), @dOldVoucherDate date, @dVoucherDate date, @nVoucherType tinyint, @strIds varchar(256), @q nvarchar(4000)
+set @warning = ''
+create table #idpc(id int);
+         ]]>
+      </text>
+    </declare>
+
+    &VoucherJSLoading;
+
+    <beforesave>
+      <text>
+        &VoucherNumberBeforeSave;
+		&JobNumberBeforeSave;
+      </text>
+    </beforesave>
+
+    <deleting>
+      <text>
+        &CheckUpdatingDeleting;
+        <![CDATA[
+select @dOldVoucherDate = ngay_ct, @dVoucherDate = ngay_ct, @nVoucherType = ma_ngv from m65 where id = @id
+        ]]>
+      </text>
+    </deleting>
+
+    <deleted>
+      <text>
+        <![CDATA[
+INSERT INTO #idpc select id_pc from d65 where id = @id
+
+select id, ma_kh into #xwf from ctchi20 where id in (select id from #idpc)
+
+delete from ctct20 where id in (select id from #idpc) and id_tt = @id
+
+select id, ma_kh, ISNULL(sum(tt_nt),0) as tien_nt, max(ngay_ct) as ngay_ct into #thu from ctct20 where loai_tt = 1 and id in (select id from #xwf) group by id, ma_kh
+
+IF EXISTS (SELECT 1 FROM #thu)
+BEGIN
+	update ctchi20 set ngay_pb = getdate(), pb_yn = 1 from ctchi20 a join #thu b on a.id = b.id and a.ma_kh = b.ma_kh where a.tien_nt <= b.tien_nt
+	update ctchi20 set ngay_pb = null, pb_yn = 0 from ctchi20 a join #thu b on a.id = b.id and a.ma_kh = b.ma_kh where a.tien_nt > b.tien_nt
+END
+ELSE
+	UPDATE ctchi20 set ngay_pb = null, pb_yn = 0 from ctchi20 WHERE id in (select id from #idpc)
+
+exec ISWIFTStoredDeleteDataWithKey 'd65,ctct20,ctchi20,r00$%Partition', @id, '', @dOldVoucherDate
+
+exec dbo.st_TongHopQuy
+
+        ]]>
+      </text>
+    </deleted>
+
+    <updating>
+      <text>
+        <![CDATA[
+select @dOldVoucherDate = ngay_ct from m65 where id = @id
+        ]]>
+      </text>
+    </updating>
+
+    <updated>
+      <text>
+        <![CDATA[
+update @@table set datetime2 = getdate(), user_id2 = @@userId, i_so_ct = @i_so_ct, so_ct = @so_ct where [%whereFieldKey]
+update dmttin set status = 0 from dmttin where id0 = rtrim(@id) and xgroup = '@@voucherCode'
+if @xfile <> '' update dmttin set status = 1, id0 = @id from dmttin where charindex(id, @xfile) > 0 and xgroup = '@@voucherCode'
+
+exec dbo.st_TongHopQuy
+
+         ]]>
+      </text>
+    </updated>
+
+    <inserting>
+      <text>
+        <![CDATA[
+select @datetime0 = getdate(), @datetime2 = getdate(), @user_id0 = @@userId, @user_id2 = @@userId, @ma_ct = '@@voucherCode'
+exec ISWIFTStoredGetIdentityNumber '@@voucherCode', '@@table', @id output
+
+         ]]>
+      </text>
+    </inserting>
+
+    <inserted>
+      <text>
+        <![CDATA[
+if @xfile <> '' update dmttin set status = 1, id0 = @id from dmttin where charindex(id, @xfile) > 0 and xgroup = '@@voucherCode'
+]]>
+      </text>
+    </inserted>
+
+    <aftersave>
+      <text>
+        <![CDATA[
+select @strIds = rtrim(@id)
+if @action = 'NEW' set @dOldVoucherDate = @ngay_ct
+update @d65 set id = @id, ma_kh = @ma_kh, ngay_ct = @ngay_ct, so_ct = @so_ct, status = @status
+delete d65 where id = @id
+insert d65 select * from @d65
+
+--// Lấy id_pc trong detail @d65
+insert into #idpc select distinct id_pc from @d65 where id_pc not in (select id from #idpc)
+
+--// Tạo một @tbl gom M + D
+DECLARE @tbl TABLE ([id] INT, [id_tt] INT, [loai_tt] TINYINT, [unit_id] INT, [ma_ct] CHAR(3), [ngay_ct] DATE, [i_so_ct] INT, [so_ct] VARCHAR(32), [so_ct0] VARCHAR(32), [so_ct2] VARCHAR(32), [ma_nk] VARCHAR(32), [ma_ngv] TINYINT, [ma_gd] VARCHAR(32), [ma_tt] VARCHAR(32), [ma_nt] CHAR(3), [ty_gia] NUMERIC(24, 12), [ma_kh] VARCHAR(32), [ong_ba] NVARCHAR(256), [dien_giai] NVARCHAR(256), [ma_nvbh] VARCHAR(32), [ma_dc] VARCHAR(32), [ma_pttt] VARCHAR(32), [t_tt_nt0] NUMERIC(19, 5), [t_tt0] NUMERIC(19, 5), [t_tt_nt] NUMERIC(19, 5), [t_tt] NUMERIC(19, 5), [tt_nt] NUMERIC(19, 5), [tt] NUMERIC(19, 5), [tt_yn] TINYINT, [ngay_tt] DATE, [id_ct] INT, [line] INT, [status] TINYINT, [user_id0] INT, [user_id2] INT, [datetime0] DATETIME, [datetime2] DATETIME);
+INSERT INTO @tbl (id, id_tt, loai_tt, unit_id, ma_ct, ngay_ct, i_so_ct, so_ct, ma_ngv, ma_nt, ty_gia, ma_kh, ma_pttt, tt_nt, tt, tt_yn, id_ct, line, dien_giai, status, user_id0, user_id2, datetime0, datetime2)
+			SELECT id_pc, id, 1, @unit_id, @ma_ct, ngay_ct, so_ct, so_ct, @ma_ngv, @ma_nt, @ty_gia, ma_kh, ma_pttt, tien_nt, tien_nt * @ty_gia, 0, 0, line, dien_giai, status, @user_id0, @user_id2, @datetime0, @datetime2 
+FROM @d65;
+
+--// Delete mấy phiếu ctct20 trừ trường hợp update
+delete from ctct20 where id in (select id from #idpc) and id_tt = @id
+
+--// Thêm vào bảng ctct20, so_ct2 gán @id vào
+INSERT INTO ctct20 (id, id_tt, loai_tt, unit_id, ma_ct, ngay_ct, i_so_ct, so_ct, so_ct2, ma_ngv, ma_nt, ty_gia, ma_kh, ma_pttt, tt_nt, tt, tt_yn, id_ct, line, dien_giai, status, user_id0, user_id2, datetime0, datetime2)
+	SELECT id, id_tt, loai_tt, unit_id, ma_ct, ngay_ct, i_so_ct, so_ct, @id, ma_ngv, ma_nt, ty_gia, ma_kh, ma_pttt, tt_nt, tt, tt_yn, id_ct, line, dien_giai, status, user_id0, user_id2, datetime0, datetime2 from @tbl
+
+IF OBJECT_ID('tempdb..#xwf') IS NOT NULL
+    DROP TABLE #xwf;
+	
+--// Lấy phiếu chi
+SELECT a.id, a.ma_kh INTO #xwf FROM ctchi20 a WHERE id in (select id from #idpc)
+
+--// Update phieu chi
+select id, ma_kh, sum(tt_nt) as tien_nt, max(ngay_ct) as ngay_ct into #thu from ctct20 where loai_tt = 1 and id in (select id from #xwf) group by id, ma_kh
+
+update ctchi20 set ngay_pb = getdate(), pb_yn = 1 from ctchi20 a join #thu b on a.id = b.id and a.ma_kh = b.ma_kh where a.tien_nt <= b.tien_nt
+update ctchi20 set ngay_pb = null, pb_yn = 0 from ctchi20 a join #thu b on a.id = b.id and a.ma_kh = b.ma_kh where a.tien_nt > b.tien_nt
+
+exec dbo.st_TongHopQuy
+
+exec ISWIFTStoredIncreaseVoucherNo @ma_nk, @ngay_ct, '@@voucherCode', @i_so_ct, @so_ct, '@@table'
+select '' as message, @warning as warning, @id as [#id], @so_ct as [#so_ct], @ma_unit as [#ma_unit]
+
+DROP TABLE #idpc;
+DROP TABLE #thu;
+]]>
+      </text>
+    </aftersave>
+
+  </script>
+
+  <messages>
+  	<message val="NumberVoucherExists">
+      <text v="&lt;span class='Highlight'&gt;Lưu ý:&lt;/span&gt; Mã và số đã tồn tại đã tự cập nhật" e="&lt;span class='Highlight'&gt;Warning:&lt;/span&gt; The tax code is already exists"/>
+    </message>
+    <message val="SoCtExists">
+      <text v="&lt;span class='Highlight'&gt;Lưu ý:&lt;/span&gt; Số chứng từ đã tồn tại trong phiếu hoàn ứng " e="&lt;span class='Highlight'&gt;Warning:&lt;/span&gt; Number of documents that exist in the advance slip"/>
+    </message>
+    <message val="invoiceRetrieve">
+      <text v="Chỉ xử lý nghiệp vụ lấy số liệu cho hóa đơn" e="" />
+    </message>
+    <message val="DaThanhToan">
+      <text v="Đã có chứng từ thanh toán cho hóa đơn này, không được sửa/xóa." e=""/>
+    </message>
+    <message val="DaTraLai">
+      <text v="Đã có chứng từ trả lại cho hóa đơn này, không được sửa/xóa." e=""/>
+    </message>
+	  <message val="EmptyContainer">
+      <text v="Vui lòng nhập Container" e="Please Enter Congtainer" />
+    </message>
+	  <message val="EmptyOrder">
+      <text v="Vui lòng chọn đơn hàng" e="Please Enter Congtainer" />
+    </message>
+	 <message val="HaveIDBG">
+      <text v="Chỉ thực hiện khi đơn hàng lấy từ báo giá" e="Only fulfillment when the order has a quotation number" />
+    </message>
+	<message val="HaveIDTG">
+      <text v="Chỉ thực hiện khi đơn hàng lấy từ tự tìm giá" e="Only fulfillment when the order has a quotation number" />
+    </message>
+	<message val="NewOrder">
+      <text v="Vui lòng chọn lấy từ báo giá" e="Only fulfillment when the order has a quotation number" />
+    </message>
+    <message val="physicalRetrieve">
+      <text v="Chỉ xử lý nghiệp vụ sổ sách lấy dữ liệu từ thực tế" e="" />
+    </message>
+	 <message val="noDate">
+      <text v="Ngày hiệu lực đến không hợp lệ." e="Error Expiry Date."/>
+    </message>
+	<message val="noUng">
+      <text v="lớn hơn tiền chưa thanh toán." e="Error Expiry Date."/>
+    </message>
+	<message val="notApproveRightEdit">
+      <text v="Không có quyền sửa/xóa đơn hàng đã duyệt ngoài mức được phân quyền" e="" />
+    </message>
+	<message val="notApproveRight">
+      <text v="Không có quyền duyệt đơn hàng" e="" />
+    </message>
+	 <message val="OnLyNew">
+      <text v="Chỉ thực hiện chức này ở trạng thái thêm mới." e="Only perform this function in the newly added state."/>
+    </message>
+  </messages>
+</dir>

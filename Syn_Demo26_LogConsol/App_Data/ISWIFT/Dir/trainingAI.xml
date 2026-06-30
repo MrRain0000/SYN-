@@ -1,0 +1,237 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+]>
+
+
+<dir id="trainingAI" table="ai_SystemTemplate" fieldKey="Code, vs" transaction="true" tryCatch="true" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Mô hình vận hành AI" e="AI Operating Model"></title>
+  <title0 v="Thêm mới - Mô hình vạn hành AI" e="Create New - AI Operating Model"></title0>
+  <title1 v="Sửa - Mô hình vạn hành AI" e="Edit - AI Operating Model"></title1>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120,120,120,120,120,120" >
+      <fields>
+        <!-- <field name="unit_id" dataType="I" hidden="true" readOnly="true" inactivate="true" label="1" field="1" importable="-1"> -->
+          <!-- <text v="" e=""></text> -->
+        <!-- </field> -->
+         <field name="Code" allowBlank="false" viewType="Lookup" label="1" field="1" fieldType="PK" hidden="false" importable="5">
+          <text v="Mã đào tạo" e="Training Code"></text>
+          <viewInfo lookupType="One" lookupId="dmdaotao" lookupKey="status = 1" lookupCheck="1=1" lookupRef="ten_daotao" lookupInfo="dmdaotao|ma_daotao|ten_daotao" />
+        </field>
+        <field name="ten_daotao" nextRow="false" fieldType="EX" readOnly="true" inactivate="true"  hidden="false" label="" field="2" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+		<field name="tt" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="[90]" field="">
+          <text v=" " e=""></text>
+        </field>
+		<field name="vs" label="1" field="[90]" blank="2" nextRow="false" fieldType="PK" importable="10">
+          <text v="Phiên bản" e="Version"></text>
+        </field>
+
+		<field name="tu_ngay" label="1" field="1" allowBlank="true" dataType="D" nextRow="true" importable="15">
+		  <text v="Ngày áp dụng từ/đến" e="From date"></text>
+		</field>
+		<field name="den_ngay" label="" field="1" allowBlank="true" dataType="D" nextRow="false" importable="20">
+		  <text v="" e=""></text>
+		</field>
+		<field name="IdentityText" label="1" field="-" rows="7" readOnly="false" disabled="false" importable="35">
+		  <text v="Vai trò của AI" e="AI Identity"></text>
+		</field>      
+		<field name="ContextText" label="1" field="-" rows="7" readOnly="false" disabled="false" importable="40">
+		  <text v="Dữ liệu AI được dùng" e="Support Context"></text>
+		</field>
+		<field name="GoalText" label="1" field="-" rows="7" readOnly="false" disabled="false" importable="45">
+		  <text v="Kết quả mong muốn" e="Goal"></text>
+		</field>
+
+		
+        <field name="active_yn" viewType="Combobox" inactivate="true" label="1" field="2" valueDefault="1" disabled="true" hidden="true" importable="-1">
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="1 - Đang kích hoạt" e="1 - Activating"></text>
+              </option>
+              <option val="0">
+                <text v="0 - Không kích hoạt" e="0 - Not activated"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+    </form>
+	
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function dir$trainingAI(p){
+  this.constructor(p);
+}
+dir$trainingAI.prototype = new DirEvent();
+
+
+dir$trainingAI.prototype.afterInit = function(renderType){
+  var p = this._dir;
+  
+  dir$trainingAIDisabledMasterField(p);
+  dir$trainingAILoadContent(p);
+}
+
+function dir$trainingAILoadContent(p) {
+	if (p.options.action == 'NEW') {
+		p.request('requestContent', '', '' , function(pp, d, run) {
+			if (run) {
+				p.setDisabled('Code', true);
+				p.setDisabled('vs', true);
+			}
+		});
+	}
+}
+function dir$trainingAIDisabledMasterField(p){
+  
+  if(p.options.action == 'EDIT'){
+	  p.setDisabled('Code', true);
+	  p.setDisabled('vs', true);
+  }
+}
+]]>
+		
+    </text>
+  </js>
+  
+  <css>
+    <text>
+       <![CDATA[
+.modal-dialog.modal-dialog-md {min-width:840px !important;}
+.control-label.Code, .control-label.vs {color: #499b98;}
+.input-field.status {color: #ab6926;}	
+	   ]]>
+    </text>
+  </css>
+
+  <script>
+    
+   <query>
+      <text>
+        <![CDATA[
+select @@fields into #@@table from @@table a where [%whereFieldKey]
+[%updateRef]
+select * from #@@table
+
+declare @script nvarchar(4000)
+select @script = '';
+
+if @action in ('EDIT', 'VIEW') select @script as script
+drop table #@@table
+         ]]>
+      </text>
+    </query>
+	<request code="requestContent">
+			<text> 
+		<![CDATA[
+
+
+-- TTNB: Cán bộ viên chức , TTCK: Người dân địa phương
+DECLARE @ToolsText NVARCHAR(4000), @StrictRulesText NVARCHAR(4000), @ToolUsageGuidelinesText NVARCHAR(4000), @StyleSafetyText NVARCHAR(4000), @OutputFormatText NVARCHAR(4000);
+DECLARE @Code VARCHAR(32) = 'TTCK', @ten_daotao NVARCHAR(255) = N'Người dân địa phương'
+DECLARE @nextVersion INT;
+
+SELECT TOP 1 @ToolsText = ToolsText,  
+			@StrictRulesText = StrictRulesText,
+			@ToolUsageGuidelinesText = ToolUsageGuidelinesText,
+			@StyleSafetyText = StyleSafetyText,
+			@OutputFormatText = OutputFormatText 
+FROM configtrainningAI
+ORDER BY datetime0 desc
+
+SELECT @nextVersion = ISNULL(MAX(vs), 0) + 1 
+FROM ai_SystemTemplate
+WHERE Code = @Code
+		
+SELECT @ToolsText [!ToolsText], @StrictRulesText [!StrictRulesText], @ToolUsageGuidelinesText [!ToolUsageGuidelinesText], @StyleSafetyText [!StyleSafetyText], @OutputFormatText [!OutputFormatText], @Code [!Code], @ten_daotao [!ten_daotao], @nextVersion AS [!vs];
+		
+		]]> 
+			</text>
+	</request>
+   <inserting>
+      <text>
+        <![CDATA[
+if exists(select 1 from @@table a where [%whereFieldKey]) begin
+  select '$codeExistsNewMsg' as message, '@@firstFieldKey' as field
+  return
+end
+
+;WITH TopRecord AS (
+    SELECT TOP 1 *
+    FROM ai_SystemTemplate
+    WHERE Code = @Code AND active_yn = 1
+    ORDER BY datetime0 DESC
+)
+UPDATE TopRecord
+SET active_yn = 0;
+
+select @datetime0 = getdate(), @datetime2 = getdate(), @user_id0 = @@userId, @user_id2 = @@userId;
+
+]]>
+      </text>
+   </inserting>
+   
+  <deleted>
+      <text>
+        <![CDATA[
+if exists(select 1 from @@table a where [%whereFieldKey]) begin
+  select '$codeDeleteMsg' as message, '@@firstFieldKey' as field
+  return
+end
+
+;WITH TopRecord AS (
+    SELECT TOP 1 *
+    FROM ai_SystemTemplate
+    WHERE Code = @Code AND active_yn = 0
+    ORDER BY vs DESC
+)
+UPDATE TopRecord
+SET active_yn = 1;
+
+]]>
+      </text>
+   </deleted>
+
+   <aftersave>
+      <text>
+        <![CDATA[
+
+]]>
+      </text>
+   </aftersave>
+
+
+   <importing>
+      <text>
+        <![CDATA[
+
+@@insert
+        ]]>
+      </text>
+    </importing>
+	
+  </script>
+
+  <messages>
+    <message val="codeExistsNewMsg">
+      <text v="Mã đào tạo và version đã tồn tại trong danh mục, vui lòng chọn lại." e="The training code and version already exist in the list. Please select again."/>
+    </message>
+	<message val="codeDeleteMsg">
+      <text v="Mã đào tạo và version đã tồn tại trong danh mục, vui lòng chọn lại." e="The training code and version already exist in the list. Please select again."/>
+    </message>
+    <message val="codeExistsEditMsg">
+      <text v="Mã đào tạo và version đã tồn tại trong danh mục, vui lòng chọn lại." e="The training code and version already exist in the list. Please select again.e."/>
+    </message>
+  </messages>
+</dir>

@@ -1,0 +1,179 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonFilter.xml">
+  <!ENTITY ReportFilterItemGroup SYSTEM "..\Include\XML\ReportFilterItemGroup.xml">
+  <!ENTITY ReportFilterStockType SYSTEM "..\Include\XML\ReportFilterStockType.xml">
+  <!ENTITY ReportJSLoading SYSTEM "..\Include\XML\ReportJSLoading.xml">
+  <!ENTITY ReportFilterUnit SYSTEM "..\Include\XML\ReportFilterUnit.xml">
+  <!ENTITY ReportFiltering SYSTEM "..\Include\XML\ReportFiltering.xml">
+  <!ENTITY ReportDataAnalysisStruct SYSTEM "..\Include\XML\ReportDataAnalysisStruct.xml">
+]>
+
+<dir id="hrbcbccong" table="" height="" fieldKey="id" dirViewType="Dialog" dirObjectType="Report" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Bảng chấm công" e="Bảng chấm công" />
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120"  >
+      <fields>
+        <field name="ngay_tu" label="1" field="1" aliasName="@DFDFrom" clientDefault="true" allowBlank="false" dataType="D">
+          <text v="Từ ngày/đến ngày" e="Date From/To"></text>
+        </field>
+        <field name="ngay_den" label="" field="1" aliasName="@DFDTo" clientDefault="true" allowBlank="false" dataType="D" nextRow="false">
+          <text v="Từ ngày/đến ngày" e="Date From/To"></text>
+        </field>        
+      </fields>
+    </form>
+
+    <form tabPageIndex="1" gravity="MiddleLeft" height="300" columns="120,120,120,120,120"  >
+      <text v="Thông tin chung" e="General"></text>
+      <fields>
+        <field name="ma_bp" format="U" viewType="Lookup" label="1" field="1" clientDefault="true" >
+          <text v="Bộ phận" e="Department"></text>
+          <viewInfo lookupType="One" lookupId="hrdmbp" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_bp" lookupInfo="hrdmbp|ma_bp|ten_bp" />
+        </field>
+        <field name="ten_bp" nextRow="false" fieldType="EX" readOnly="true" clientDefault="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+        <field name="ma_nv" viewType="Lookup" label="1" field="1"  aliasName="b">
+          <text v="Mã nhân viên" e="Employee ID"></text>
+          <viewInfo lookupType="One" lookupId="hrdmnv" lookupKey="status=1" lookupCheck="1=1" lookupRef="ho_ten_nv"/>
+        </field>
+        <field name="ho_ten_nv" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" >
+          <text v="Tên nhân viên" e="Employee Name"></text>
+        </field>
+        <field name="mau_bc" dataType="I" viewType="Combobox" valueDefault="1" label="1" field="[360]" >
+          <text v="Mẫu báo cáo" e="Report Form"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="Mẫu chuẩn" e="Default Form"></text>
+              </option>
+              <option val="2">
+                <text v="Mẫu theo khai báo" e=""/>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+        &ReportFiltering;
+        &ReportDataAnalysisStruct;
+      </fields>
+    </form>
+    <form tabPageIndex="2" gravity="MiddleLeft" height="300" columns="120,120,120,120,120"  >
+      <text v="Khai báo mẫu" e="Report Form Declaration"></text>
+      <fields>
+        <field name="hrmaubccong" allowBlank="false" label="" field="-" viewType="Grid">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+  <grids>
+    <grid id="hrmaubccong" table="hrmaubccong" fieldKey="form, line" key="1=1" order="line" allowFilter="true" allowOrder="true" readOnly="false">
+      <fields>
+        <field name="form" fieldType="PK" hidden="true">
+          <text v="Mẫu" e="Mẫu"></text>
+        </field>
+				<field name="line" dataType="I" fieldType="PK" hidden="true">
+					<text v="Dòng" e="Line"></text>
+				</field>
+        <field name="stt" dataType="I" format="0" width="50" readOnly="false">
+          <text v="Stt" e="No."></text>
+        </field>
+				<field name="chi_tieu" allowBlank="false" width="150" readOnly="false">
+					<text v="Tên cột" e="Name"></text>					
+				</field>
+        <field name="ds_ma_cong" format="U"  width="300" readOnly="false" viewType="Lookup" allowBlank="false">
+          <text v="Danh sách mã công" e="Danh sách mã công"></text>
+          <viewInfo lookupType="Multi" lookupId="hrdmcong" lookupKey="status=1" lookupCheck="1=1"/>
+        </field>
+        <field name="nguon_dl" dataType="I" viewType="Combobox" valueDefault="1" width="120" readOnly="false">
+          <text v="Loại giá trị" e="Report Form"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="Số ngày" e="Days"></text>
+              </option>
+              <option val="2">
+                <text v="Số giờ" e="Hours"/>
+              </option>
+              <option val="3">
+                <text v="Số phút" e="Minutes"/>
+              </option>
+              <option val="4">
+                <text v="Đếm ngày" e="Days Count"/>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+
+      <buttons>
+        <button id="add">
+          <text v="$AddToolbar" e="$AddToobar"></text>
+        </button>
+        <button id="delete">
+          <text v="$DeleteToolbar" e="$DeleteToolbar"></text>
+        </button>
+        <button id="copy">
+          <text v="$CopyToolbar" e="$CopyToolbar"></text>
+        </button>
+        <button id="moveup">
+          <text v="$MoveUpToolbar" e="$MoveUpToolbar"></text>
+        </button>
+        <button id="movedown">
+          <text v="$MoveDownToolbar" e="$MoveDownToolbar"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+        <button id="split">
+          <text v="-" e="-"></text>
+        </button>
+        <button id="savegrid">
+          <text v="Lưu mẫu" e="Save Form"></text>
+        </button>
+      </buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOP4LHiKIfJmjycCU2995k7A1WkQFk7ZFiROdj9zD86HpJskuhQ+RBNri1+n/FuFDgRVnjC3/efJ3gWBTjX6GFPtE0FDT/MOus2PbrZhL0izW</enc>]]>
+          </text>
+        </query>
+      </script>
+
+    </grid>
+  </grids>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>lXLtHDBqLI9SJT+Znh8hI2CqP4tYXWamMWj+I2fFCWWoipWFctSBHvHg+1QMUHREOTfp7sIZq83yAGe7nAjxAvtL9WcLMcjirFfLa0kQCEDhoMGEDHmBWEDId1QJKYIssU6NZ4q+icAIxZyt8UGe7emtXjrLHY63fySPVnus/wdniCbIq4KRBkxfKqkuPOp3ljkGAgJD5ON0xgbGh19FM8E1YjB05RV6PyQFLvfhWlpNLO4lYh3nUxTqKAX6yVyZip66QiYPpTqGKy4UdIP99LGFuunO4xa0nNh+KnV95IiVc3Tij4WinSmjlvYq0IRdnMFv5QfuCkUl/nsEO/Ij8nzdqijFfyK3W2qoxAUT97KKVwGxVrgto/s4Sktcid7xQHjzzHzjAN2WdOFFtwNVFWOySwDsuTOPZ+QZCzm/W01F5w15fRumG8Dj2FkD6X1P6XtK55Wlcl3PnJ7KwTawEyhIBNzw3AtVJL34OYz+jn/BzxzVKqmp7a+lC/MnA+CeQajTB4bvH4DnbbIVQS3mCPab9MU8iPiMjiwmVD0Bjl4=</enc>]]>
+    </text>
+  </js>
+  <css>
+    <text>
+      <![CDATA[<enc>KC1cKJv5fV3yTGRKpOAWLD6D+1O50m2KEkejvy1qODvFmaku16DNSSq+fDtVVROIpeMXo7Vh3WlKQn6dXQeBANHnfwB+2/5A9kBH1uu7juulJO+K+LoQ8eHlPwTjm8QmnBVYxvcorsUdV5zNVMIDpA==</enc>]]>
+    </text>
+  </css>
+  <script>
+    <request code="SaveGrid">
+      <text>
+        <![CDATA[<enc>cf7ptFk2ROZDpIYY0majoF4fS2knWMVudrpg/yzrO7nr6+ldpLT6UqNjPbylQCaqb4GJRat8rnV1p2B4R3tQ+71s3oDJzn/lvULC5Wfp3Jwm+jNojVkQr/CXQUbi6kNCg72Vw5swimiIHOQwi3ai8tOndTRK04wtB6tERbSvPPQLBhkSMJswaw1oRbsEqfDiiCXcPhcf2IyIJHUCTHa9KQ==</enc>]]>
+      </text>
+    </request>
+    <processing>
+      <text>
+        <![CDATA[<enc>g+KZ+QKBlC+LdD0jHhpbmXol/IW5jeTx4UUZWYJdjc5UGo89bFtA59GIl0uMQQ5QX+s/zWBFRsuzURYfgATt1HHutG1WUrjzqUYpAodWK10r2rvJ3gxM65FGVRS9oBtpBbAGsTBA8ZPkoxZWcQW9XA==</enc>]]>
+      </text>
+    </processing>
+    &ReportJSLoading;
+  </script>
+
+  <messages>
+    <message val="savedone">
+      <text v="Mẫu báo cáo đã lưu thành công" e=""/>
+    </message>
+  </messages>
+</dir>

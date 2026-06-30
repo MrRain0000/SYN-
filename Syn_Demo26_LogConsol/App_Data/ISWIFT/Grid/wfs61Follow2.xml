@@ -1,0 +1,267 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridVoucher.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+]>
+
+<dir id="wfs61Follow2" dirViewType="Grid" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Tiến độ đơn hàng" e="Allocation to Invoices"></title>
+  <subtitle v="Đơn hàng số %s1 ngày %s2 phân bổ: &lt;b&gt;%s3&lt;/b&gt;" e="%s"></subtitle>
+
+  <grids>
+    <grid table="wf2" fieldKey="id" order="ngay_ct, so_ct, id" allowFilter="true" readOnly="false" allowOrder="true" key="">
+      <fields>
+        <field name="tag" dataType="B" fieldType="EX" format="0" width="40" readOnly="false" hidden="true">
+          <text v="..." e="..."></text>
+        </field>
+        <field name="stt" dataType="I" fieldType="EX" format="0" width="40">
+          <text v="Stt" e="Order"></text>
+        </field>
+        <field name="so_ct" width="0" link="V" >
+          <text v="Số chứng từ" e="Voucher Number"></text>
+        </field>
+        <field name="ngay_ct" width="0" dataType="D">
+          <text v="Ngày chứng từ" e="Voucher Date"></text>
+        </field>
+        <field name="ma_kh" hidden="true" width="120" >
+          <text v="Mã khách hàng" e="Customer Code"></text>
+        </field>
+        <field name="ma_nt" width="50" hidden="true" >
+          <text v="Ngoại tệ" e="FC"></text>
+        </field>
+		<field name="ma_task" width="200">
+          <text v="Mã công việc" e="Task Code"></text>
+        </field>
+		<field name="ten_task" width="250" fieldType="EX">
+          <text v="Tên công việc" e="Task Name"></text>
+        </field>
+        <field name="ma_ntask" width="200">
+          <text v="Mã nhóm công việc" e="Task Group Code"></text>
+        </field>
+		<field name="ten_ntask" width="250" fieldType="EX">
+          <text v="Tên nhóm công việc" e="Task Group Code"></text>
+        </field>
+		<field name="ma_nv" width="120" fieldType="EX">
+          <text v="Mã nhân viên" e="Employee Code"></text>
+        </field>
+        <field name="unit_id" hidden="true" dataType="I" width="80" >
+          <text v="Unit ID" e="Unit ID"></text>
+        </field>
+		<field name="so_luong" dataType="N" format="FCAmount" width="100" hidden="true">
+          <text v="Tổng" e=""></text>
+        </field>
+		 <field name="da_pb_nt" dataType="N" format="FCAmount" width="100" aliasName="0*so_luong as " hidden="true">
+          <text v="Đã phân bổ" e=""></text>
+        </field>
+        <field name="da_pb_ct_nt" dataType="N" format="FCAmount" width="100" aliasName="0*so_luong as " hidden="true">
+          <text v="P/bổ trên pthu" e=""></text>
+        </field>
+        <field name="tt_nt" dataType="N" format="FCAmount" width="100" aliasName="0*so_luong as " readOnly="false" hidden="true">
+          <text v="Phân bổ" e=""></text>
+        </field>
+        <field name="cl_nt" dataType="N" format="FCAmount" width="100" aliasName="0*so_luong as " hidden="true">
+          <text v="Còn lại" e=""></text>
+        </field>
+		<field name="t_sl_wf2" dataType="N" format="FCAmount" width="100" aliasName="0*so_luong as " hidden="true">
+          <text v="Tổng" e=""></text>
+        </field>
+		<field name="chon_yn" dataType="B" hidden="false" format="0" width="120">
+          <text v="Hoàn thành" e="Voucher"></text>
+        </field>
+        <field name="id" dataType="N" fieldType="PK" format="0" hidden="true">
+          <text v="" e=""></text>
+        </field>
+		<field name="line" dataType="N" fieldType="PK" format="0" hidden="true">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+
+      <buttons>
+        <button id="refresh">
+          <text v="$RefreshToolbar" e="$RefreshToolbar"></text>
+        </button>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000), @q nvarchar(4000)
+SET @strKey = 'a.ma_kh = ''' + dbo.ISWIFTFunctionReplaceSQLValue(@ma_kh) + 
+			''' and a.unit_id = ' + rtrim(@unit_id) + ' and a.id = ' + rtrim(@id)
+IF @ma_ntask <> N''  
+    SET @strKey = @strKey + ' AND a.ma_ntask = ''' + dbo.ISWIFTFunctionReplaceSQLValue(@ma_ntask) + '''' 		
+if @ma_nv <> N'' 
+	SET @strKey = @strKey+' and a.ma_ntask in (select ma_ntask from wf1 where ma_nv = N'''+@ma_nv+''')';
+
+set @q = '
+SELECT id, ma_task, SUM(chon_yn) as da_pb_nt, 0 as da_pb_ct_nt into #datt from wf2 a where ' + @strKey + ' and chon_yn = 1 and id in (select id from #v) group by id, ma_task
+update #v set da_pb_nt = b.da_pb_nt - b.da_pb_ct_nt, da_pb_ct_nt = b.da_pb_ct_nt, tt_nt = b.da_pb_ct_nt from #v a join #datt b on a.id = b.id and a.ma_task = b.ma_task'
+
+if @xu_ly = 1 begin --Phan bo tu dong
+	set @q = @q + char(13) + 'declare @i int, @phai_tt numeric(19,5), @t_sl_wf numeric(19,5), @t_sl_wf2 numeric(19,5), @sum_tt_nt numeric(19,5)
+	SELECT @t_sl_wf2 = SUM(so_luong) FROM #v where da_pb_ct_nt = 0
+
+	SELECT @phai_tt = so_luong - da_pb_nt FROM #v
+	
+	UPDATE #v set tt_nt = da_pb_nt FROM #v;
+	UPDATE #v set cl_nt = @phai_tt  FROM #v
+	'
+end
+
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmntask b on a.ma_ntask = b.ma_ntask left join dmtask c on a.ma_task = c.ma_task', '0 as tag, row_number() over(order by ngay_ct, so_ct, id) as stt, b.ten_ntask, c.ten_task', '@@key', @strKey, @@filterKey, @q, 0, 0, @@admin, @@userId
+]]>
+          </text>
+        </query>
+      </script>
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$wfs61Follow2(f){
+  this.constructor(f);
+}
+grid$wfs61Follow2.prototype = new DirEvent();
+grid$wfs61Follow2.prototype.beforeInit = function(renderType){
+  var p = this._dir;
+}
+grid$wfs61Follow2.prototype.afterInit = function(renderType){
+  var p = this._dir, g = p.grid(), r = g._currRow||0;;
+  
+  var exp = {
+    cl_nt: ['*cl_nt', '[so_luong] - [da_pb_nt] - [tt_nt]']
+  }
+  p.applyExpression(exp, g, false);
+  g.FomulaApplied = {"tt_nt": ["cl_nt"]}
+ 
+  this.refreshSub();
+}
+grid$wfs61Follow2.prototype.beforeButtonGridClick = function (id, gindex, r) {
+  var p = this._dir, g = p.grid(), time = $.userinfo.val('ProcessTimeout');
+  switch (id) {
+    case 'save':
+		var m = new Memvars(), dsave = g.data.clone(['id', 'so_ct', 'ngay_ct', 'ma_ntask', 'ma_kh', 'ma_task', 'tt_nt'], '[tt_nt] > 0');
+		if (dsave.count() == 0) {$.showToast('$NoRowsChoice', p); return false;}
+		
+		if (p.options._t_tien_cl_nt < 0)  {$.showToast('$GreaterThanAR', p); return false;}
+		m.push(p.getMemvars()).val('tbl', 'T', dsave.sqlval(), 'wf2');
+		p.grequest(gindex, 'SaveDistribute', '', m, function(p, d, run){
+			if (run) {
+			  var pa = p.options.dirAbove, ga = pa.grid(), ra = ga._currRow||0;
+			  pa.valGrid(ra, 'da_pb_nt', 0, p.options._t_da_pb_nt);
+			  pa.valGrid(ra, 'cl_nt', 0, p.options._t_tien_cl_nt);
+			  
+			  p._refresh();
+			}
+		}, r, time)
+      return false;
+      break;
+    case 'delete':
+      $.question($.msg.get("VoucherDelete"), $.msg.get("DeleteTitle"), p, function (q, v) {
+        if (v) {
+          var m = p.getMemvars();
+          p.grequest(gindex, 'DeleteDistribute', '', m, function(p, d, run){
+            if (run) {
+              var pa = p.options.dirAbove, ga = pa.grid(), ra = ga._currRow||0;
+              pa.valGrid(ra, 'da_pb_nt', 0, 0);
+              p._refresh();
+            }
+          }, r, time)
+        }
+        q._close();
+      });
+      return false;
+      break;
+    default:
+      break;
+  }
+  return true;
+}
+grid$wfs61Follow2.prototype.gridCellValueChange = function (o, g, r, c, v) {
+  var p = this._dir, gindex = g.gridIndex, dt = g.data;
+  switch (c){
+    case 'tag':
+      if (!v) p.valGrid(r, 'tt_nt', gindex, 0);
+      else {
+        var v1 = dt.val(r, 'so_luong') - dt.val(r, 'da_pb_nt'), v2 = p.options._t_tien_cl_nt;//p.options.memvars.val('tien_nt');
+        p.valGrid(r, 'tt_nt', gindex, Math.min(v1, v2));
+		console.log(Math.min(v1, v2))
+      }
+      this.refreshSub();
+      break;
+    case 'tt_nt':
+      this.refreshSub();
+      break;
+    default:
+      break;
+  }
+}
+grid$wfs61Follow2.prototype.refreshSub = function () {
+  var p = this._dir, g = p.grid(), dt = g.data, a = dt.query(['[tt_nt]'], ['SUM'], []), fi = p.field('tt_nt', 0), v = p.options.memvars.val('t_sl_wf'), pa = p.options.dirAbove, ga = pa.grid(), ra = ga._currRow||0;
+  if (ga.data.count() == 0) {p.setSubtitle(['%s1', 0, '%s2', '_', '%s3', 0, '%s4', 0]); return;}
+  if (dt.count()) {
+    v -= a[0][0]; 
+    p.options._t_da_pb_nt = a[0][0];
+  }else {
+    p.options._t_da_pb_nt = 0;
+  }
+  p.options._t_tien_cl_nt = v;
+  p.setSubtitle(['%s1', pa.valGrid(ra, 'so_ct', 0), '%s2', $.date(pa.valGrid(ra, 'ngay_ct', 0)), '%s3', $.number(p.options._t_da_pb_nt, fi.format, true)]);
+  
+}
+         ]]>
+    </text>
+  </js>
+
+  <css>
+    <text>
+      <![CDATA[
+.tt_nt span {
+  font-weight: 700;
+}
+.tt_nt{
+  font-weight: 600;
+}
+      ]]>
+    </text>
+  </css>
+
+  <script>
+<request code="SaveDistribute" transaction="true">
+  <text>
+	<![CDATA[
+		UPDATE wf2 SET chon_yn = 1 FROM wf2 INNER JOIN @tbl t ON wf2.id = t.id AND wf2.ma_kh = t.ma_kh AND wf2.ma_task = t.ma_task;
+		select '$Processed' as toast
+	]]>
+  </text>
+</request>
+
+    <request code="DeleteDistribute" transaction="true">
+      <text>
+        <![CDATA[
+UPDATE wf2 set chon_yn = 0
+FROM wf2 a 
+	LEFT JOIN wf1 b on a.id = b.id and a.ma_ntask = b.ma_ntask
+WHERE a.id = @id and b.ma_nv = @ma_nv
+
+select '$Processed' as toast
+        ]]>
+      </text>
+    </request>
+
+    &VoucherJSLoading;
+  </script>
+
+  <messages>
+    <message val="NoRowsChoice">
+      <text v="Không có dòng phân bổ được nhập" e=""/>
+    </message>
+    <message val="GreaterThanAR">
+      <text v="Số tiền phân bổ vượt quá số tiền trên phiếu thu, không thể lưu" e=""/>
+    </message>
+  </messages>
+</dir>

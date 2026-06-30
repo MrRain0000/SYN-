@@ -1,0 +1,135 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridVoucherImport.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+]>
+
+<dir id="s343" dirViewType="Grid" dirObjectType="Voucher" voucherCode="PC3" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Phụ phí Hàng Không" e="AIR Surcharge"></title>
+  <subtitle v="Thêm, sửa, xóa..." e="New, Edit, Delete..."></subtitle>
+
+  <grids>
+    <grid table="s343" fieldKey="id" order="id desc" allowFilter="true" allowOrder="true" key ="ma_ct = ''PC3''">
+      <fields>
+		<field name="so_ct" width="120" >
+          <text v="Số c/từ" e="Voucher Number"></text>
+        </field>
+        <field name="ngay_ct" width="120" dataType="D">
+          <text v="Ngày c/từ" e="Voucher Date"></text>
+        </field>
+        <field name="ma_kh" width="120" hidden = "true">
+          <text v="Mã hãng tàu / đại lý" e="Carrier / Agent Code"></text>
+        </field>
+        <field name="ten_kh" width="250" fieldType="EX" >
+          <text v="Tên hãng tàu / đại lý" e="Carrier / Agent Name"></text>
+        </field> 		
+		
+		<field name="ngay_hl" width="120" dataType="D">
+          <text v="Ngày hiệu lực" e="Effective date"></text>
+        </field>
+		<field name="ngay_hld" width="120" dataType="D">
+          <text v="Ngày hiệu lực đến" e="Expiry date"></text>
+        </field>
+		<field name="ma_nt" width="100" >
+          <text v="Ngoại tệ" e="Currency"></text>
+        </field>
+		 <field name="t_tt_nt" dataType="N" format="FCAmount" width="100">
+          <text v="Tổng tiền" e="Total Amount"></text>
+        </field>
+		<field name="t_ban_nt" dataType="N" format="FCAmount" width="100">
+          <text v="Tổng bán" e="Total Sales"></text>
+        </field>
+		<field name="dien_giai" width="250">
+          <text v="Ghi chú" e="Note"></text>
+        </field>
+        <field name="unit_id" hidden="true" dataType="I" width="80" >
+          <text v="Unit ID" e="Unit ID"></text>
+        </field>
+        <field name="id" dataType="N" fieldType="PK" format="0" hidden="true">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+
+      &DefaultButton;
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join sysunit b on a.unit_id = b.unit_id left join dmkh c on a.ma_kh = c.ma_kh', 'b.ma_unit, c.ten_kh', '@@key', '', @@filterKey, '', @pageIndex, 0, @@admin, @@userId
+         ]]>
+          </text>
+        </query>
+
+        <finding>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000), @strDetailKey nvarchar(3000); set @strDetailKey = ''
+if @ma_phi <> '' set @strDetailKey = @strDetailKey + ' and x.ma_phi like N''' + dbo.ISWIFTFunctionReplaceSQLValue(@ma_phi) + '%'''
+if @strDetailKey <> '' set @strDetailKey = ' and exists(select 1 from v343 x where a.id = x.id ' + @strDetailKey + ')'
+
+if @ma_noi_di <> '' set @strDetailKey = @strDetailKey + ' and y.ma_noi_di like N''' + dbo.ISWIFTFunctionReplaceSQLValue(@ma_noi_di) + '%'''
+if @strDetailKey <> '' set @strDetailKey = ' and exists(select 1 from v3430 y where a.id = y.id ' + @strDetailKey + ')'
+
+if @ma_noi_den <> '' set @strDetailKey = @strDetailKey + ' and z.ma_noi_den like N''' + dbo.ISWIFTFunctionReplaceSQLValue(@ma_noi_den) + '%'''
+if @strDetailKey <> '' set @strDetailKey = ' and exists(select 1 from v3431 z where a.id = z.id ' + @strDetailKey + ')'
+
+set @strKey = 'ngay_ct between ''' + convert(char(8), @ngay_ct1, 112) + ''' and ''' + convert(char(8), @ngay_ct2, 112) + ''' and ' + @strFinding + ' and ' + dbo.ISWIFTFunctionGetUnitIDRightKeys(@@admin, @@userId, @ma_unit, 'a.unit_id') + @strDetailKey
+
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmkh c on a.ma_kh = c.ma_kh', 'c.ten_kh','@@key', @strKey, @@filterKey, '', @pageIndex, 0, @@admin, @@userId
+ 
+         ]]>
+          </text>
+        </finding>
+      </script>
+
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+	  
+	  
+
+function grid$s343(f){
+  this.constructor(f);
+}
+grid$s343.prototype = new DirEvent();
+grid$s343.prototype.afterInit = function(renderType){
+  var p = this._dir;
+}
+         ]]>
+    </text>
+  </js>
+<css>
+    <text>
+      <![CDATA[
+.table-bottom{
+	left: 0px!important;
+	height: calc(100% - 77px);
+	top: 0px;
+	position: relative;
+	margin-top: 27px;
+	clear: both;
+	border-bottom: 1px solid #ddd;
+}
+#content .dir{
+	position: relative !important;
+	height: 100%;
+}
+
+@media only screen and (max-width: 767px) {
+  .table-bottom{
+    margin-top: 42px;
+    height: calc(100% - 92px);
+  }
+}
+      ]]>
+    </text>
+  </css>
+
+  <script>
+    &VoucherJSLoading;
+  </script>
+</dir>

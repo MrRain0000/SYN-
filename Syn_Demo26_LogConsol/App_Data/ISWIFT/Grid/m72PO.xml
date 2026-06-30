@@ -1,0 +1,227 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridVoucher.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+]>
+
+<dir id="m72PO" dirViewType="Grid" dirObjectType="Voucher" voucherCode="PN1" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh sách phiếu mua dịch vụ Logistics" e="Logistics Service Purchase Voucher List"></title>
+  <subtitle v="Số đơn hàng &lt;b&gt;%s1%s2&lt;/b&gt; MBL số: %s3 Ngày lập %s4" e="%s"></subtitle>
+  <grids>
+    <grid table="m72" fieldKey="id" order="ngay_ct desc" allowFilter="true" allowOrder="true" key="ma_ct = ''PN1''">
+      <fields>
+		<field name="ngay_ct" width="100" dataType="D" align="center">
+          <text v="Ngày c/từ" e="Voucher Date"></text>
+        </field>
+		<field name="so_dh" width="100" link="V" fieldType="EX">
+          <text v="Số đơn hàng" e="Order Number"></text>
+        </field>
+		<field name="so_ct_p" width="120" link="V" align="center">
+          <text v="Số file" e="File Number"></text>
+        </field>
+
+		<field name="mbl_no" width="120">
+          <text v="Số MBL." e="MBL No."></text>
+        </field>
+		<field name="hbl_no" width="120">
+          <text v="Số HBL." e="HBL No."></text>
+        </field>
+		
+        <field name="ma_kh" width="120" >
+          <text v="Mã khách hàng" e="Customer Code"></text>
+        </field>
+        <field name="ten_kh" width="250" fieldType="EX" >
+          <text v="Tên khách hàng" e="Customer Name"></text>
+        </field>
+
+		<field name="so_tk" width="120" fieldType="EX">
+          <text v="Số tờ khai" e="Declaration No"></text>
+        </field>
+        <field name="ma_nt" width="80" >
+          <text v="Ngoại tệ" e="FC"></text>
+        </field>
+		 <field name="t_tty" dataType="N" format="FCAmount" width="120">
+          <text v="Tổng tiền bán" e="Total Purchase Amount"></text>
+        </field>
+		 <field name="t_ttx" dataType="N" format="FCAmount" width="120">
+          <text v="Tổng chi hộ" e="Total"></text>
+        </field>
+		<field name="t_tt" dataType="N" format="FCAmount" width="120">
+          <text v="Tổng cộng" e="Pcs UOM"></text>
+        </field>
+		
+		<field name="dien_giai" width="250">
+          <text v="Diễn giải" e="Explain"></text>
+        </field>
+		
+		<field name="status" viewType="Combobox" inactivate="true" width="150">
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options query="select ma_ttct, ten_ttct%l from dmttct where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+		<field name="unit_id" hidden="true" dataType="I" width="80" >
+          <text v="Unit ID" e="Unit ID"></text>
+        </field>
+        <field name="ma_unit" width="80" fieldType="EX" >
+          <text v="Đơn vị" e="Customer Name"></text>
+        </field>
+		<field name="user_id0" width="0">
+          <text v="" e=""></text>
+        </field>
+		<field name="username" width="120" fieldType="EX" >
+          <text v="Tài khoản tạo" e="Unit"></text>
+        </field>
+		<field name="nickname" width="200" fieldType="EX" >
+          <text v="Tên người tạo" e="Unit"></text>
+        </field>
+		<field name="ma_ct" width="0">
+          <text v="Mã c/từ" e="Voucher Code"></text>
+        </field>
+		<field name="so_ct" width="0" link="V" >
+          <text v="Số c/từ" e="Voucher Number"></text>
+        </field>
+        <field name="id" dataType="N" fieldType="PK" format="0" >
+          <text v="ID" e="ID"></text>
+        </field>
+		<field name="id_mbill" dataType="N" fieldType="PK" format="0" >
+          <text v="ID Mbill" e="ID"></text>
+        </field>
+      </fields>
+
+      &DefaultButton;
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+DECLARE @strKey VARCHAR(3000);
+IF @data = 0 BEGIN set @id_mbill = 0 END
+set @strKey = 'id_mbill = ''' + dbo.ISWIFTFunctionReplaceSQLParam(@id_mbill) + ''''
+
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 
+'left join sysunit b on a.unit_id = b.unit_id 
+left join dmkh c on a.ma_kh = c.ma_kh 
+left join ms61 d on a.id_mbill = d.id
+left join sysuserinfo e on a.user_id0 = e.user_id', 
+'b.ma_unit, c.ten_kh,c.dien_thoai, d.ma_job ma_dh, d.so_job so_dh, d.so_tk, e.username, e.nickname', '@@key', @strKey, @@filterKey, '', @pageIndex, 0, @@admin, @@userId
+
+		 ]]>
+          </text>
+        </query>
+
+        <finding>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000), @strDetailKey nvarchar(3000); set @strDetailKey = ''
+
+if @ma_vt <> '' set @strDetailKey = @strDetailKey + ' and x.ma_vt like N''' + dbo.ISWIFTFunctionReplaceSQLValue(@ma_vt) + '%'''
+if @so_hd <> '' set @strDetailKey = @strDetailKey + ' and x.so_hd like N''' + dbo.ISWIFTFunctionReplaceSQLValue(@so_hd) + '%'''
+
+if @strDetailKey <> '' set @strDetailKey = ' and exists(select 1 from d72 x where a.id = x.id ' + @strDetailKey + ')'
+
+set @strKey = 'ngay_ct between ''' + convert(char(8), @ngay_ct1, 112) + ''' and ''' + convert(char(8), @ngay_ct2, 112) + ''' and ' + @strFinding + ' and ' + dbo.ISWIFTFunctionGetUnitIDRightKeys(@@admin, @@userId, @ma_unit, 'a.unit_id') + @strDetailKey
+set @strKey = @strKey + 'and id_mbill = ''' + dbo.ISWIFTFunctionReplaceSQLParam(@id_mbill) + ''''
+
+if @ma_job <> N'' set @strKey = @strKey+' and id_mbill in (select id from ms61 where ma_job like N''%' + @ma_job + '%'')'  
+if @so_job <> N'' set @strKey = @strKey+' and id_mbill in (select id from ms61 where so_job like N''%' + @so_job + '%'')'  
+
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 
+'left join sysunit b on a.unit_id = b.unit_id 
+left join dmkh c on a.ma_kh = c.ma_kh 
+left join ms61 d on a.id_mbill = d.id
+left join sysuserinfo e on a.user_id0 = e.user_id', 
+'b.ma_unit, c.ten_kh,c.dien_thoai, d.ma_job ma_dh, d.so_job so_dh, d.so_tk, e.username, e.nickname', '@@key', @strKey, @@filterKey, '', @pageIndex, 0, @@admin, @@userId
+         ]]>
+          </text>
+        </finding>
+      </script>
+
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$m72PO(f){
+  this.constructor(f);
+}
+grid$m72PO.prototype = new DirEvent();
+grid$m72PO.prototype.afterInit = function(renderType){
+  var p = this._dir, g = p.grid(), dt = g.data, pa = p.options.dirAbove, ga = pa.grid(), ra = ga._currRow||0;
+	this.FormSentData(p);
+    this.refreshSub();
+}
+grid$m72PO.prototype.refreshSub = function () {
+  var p = this._dir, g = p.grid(), dt = g.data, pa = p.options.dirAbove, ga = pa.grid(), ra = ga._currRow||0;
+  const btnThem = document.getElementById("TOOLBAR_m72PO_0_add");
+
+  if (ga.data.count() == 0) {
+  	if (btnThem) {
+		btnThem.style.pointerEvents = "none";  // Vô hiệu hóa click
+		btnThem.style.opacity = "0.5";         // Làm mờ nút để biết là bị khóa
+		btnThem.title = "Nút này đã bị khóa";
+	}
+	p.setSubtitle(['%s1', 0, '%s2', '_', '%s3', 0, '%s4', 0])
+	
+	return;
+  }
+
+  	p.setSubtitle(['%s1', pa.valGrid(ra, 'ma_job', 0), '%s2', pa.valGrid(ra, 'so_job', 0), '%s3', pa.valGrid(ra, 'mbl_no', 0), '%s4', $.date(pa.valGrid(ra, 'ngay_ct', 0))]);
+}
+grid$m72PO.prototype.FormSentData = function (p) {
+
+  idMbill = p.options.memvars.val('id_mbill');
+  maJob = p.options.memvars.val('ma_job');
+  soJob = p.options.memvars.val('so_job');
+  
+  p.options._id_mbill =  idMbill;
+  p.options._ma_job =  maJob;
+  p.options._so_job =  soJob;
+
+}
+         ]]>
+    </text>
+  </js>
+  
+  <css>
+    <text>
+		<![CDATA[
+		.table-bottom{
+			left: 0px!important;
+			height: calc(100% - 77px);
+			top: 0px;
+			position: relative;
+			margin-top: 27px;
+			clear: both;
+			border-bottom: 1px solid #ddd;
+		}
+		#content .dir{
+			position: relative !important;
+			height: 50%;
+		}
+
+		@media only screen and (max-width: 767px) {
+		  .table-bottom{
+			margin-top: 42px;
+			height: calc(100% - 92px);
+		  }
+		}
+		]]>
+     </text>
+   </css>
+  
+  <script>
+    &VoucherJSLoading;
+  </script>
+
+  <messages>
+    <message val="DaThanhToan">
+      <text v="Đã có chứng từ thanh toán cho hóa đơn này, không được sửa/xóa." e=""/>
+    </message>
+    <message val="DaTraLai">
+      <text v="Đã có chứng từ trả lại cho hóa đơn này, không được sửa/xóa." e=""/>
+    </message>
+  </messages>
+</dir>

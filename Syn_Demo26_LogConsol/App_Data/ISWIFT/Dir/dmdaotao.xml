@@ -1,0 +1,127 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+]>
+
+
+<dir id="dmdaotao" table="dmdaotao" fieldKey="ma_daotao" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục lĩnh vực đào tạo AI" e="AI Training Curriculum"></title>
+  <title0 v="Thêm mới" e="New"></title0>
+  <title1 v="Sửa" e="Edit"></title1>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120" >
+      <fields>
+        <field name="ma_daotao" format="U" label="1" field="1" allowBlank="false" fieldType="PK" importable="5">
+          <text v="Mã đào tạo" e="Training Code"></text>
+        </field>
+        <field name="ten_daotao" label="1" field="-" allowBlank="false" importable="10">
+          <text v="Tên đào tạo" e="Training Nane"></text>
+        </field>
+		<field name="ten_daotao2" label="1" field="-" allowBlank="false" importable="15">
+          <text v="Tên tiếng anh" e="English name "></text>
+        </field>
+        <field name="status" viewType="Combobox" inactivate="true" label="1" field="2" >
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="1 - Còn sử dụng" e="1 - Use"></text>
+              </option>
+              <option val="0">
+                <text v="0 - Không sử dụng" e="0 - Not use"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function dir$dmdaotao(p){
+  this.constructor(p);
+}
+dir$dmdaotao.prototype = new DirEvent();
+dir$dmdaotao.prototype.afterInit = function(){
+  var p = this._dir, g = p.grid();
+  dir$dmdaotaoDisabledMasterField(p, g);
+}
+function dir$dmdaotaoDisabledMasterField(p, g){
+  
+  if(p.valForm('ma_daotao').trim() != '')
+  {
+    p.setDisabled('ma_daotao', true);
+  }
+  else
+  {
+    p.setDisabled('ma_daotao', false);
+  }
+}
+         ]]>
+    </text>
+  </js>
+  <css>
+		<text>
+		  <![CDATA[
+	.control-label.ma_daotao, .control-label.ten_daotao
+	{	
+		//font-weight:bold;	
+		color: #499b98;;
+	}
+		  ]]>
+		</text>
+  </css>
+
+  <script>
+    <query>
+      <text>
+        <![CDATA[
+select @@fields into #@@table from @@table a where [%whereFieldKey]
+[%updateRef]
+select * from #@@table
+
+declare @script nvarchar(4000)
+select @script = '';
+
+if @action in ('EDIT', 'VIEW') select @script as script
+drop table #@@table
+         ]]>
+      </text>
+    </query>
+	<inserting>
+      <text>
+        <![CDATA[
+if exists(select 1 from @@table a where [%whereFieldKey]) begin
+  select '$codeExistsNewMsg' as message, '@@firstFieldKey' as field
+  return
+end
+
+select @datetime0 = getdate(), @datetime2 = getdate(), @user_id0 = @@userId, @user_id2 = @@userId
+]]>
+      </text>
+    </inserting>
+    <declare>
+      <text>
+        <![CDATA[
+declare @codeExistsNewMsg nvarchar(256), @codeExistsEditMsg nvarchar(256)
+select @codeExistsNewMsg = case when '@@lan' = 'v' then N'Mã đào tạo đã tổn tại.' else N'Code area already exists.' end
+select @codeExistsEditMsg = case when '@@lan' = 'v' then N'Mã đào tạo đã tổn tại.' else N'Code area already exists.' end
+         ]]>
+      </text>
+    </declare>
+  </script>
+  <messages>
+    <message val="codeExistsNewMsg">
+      <text v="Mã đào tạo đã tổn tại." e="Code area already exists."/>
+    </message>
+    <message val="codeExistsEditMsg">
+      <text v="Mã đào tạo đã tổn tại." e="Code area already exists."/>
+    </message>
+  </messages>
+</dir>

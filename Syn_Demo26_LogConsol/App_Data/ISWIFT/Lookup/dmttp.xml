@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<dir id="dmttp" dirViewType="Lookup" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục khu vực" e="List of Region"></title>
+  <grids>
+    <grid table="dmttp" fieldKey="ma_ttp" fieldName="ten_ttp" order="ma_ttp" allowFilter="true" allowOrder="true" key="" >
+      <fields join="">
+        <field name="ma_ttp" fieldType="PK" width="120" filterType="Code" >
+          <text v="Mã khu vực" e="Region Code"></text>
+        </field>
+        <field name="ten_ttp" width="250">
+          <text v="Tên khu vực" e="Region Name"></text>
+        </field>
+		<field name="ten_ttp2" width="250">
+          <text v="Tên khác" e="Other Name"></text>
+        </field>		
+		<field name="ma_qg" width="250">
+          <text v="Mã quốc gia" e="Country Code"></text>
+        </field>		
+		<field name="ten_qg" width="250" fieldType="EX">
+          <text v="Quốc gia" e="Country Name"></text>
+        </field>
+      </fields>
+	  <script>
+        <query>
+          <text>
+            <![CDATA[
+declare @key2 nvarchar(3000)
+select @key2 = @lookupKey + case when @val = '' then '' else ' and (@@fieldKey like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'' or @@fieldName like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'')' end
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmquocgia b on a.ma_qg = b.ma_qg', 'b.ten_qg', N'@@key', @key2, @@filterKey, '', @pageIndex, 10, @@admin, @@userId
+         ]]>
+          </text>
+        </query>
+      </script>
+    </grid>
+  </grids>
+</dir>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+]>
+
+<dir id="dmkhodl" table="dmkhobai" fieldKey="ma_kho" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục kho lưu hàng" e="Cargo Warehouse Catalog"></title>
+  <title0 v="Thêm mới - kho lưu hàng" e="Create New - Cargo Warehouse"></title0>
+  <title1 v="Sửa - kho lưu hàng" e="Edit - Cargo Warehouse"></title1>
+
+
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120" >
+      <fields>
+        <field name="ma_kho" format="U" label="1" field="1" allowBlank="false" fieldType="PK" importable="1" >
+          <text v="Mã kho" e="Warehouse Code"></text>
+        </field>
+        <field name="ten_kho" label="1" field="-" allowBlank="false" importable="5" >
+          <text v="Tên kho" e="Warehouse Name"></text>
+        </field>
+        <field name="ten_kho2" label="1" field="-" importable="10" >
+          <text v="Tên khác" e="Other Name"></text>
+        </field>
+		<field name="kkh_yn" dataType="B" blank="1" clientDefault="true" label="[120]" field="[40]" valueDefault="1" inactivate="true" importable="15" hidden="true">
+          <text v="Kho khách hàng" e="Warehouse Customer"></text>
+        </field>
+
+		<field name="ma_ttp" viewType="Lookup" label="1" field="[120]" importable="20" >
+          <text v="Tỉnh thành" e="Province/City"></text>
+           <viewInfo lookupType="One" lookupId="dmttp" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_ttp" lookupInfo="dmttp|ma_ttp|ten_ttp" importCheck="@@DF and z.status=1"/>
+        </field>
+        <field name="ten_ttp" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+           <text v="" e=""></text>
+        </field>
+		
+		<field name="ma_qg" viewType="Lookup" label="1" field="[120]" importable="25" >
+           <text v="Quốc gia" e="Region"></text>
+           <viewInfo lookupType="One" lookupId="dmquocgia" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_qg" lookupInfo="dmquocgia|ma_qg|ten_qg" importCheck="@@DF and z.status=1"/>
+        </field>
+        <field name="ten_qg" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+        </field>
+		<field name="dia_chi" label="1" field="-" allowBlank="false" importable="45">
+          <text v="Địa chỉ" e="Address"></text>
+        </field>
+        <field name="nguoi_lh" label="1" field="-" nextRow="true" importable="55">
+          <text v="Người liên hệ" e="Contact Person"></text>
+        </field>
+		<field name="dien_thoai" label="1" field="2" allowBlank="false" importable="60">
+          <text v="Điện thoại" e="Phone"></text>
+        </field>
+		<field name="ma_diemdich" label="1" field="2" allowBlank="false" importable="65">
+          <text v="Điểm đích khai thuế" e="Tax declaration destination"></text>
+        </field>
+		<field name="ma_loai" label="" field="" nextRow="true" hidden="true" >
+          <text v="" e=""></text>
+        </field>
+        <field name="status" viewType="Combobox" inactivate="true" valueDefault="1" label="1" field="2" >
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="1 - Còn sử dụng" e="1 - Use"></text>
+              </option>
+              <option val="0">
+                <text v="0 - Không sử dụng" e="0 - Not use"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function dir$dmkhodl(p){
+  this.constructor(p);
+}
+dir$dmkhodl.prototype = new DirEvent();
+dir$dmkhodl.prototype.afterInit = function(){
+  var p = this._dir;
+}
+dir$dmkhodl.prototype.afterInit = function(renderType){
+  var p = this._dir;
+
+dir$dmkhodlDisabledMasterField(p);
+
+}
+
+function dir$dmkhodlDisabledMasterField(p){
+	if (p.options.action == 'EDIT') {
+	
+		if(p.valForm('ma_kho').trim() != '') 
+			p.setDisabled('ma_kho', true);
+		else
+			p.setDisabled('ma_kho', false);
+	}
+
+}
+         ]]>
+    </text>
+  </js>
+  
+  <css>
+	<text>
+	  <![CDATA[
+		.control-label.ma_kho, .control-label.ten_kho
+		{	
+			//font-weight:bold;	
+			color: #499b98;;
+		}
+	  ]]>
+	</text>
+  </css>
+  
+  <script>
+     <query>
+      <text>
+        <![CDATA[
+select @@fields into #@@table from @@table a where [%whereFieldKey]
+[%updateRef]
+select * from #@@table
+
+declare @script nvarchar(4000)
+select @script = '';
+
+if @action in ('EDIT', 'VIEW') select @script as script
+drop table #@@table
+         ]]>
+      </text>
+    </query>
+	
+   <inserting>
+      <text>
+        <![CDATA[
+if exists(select 1 from @@table a where [%whereFieldKey]) begin
+  select '$codeExistsNewMsg' as message, '@@firstFieldKey' as field
+  return
+end
+
+SELECT @ma_loai = 'KDL';
+
+select @datetime0 = getdate(), @datetime2 = getdate(), @user_id0 = @@userId, @user_id2 = @@userId, @unit_id = @@unit
+]]>
+      </text>
+   </inserting>
+	<importing>
+      <text>
+        <![CDATA[
+update #data set unit_id = @@unit
+@@insert
+        ]]>
+      </text>
+    </importing>
+  </script>
+  
+  <messages>
+	<message val="codeExistsNewMsg">
+		<text v="Mã kho đã tồn tại trong danh mục, vui lòng chọn một mã khác." e="The warehouse code already exists in the catalog, please choose a different code."/>
+	</message>
+	<message val="codeExistsEditMsg">
+		<text v="Mã kho đã tồn tại trong danh mục, vui lòng chọn một mã khác." e="The warehouse code already exists in the catalog, please choose a different code."/>
+	</message>
+  </messages>
+
+</dir>

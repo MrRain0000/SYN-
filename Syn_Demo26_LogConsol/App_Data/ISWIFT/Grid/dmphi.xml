@@ -1,0 +1,110 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridNotPrint.xml">
+]>
+
+<dir id="dmphi" dirViewType="Grid" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục phí" e="List of fee"></title>
+  <subtitle v="Thêm, xóa, sửa..." e="New, delete, edit"></subtitle>
+  <grids>
+    <grid id="0" table="dmphi" fieldKey="ma_phi" order="ma_phi" allowFilter="true" allowOrder="true" >
+      <fields>
+        <field name="ma_phi" fieldType="PK" width="120">
+          <text v="Mã phí" e="Fee Code"></text>
+        </field>
+        <field name="ten_phi" width="250">
+          <text v="Tên phí" e="Fee Name"></text>
+        </field>
+		<field name="ten_phi2" width="250">
+          <text v="Tên khác" e="Other Name"></text>
+        </field>	
+		<field name="ma_dvt" width="120">
+          <text v="Đơn vị tính" e="Unit"></text>
+        </field>
+		<field name="ten_dvt" width="250" fieldType="EX" >
+          <text v="Đơn vị tính" e="Unit"></text>
+        </field>
+		<!-- <field name="fcl_yn" dataType="B" width="120"> -->
+          <!-- <text v="Hàng biển FCL" e="Group 3"></text> -->
+        <!-- </field> -->
+		<!-- <field name="lcl_yn" dataType="B" width="120"> -->
+          <!-- <text v=" Hàng biển LCL" e="Group 3"></text> -->
+        <!-- </field> -->
+		<!-- <field name="air_yn" dataType="B" width="120"> -->
+          <!-- <text v=" Hàng AIR" e="Group 3"></text> -->
+        <!-- </field> -->
+		<!-- <field name="cdi_yn" dataType="B" width="120"> -->
+          <!-- <text v="Xuất khẩu" e="Group 1"></text> -->
+        <!-- </field> -->
+		<!-- <field name="cdn_yn" dataType="B" width="120"> -->
+          <!-- <text v="Nhập khẩu" e="Group 2"></text> -->
+        <!-- </field> -->
+		<field name="status" width="120" align="center">
+          <text v="Trạng thái" e="Status"></text>
+        </field>
+      </fields>
+
+      &DefaultButton;
+	  <script>
+		<query>
+			<text>
+				<![CDATA[
+		declare @strKey nvarchar(3000)
+		exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmdvt b on a.ma_dvt = b.dvt', 'b.ten_dvt', '@@key', @strKey , @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+				]]>
+			</text>
+		</query>
+
+		<finding>
+			<text>
+			<![CDATA[
+		declare @strKey nvarchar(3000)
+		set @strKey = @strFinding
+		exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmdvt b on a.ma_dvt = b.dvt', 'b.ten_dvt', '@@key', @strKey, @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+			]]>	
+			</text>
+		</finding>
+	   </script>
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$dmphi(f){
+  this.constructor(f);
+}
+grid$dmphi.prototype = new DirEvent();
+grid$dmphi.prototype.afterInit = function(){
+  var p = this._dir;
+}
+         ]]>
+    </text>
+  </js>
+  <css>
+    <text>
+      <![CDATA[
+		.table-bottom{
+			left: 0px!important;
+			height: calc(100% - 77px);
+			top: 0px;
+			position: relative;
+			margin-top: 27px;
+			clear: both;
+			border-bottom: 1px solid #ddd;
+		}
+		#content .dir{
+		  position: relative !important;
+		  height: 100%;
+		}
+
+		@media only screen and (max-width: 767px) {
+		  .table-bottom{
+			margin-top: 42px;
+			height: calc(100% - 92px);
+		  }
+		}
+      ]]>
+    </text>
+</css>
+</dir>

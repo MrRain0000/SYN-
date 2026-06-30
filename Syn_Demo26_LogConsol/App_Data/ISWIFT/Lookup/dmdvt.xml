@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<dir id="dmdvt" dirViewType="Lookup" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục đơn vị tính" e="List of Units"></title>
+  <grids>
+    <grid table="dmdvt" fieldKey="dvt" fieldName="ten_dvt" order="dvt" allowFilter="true" allowOrder="true" >
+      <fields>
+        <field name="dvt" fieldType="PK" width="120" filterType="Code" >
+          <text v="Đơn vị tính" e="Units Code"></text>
+        </field>
+        <field name="ten_dvt" width="250">
+          <text v="Tên đơn vị tính" e="Units Name"></text>
+        </field>       
+		<field name="ten_dvt2" width="250">
+          <text v="Tên khác" e="Other Name"></text>
+        </field>
+		<field name="ma_loai" width="120" >
+          <text v="Mã loại" e="Units Code"></text>
+        </field>
+        <field name="ten_loai" width="250" fieldType="EX" >
+          <text v="Tên loại" e="Units Name"></text>
+        </field>     
+      </fields>
+	  <script>
+        <query>
+          <text>
+            <![CDATA[
+declare @key2 nvarchar(3000)
+select @key2 = @lookupKey + case when @val = '' then '' else ' and (@@fieldKey like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'' or @@fieldName like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'')' end
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmloaidvt b on a.ma_loai = b.ma_loai', 'b.ten_loai', N'@@key', @key2, @@filterKey, '', @pageIndex, 10, @@admin, @@userId
+         ]]>
+          </text>
+        </query>
+      </script>
+    </grid>
+  </grids>
+</dir>

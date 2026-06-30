@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGrid.xml">
+]>
+
+<dir id="dmtask" dirViewType="Grid" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục chi tiết công việc" e="Detailed Task List"></title>
+  <subtitle v="Thêm, xóa, sửa..." e="New, delete, edit"></subtitle>
+  <grids>
+    <grid table="dmtask" fieldKey="ma_task" order="ma_task" allowFilter="true" allowOrder="true">
+      <fields >
+        <field name="ma_task" fieldType="PK" width="120">
+          <text v="Mã công việc" e="Task Code"></text>
+        </field>
+        <field name="ten_task" width="250">
+          <text v="	Tên công việc" e="Task Name"></text>
+        </field>
+        <field name="ten_task2" width="250">
+          <text v="Tên tiếng anh" e="Other Name"></text>
+        </field>
+		  <field name="nguoi_thuc_hien" width="250">
+			<text v="Người thực hiện" e="Implementer"></text>		
+		</field>
+		 <field name="ma_nth" width="250">
+			<text v="Mã Nhân Viên" e="Implementer"></text>		
+		</field>
+		<field name="status" viewType="Combobox" width ="150" valueDefault="1">
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options query="select ma_tt, ten_tt%l from dmttsd where status = 1 order by ma_tt">
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+
+      &DefaultButton;
+	   <script>
+		<query>
+			<text>
+				<![CDATA[
+		declare @strKey nvarchar(3000)
+		exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', '@@key', @strKey , @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+				]]>
+			</text>
+		</query>
+
+		<finding>
+			<text>
+			<![CDATA[
+		declare @strKey nvarchar(3000)
+		set @strKey = @strFinding
+		exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', '@@key', @strKey, @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+			]]>	
+			</text>
+		</finding>
+	   </script>
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$dmtask(f){
+  this.constructor(f);
+}
+grid$dmtask.prototype = new DirEvent();
+grid$dmtask.prototype.afterInit = function(){
+  var p = this._dir;
+}
+         ]]>
+    </text>
+  </js>
+  <css>
+    <text>
+		<![CDATA[
+		.table-bottom{
+			left: 0px!important;
+			height: calc(100% - 77px);
+			top: 0px;
+			position: relative;
+			margin-top: 27px;
+			clear: both;
+			border-bottom: 1px solid #ddd;
+		}
+		#content .dir{
+			position: relative !important;
+			height: 100%;
+		}
+
+		@media only screen and (max-width: 767px) {
+		  .table-bottom{
+			margin-top: 42px;
+			height: calc(100% - 92px);
+		  }
+		}
+		]]>
+    </text>
+  </css>
+</dir>

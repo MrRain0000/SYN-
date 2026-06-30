@@ -1,0 +1,160 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+   <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGrid.xml">
+]>
+
+<dir id="trainingAI" dirViewType="Grid" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Mô hình vận hành AI" e="AI Operating Model"></title>
+  <subtitle v="Thêm, xóa, sửa..." e="New, delete, edit..."></subtitle>
+  <grids>
+    <grid table="ai_SystemTemplate" fieldKey="Code, vs" order="Code desc, vs desc" allowFilter="true" allowOrder="true" key="Code = ''TTCK''">
+      <fields>
+        <field name="Code" fieldType="PK" width="120" >
+          <text v="Mã đào tạo" e="Training code"></text>
+        </field>
+		<field name="ten_daotao" width="250" fieldType="EX">
+          <text v="Tên đào tạo" e="Training Name"></text>
+        </field>    
+		<field name="vs" fieldType="PK" width="120">
+          <text v="Phiên bản" e="Version"></text>
+        </field>    
+		<field name="tu_ngay" dataType="D" width="120" align="center">
+          <text v="Từ ngày" e="From Date"></text>
+        </field>
+		<field name="den_ngay" dataType="D" width="120" align="center">
+          <text v="Đến ngày" e="To Date"></text>
+        </field>
+		
+		<field name="IdentityText" width="300">
+		  <text v="Vai trò của AI" e="AI Identity"></text>
+		</field>      
+		<field name="ContextText" width="300">
+		  <text v="Dữ liệu AI được dùng" e="Support Context"></text>
+		</field>
+		<field name="GoalText" width="300">
+		  <text v="Kết quả mong muốn" e="Goal"></text>
+		</field>
+		
+        <field name="active_yn" viewType="Combobox" width="120">
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="1 - Đang kích hoạt" e="1 - Activating"></text>
+              </option>
+              <option val="0">
+                <text v="0 - Không kích hoạt" e="0 - Not activated"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+		
+
+      </fields>
+	<buttons>
+	   <button id="edit">
+		<text v="$EditToolbar" e="$EditToolbar"></text>
+	  </button>
+
+	  <button id="view">
+		<text v="$ViewToolbar" e="$ViewToolbar"></text>
+	  </button>
+	  <button id="split">
+		<text v="-" e="-"></text>
+	  </button>
+	   <button id="find">
+			<text v="$FindToolbar" e="$FindToolbar"></text>
+	   </button>
+	  <button id="refresh">
+		<text v="$RefreshToolbar" e="$RefreshToolbar"></text>
+	  </button>
+	  <button id="freeze">
+		<text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+	  </button>
+	  <button id="split">
+		<text v="-" e="-"></text>
+	  </button>
+
+	  <button id="export">
+		<text v="$ExportToolbar" e="$ExportToolbar"></text>
+	  </button>
+
+	</buttons>
+	  <script>
+		<query>
+			<text>
+			<![CDATA[
+declare @strKey nvarchar(3000)
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmdaotao b on a.Code = b.ma_daotao', 'b.ten_daotao', '@@key', @strKey , @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+			]]>
+			</text>
+		</query>
+
+		<finding>
+			<text>
+			<![CDATA[
+declare @strKey nvarchar(3000)
+set @strKey = @strFinding
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmdaotao b on a.Code = b.ma_daotao', 'b.ten_daotao', '@@key', @strKey, @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+			]]>
+			</text>
+		</finding>
+	  </script>
+
+	</grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$trainingAI(f){
+  this.constructor(f);
+}
+grid$trainingAI.prototype = new DirEvent();
+
+grid$trainingAI.prototype.beforeInit = function(renderType){
+}
+grid$trainingAI.prototype.afterInit = function(renderType){
+  var p = this._dir;
+}
+
+
+         ]]>
+    </text>
+  </js>
+  <css>
+    <text>
+      <![CDATA[
+.table-bottom{
+	left: 0px!important;
+	height: calc(100% - 77px);
+	top: 0px;
+	position: relative;
+	margin-top: 27px;
+	clear: both;
+	border-bottom: 1px solid #ddd;
+}
+#content #DIR_trainingAI_Grid.dir{
+	position: relative !important;
+	height: 100%;
+}
+
+@media only screen and (max-width: 767px) {
+  .table-bottom{
+	margin-top: 42px;
+	height: calc(100% - 92px);
+  }
+}
+		]]>
+    </text>
+  </css>
+
+  <script>
+  </script>
+
+  <messages>
+    <message val="TreeName">
+      <text v="Cây phân vùng. khu vực" e="Region tree"/>
+    </message>
+  </messages>
+</dir>

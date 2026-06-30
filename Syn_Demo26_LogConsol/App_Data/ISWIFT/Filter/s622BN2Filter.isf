@@ -1,0 +1,252 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonFilter.xml">
+  <!ENTITY VoucherExtendFields SYSTEM "..\Include\XML\VoucherExtendFields.xml">
+]>
+
+<dir id="s622BN2Filter" table="" height="" fieldKey="id" voucherCode="BN2" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Thông tin hãng tàu/ đại lý tối ưu" e="Optimal Carrier/ Agent information"></title>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120"  >
+      <fields>
+        <field name="ngay_ct1" label="1" field="1" aliasName="@DFDFrom" disabled="true" allowBlank="false" dataType="D">
+          <text v="Ngày c/từ từ/đến" e="Date from"></text>
+        </field>
+        <field name="ngay_ct2" label="" field="1" allowBlank="false" disabled="true" inactivate="true" dataType="D" nextRow="false">
+          <text v="Ngày đến" e="Date To"></text>
+        </field>
+		 <field name="ngay_ct" label="" field="1" allowBlank="false" disabled="true"  hidden="true" inactivate="true" dataType="D" nextRow="true">
+          <text v="Ngày chứng từ" e="Date"></text>
+        </field>
+        <field name="ma_nt" hidden="true" label="1" field="1">
+          <text v="Mã ngoại tệ" e="Ex Code"></text>
+        </field>
+        <field name="unit_id" dataType="I" hidden="true" label="1" field="1">
+          <text v="Đơn vị" e="Unit"></text>
+        </field>
+        <field name="ma_noi_di" viewType="Lookup" disabled="true" inactivate="true" label="1" field="1">
+			<text v="Nơi đi" e="Origin "></text>
+			<viewInfo lookupType="One" lookupId="vdmcangdi" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_noi_di" />
+		</field>
+		<field name="ten_noi_di" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+			<text v="" e=""></text>
+		</field> 
+		<field name="ma_noi_den" viewType="Lookup" disabled="true" label="1" field="1" operation="like">
+			<text v="Nơi đến" e="Destination"></text>
+			<viewInfo lookupType="One" lookupId="vdmcangden" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_noi_den"  />
+		</field>
+		<field name="ten_noi_den" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+			<text v="" e=""></text>
+		</field>  
+		
+        <field name="so_ct" label="1" field="2"  hidden="true" disabled="true">
+          <text v="Số báo giá" e="Quot. Number"></text>
+        </field>
+		<field name="ds_cong" allowBlank="false" disabled="true" label="1" field="-" hidden="false">
+			  <text v="Container" e="Container List"></text>
+		</field>
+		<field name="trong_luong" label="1" field="1" dataType="N" disabled="true" nextRow="true" format="Amount" hidden="true" >
+          <text v="Tổng trọng lượng" e="Total Weight"></text>
+        </field>
+		  <field name="id_yc" dataType="N" hidden="true" fieldType="PK" label="1" field="1"  >
+          <text v="IDYC" e="Code"></text>
+        </field>
+      
+      </fields>
+    </form>
+    <form tabPageIndex="1" gravity="MiddleLeft" height="350" columns="120,120,240" >
+      <text v="Chi tiết" e="Detail"></text>
+      <fields>
+        <field name="v311" label="" field="-" viewType="Grid">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  <grids>
+    <grid id="v311" table="v311" fieldKey="id, line" order="id, line" allowFilter="true" readOnly="false" allowOrder="true">
+      <fields>
+        <field name="id" foreignField="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+        <field name="line" foreignField="@@ROW" dataType="I" fieldType="PK" hidden="true">
+          <text v="Dòng" e="Line"></text>
+        </field>
+		
+		<field name="ma_phi" width="70" viewType="Lookup" readOnly="true">
+			  <text v="Loại cước/ Phí" e="Freight/ Fee"></text>
+			  <viewInfo lookupType="One" lookupId="dmphi" lookupKey="status = 1 " lookupCheck="1=1" lookupRef="ten_phi" lookupInfo="dmphi|ma_phi|ten_phi" />
+			</field>
+			<field name="ten_phi" nextRow="false" fieldType="EX" readOnly="true" inactivate="true"  hidden="false" width="120" aliasName="b.ten_phi " join=" left join dmphi b on a.ma_phi = b.ma_phi" >
+			  <text v="Tên cước/ Phí" e="Freight/ Fee Names"></text>
+			</field>
+		
+				
+		
+		<field name="ma_kh" width="0"  >
+          <text v="Hãng tàu/ Đại lý" e="Carrier/ Agent Code"></text>
+        </field>		
+		<field name="ten_kh" nextRow="false" fieldType="EX" readOnly="true" inactivate="true"  hidden="false" width="150" aliasName="c.ten_kh " join=" left join dmkh c on a.ma_kh = c.ma_kh" >
+			  <text v="Tên Hãng tàu/ Đại lý" e="Carrier/ Agent Names"></text>
+		</field>
+        
+		 <field name="ds_ngay" allowBlank="false" viewType="Lookup" width="120" readOnly="true">
+          <text v="Lịch vận chuyển" e="Schedule Days"></text>
+          <viewInfo lookupType="Multi" lookupId="dmbgn" lookupKey="status=1 and ma_ct ='DIW'" lookupCheck="status=1" lookupRef="" lookupInfo="dmbgn|ma_bgn|ten_bgn" />
+        </field>
+		<field name="so_ngay_vc" dataType="N" format="FCAmount" hidden="false" width="80" readOnly="true" >
+          <text v="Số ngày vc" e="Transit time"></text>
+        </field>			
+				
+		<field name="ma_dk_vc" viewType="Combobox" valueDefault="1" width="150" readOnly="true">
+			<text v="Đi thẳng/Chuyển tải" e="Direct / Transit"></text>
+			<viewInfo>
+				<options query="select ma_bgn, ten_bgn%l from dmbgn where ma_ct = 'VT' and status = 1 order by stt">
+				</options>
+			</viewInfo>
+		</field>	
+		
+		<field name="tl_ban" dataType="N" format="FCPrice" hidden="true" width="100" readOnly="true" >
+          <text v="Lợi nhuận (%)" e="%s Profit "></text>
+        </field>
+			
+		<field name="gia_20GP" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="20'GP %s" e="%s Freight"></text>
+        </field>
+		
+		<field name="gia_40GP" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="40'GP %s" e="%s Freight"></text>
+        </field>
+		 <field name="gia_40HQ" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="40'HQ %s" e="%s Freight"></text>
+        </field>		
+		<field name="gia_45HQ" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="45'HQ %s" e="%s Freight"></text>
+        </field>		
+		<field name="gia_20RF" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="20'RF %s" e="%s Freight"></text>
+        </field>	
+		<field name="gia_40RF" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="40'RF %s" e="%s Freight"></text>
+        </field>
+		<field name="gia_40RQ" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="40'RQ %s" e="%s Freight"></text>
+        </field>	
+		<field name="gia_45RQ" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="45'RQ %s" e="%s Freight"></text>
+        </field>			
+		<field name="gia_20OT" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="20'OT %s" e="%s Freight"></text>
+        </field>		
+		
+		<field name="gia_40OT" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="40'OT %s" e="%s Freight"></text>
+        </field>
+		
+		
+		<field name="gia_40HOT" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="40'OT HQ %s" e="%s Freight"></text>
+        </field>
+		
+		
+		<field name="gia_20FL" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="20'FL %s" e="%s Freight"></text>
+        </field>
+		
+		
+		<field name="gia_40FL" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="40'FL %s" e="%s Freight"></text>
+        </field>
+	
+		 <field name="gia_40HFL" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="40'FL HQ %s" e="%s Freight"></text>
+        </field>
+	
+		<field name="gia_20TK" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="20'TK %s" e="%s Freight"></text>
+        </field>
+			
+		<field name="gia_40TK" dataType="N" format="FCPrice" hidden="true" width="80" readOnly="true" >
+          <text v="40'TK %s" e="%s Freight"></text>
+        </field>
+	
+	  <field name="t_tien_cuoc" dataType="N" fieldType="PK" format="FCPrice" width="80" hidden="false" aliasName="a.id as ">
+          <text v="Tổng cước" e="Freight Total"></text>
+        </field>
+			
+		 <field name="t_sl" dataType="N" fieldType="PK" format="FCPrice" width="80" hidden="false" aliasName="a.id as ">
+          <text v="Số cước PT" e="Freight Analyst"></text>
+        </field>
+		<field name="t_tien_noi_di" dataType="N" fieldType="PK" format="FCPrice" width="80" hidden="false" aliasName="a.id as ">
+          <text v="Local Charge XK" e="Local Charge Ex."></text>
+        </field>
+		<field name="t_tien_noi_den" dataType="N" fieldType="PK" format="FCPrice" width="80" hidden="false" aliasName="a.id as ">
+          <text v="Local Charge NK" e="Local Charge Im."></text>
+        </field>
+		
+        <field name="t_tien_tong" dataType="N" fieldType="PK" format="FCPrice" width="80" hidden="false" aliasName="a.so_ct as ">
+          <text v="Tổng Local Charge" e="Local Charge Total"></text>
+        </field>
+        <field name="line_bg" dataType="I" fieldType="PK" hidden="false" aliasName="a.line as ">
+          <text v="Dòng BG" e="Quot. Line"></text>
+        </field>
+		
+      </fields>
+
+      <buttons>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[<enc>4jeXrDbOsRlAf1jIG/dsqoqOTxocfEzn483HAhNCOFf+8aCE1HllBrx/5AEX9V6mgXm3gEEIUJa0Rtwmij0aqt00+CpK1BC8wH8hDS3P24z76LqAyBYojv9EBwiqaWrrLJZI6cb9MOxWi/BS8GFEED4CrxKimjczLQDmvRt+SKtjkLykNIceRXIwloxBmlj71+iAh6HDGoJOUcBunPGtsBxdAcX093lFOVyXkgDqsQQkcpzgvSE391V61b4LG7IK</enc>]]>
+          </text>
+        </query>
+      </script>
+
+    </grid>
+   
+  </grids>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>wRmUe8aFJLTkepXl+hAtfNS5SXjWu9qjeFoAj3jKolNtipV8mdLoJIfEeo4JOxsXGRrO+mhco6avYos2YBajgRg7VqXN/XUuC3Hxa3XceXxt9GzOWxq1gv3jcuY07sVCiMLxhr5tptqxnRc5V2a3BFU73Vk+mSVYYdd6XKsreQdH66q7r7dArtrdTALmmr7XcnuhsGZxQxbLYv5qSOp1DNTGOIlixpQTMG1L4sV8sQOGTcjztVyckRlSXEl6tQhj3YMt4XU89QBZt7h9KJ9E0HOg/oyPmALIoZ/Oo58YQmT3EOlPiLMWBGCzIisrAVtt63Zlpp/hAIrk0fRH8UQf4EgiFbgHEjfylykWicJtjLiogJbFZl+RmIkbeJWz7lM2aD+6cXKjpxZ/1u0hWpzP4BEsBt+GY+BH6EfFBkBMzIu9UIptS9VgUFWDbnwRjCR/cpojZMZxBQ02wL2At22IVnnAXSOJAX4+D8hLiz0U/dogajxDMdybe/NrHURWjCI5kFp7tgWoT+bvO78K1eeUzK3IVc33n35fD1FbkAyW3iK5+s6UugUHr9wr4oWSpFF2RMqjwa+jl94QUin/1uVLWmIXnhXUD5TfuIpkTYI8dkYjDGvgn774y2HUmeGursRY0EJewLpL/p8p1Z6ZfU4VR78su2X+epLkkp78fkUF8uaBrs6k7ja/XMWcx53igNi6NxtcK9k7B7DlkUoBC6hUfIGe9rHFWO22gDHFXUdt83rA9z/XtlpIR/fSU6N/q6oSmUE2lFc3YjfjHQECUHKbe7PnFYZN4K8BzIWs+UuDUbjLI4VS0Sg05nYhcJn/Eor4ELNfAlNaKA4orGhg3nAUtbVjFjGFtiU6RQcDKC8a38z2rtJ5TzRjidKLaIEEOGWEDR6N6IsvaNn5YQSc0IuWvO/Nd92xu5vioNQTWo4n1c8B7PzCjk/dpQWcO0YoAnO33urUNdShI/gR6PiSXQSgCi4pd0z59QomX1Q0Qw5m47Ys3jErrELuLUT/PPY01H6fhohnquhiWFMAvorbiyiWe7MmQSr78S394AnoGzPOHSSx/OI6HwnURFDk4U8xZoF68fbw853/XbuID9q73RoPffd4EE+PrJOi+Sqrwr2FxcAriGlhLSajr5cqAl9dKnnzD/S38zIn+eC1qOrLOO1YYEgNJcoWLhx8ZsXmomgrEKipou8ibL20qcywSDg5Q9mxjXtWIQUMcDSv2WikwHTnnec5c00bQlYjdLTNWFbqM7/hlUax7FV3pkrAyp7/2ijzdG77Fulv8K8BcNudTDObI0yAe7E9s2Pgqx2UAmFteeHVv1mE9jHcMNh6iHD2u3D/rzfvMB2fNIo1Wb+JBrosEABHJa8Lln8pkSR994FC4rYzJYVNqUr0+IiQSKAzVW6p</enc>]]>
+    </text>
+  </js>
+   <messages>
+    <message val="msg1">
+      <text v="Bạn có chắc chắn chọn đơn vị ?: " e=""/>
+    </message>
+    <message val="msg2">
+      <text v="Bạn có chắc chắn sẽ &lt;b&gt;bỏ duyệt&lt;/b&gt; các đơn hàng được chọn trở về trạng thái [Chờ duyệt] không?" e=""/>
+    </message>
+    <message val="msg3">
+      <text v="Bạn có chắc chắn sẽ &lt;b&gt;bỏ đóng&lt;/b&gt; các đơn hàng được chọn trở về trạng thái [Đã duyệt] không?" e=""/>
+    </message>
+    <message val="close">
+      <text v="Hủy/đóng" e="Close"/>
+    </message>
+    <message val="approve">
+      <text v="Duyệt" e="Approve"/>
+    </message>
+    <message val="undo">
+      <text v="Bỏ duyệt" e="Undo"/>
+    </message>
+    <message val="open">
+      <text v="Bỏ đóng" e="Open &amp; Approve"/>
+    </message>
+      <message val="inputTitle">
+      <text v="Nhập lý do hủy đơn hàng" e=""/>
+    </message>
+    <message val="reason">
+      <text v="Lý do" e="Reason"/>
+    </message>
+  </messages>
+</dir>

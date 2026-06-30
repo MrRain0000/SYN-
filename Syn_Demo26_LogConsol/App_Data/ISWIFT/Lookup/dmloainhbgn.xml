@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<dir id="dmloainh" dirViewType="Lookup" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục loại nhóm báo giá" e="Quotation Group Type List"></title>
+  <grids>
+    <grid table="dmloainhbgn" fieldKey="ma_loai_nh" fieldName="ten_loai_nh" order="ma_loai_nh" allowFilter="true" allowOrder="true" key="" >
+      <fields>
+        <field name="ma_loai_nh" fieldType="PK" width="100" filterType="Code" >
+          <text v="Mã loại nhóm" e="Group Type Code"></text>
+        </field>
+        <field name="ten_loai_nh" width="250">
+          <text v="Tên loại nhóm" e=" Group Type Name"></text>
+        </field>
+      </fields>
+		<script>
+			<query>
+			  <text>
+				<![CDATA[
+DECLARE @key2 nvarchar(3000)
+SELECT @key2 = (CASE WHEN @lookupKey = '' THEN '1=1' ELSE @lookupKey END) + CASE WHEN @val = '' THEN ''ELSE ' AND (@@fieldKey LIKE N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%''' + ' OR @@fieldName LIKE N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'')' END;
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', N'@@key', @key2, @@filterKey, '', @pageIndex, 10, @@admin, @@userId
+			 ]]>
+			  </text>
+			</query>
+		</script>
+    </grid>
+  </grids>
+</dir>

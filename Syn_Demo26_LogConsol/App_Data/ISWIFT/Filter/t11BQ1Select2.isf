@@ -1,0 +1,141 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonFilter.xml">
+  <!ENTITY VoucherExtendFields SYSTEM "..\Include\XML\VoucherExtendFields.xml">
+]>
+
+<dir id="t11BQ1Select" table="" height="" fieldKey="id" voucherCode="BQ1" dirViewType="Dialog" readOnly="true" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Chi tiết báo giá được chọn" e="Quotation Entry Detail"></title>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120"  >
+      <fields>
+        <field name="ngay_ct1" label="1" field="1" readOnly="true" aliasName="@DFDFrom" disabled="true" allowBlank="false" dataType="D">
+          <text v="Ngày c/từ từ/đến" e="Voucher Date"></text>
+        </field>
+        <field name="ngay_ct2" label="" field="1" allowBlank="false" disabled="true" inactivate="true" dataType="D" nextRow="false">
+          <text v="Ngày đến" e="Voucher Date"></text>
+        </field>
+		<field name="ma_kh" format="U" label="1" disabled="true"  field="1"  >
+          <text v="Mã khách hàng" e="Code"></text>
+        </field>
+		<field name="ten_kh" allowBlank="true" label="1" disabled="true"  field="-" importWidth="250" importable="10">
+          <text v="Tên khách hàng" e="Name"></text>
+        </field>
+		<field name="ma_hang" format="U" label="1" disabled="true"  field="1"  >
+          <text v="Mã hãng tàu" e="Code"></text>
+        </field>
+		<field name="ten_hang" allowBlank="true" label="1" disabled="true"  field="-" importWidth="250" importable="10">
+          <text v="Tên hãng tàu" e="Name"></text>
+        </field>
+        <field name="ma_noi_di" viewType="Lookup" label="1" disabled="true" field="1" operation="like">
+			<text v="Nơi đi" e="Origin "></text>
+			<viewInfo lookupType="One" lookupId="vdmcangdi" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_noi_di" />
+		</field>
+		<field name="ten_noi_di" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+			<text v="" e=""></text>
+		</field> 
+		<field name="ma_noi_den" viewType="Lookup" disabled="true" label="1" field="1" operation="like">
+			<text v="Nơi đến" e="Destination"></text>
+			<viewInfo lookupType="One" lookupId="vdmcangden" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_noi_den"  />
+		</field>
+		<field name="ten_noi_den" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+			<text v="" e=""></text>
+		</field>  
+		
+        <field name="id_bg" label="1" field="1" disabled="true">
+          <text v="Số báo giá" e="Quot. Number"></text>
+        </field>
+		<field name="ds_cong" allowBlank="false" disabled="true" label="1" field="-" hidden="false">
+			<text v="Container" e="Container List"></text>
+		</field>
+        <field name="xprocess" label="1" field="2" valueDefault="2" viewType="Combobox">
+          <text v="Xử lý" e="Process"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="Thêm vào chi tiết" e="Append To Detail"></text>
+              </option>
+              <option val="2">
+                <text v="Xóa hết chi tiết và thêm mới" e="Delete All Detail And Append New"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+		<field name="id" dataType="N" hidden="true" fieldType="PK" label="1" field="1"  >
+			<text v="ID" e="Code"></text>
+		</field>
+        
+      </fields>
+    </form>
+    <form tabPageIndex="1" gravity="MiddleLeft" height="350" columns="120,120,240" >
+      <text v="Chi tiết" e="Detail"></text>
+      <fields>
+        <field name="v41" label="" field="-" viewType="Grid">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+ <grids>
+    <grid id="v41" table="v41" fieldKey="id, line" order="id, line" allowFilter="true" readOnly="true" allowOrder="true">
+      <fields>
+        <field name="id" foreignField="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+        <field name="line" foreignField="@@ROW" dataType="I" fieldType="PK" hidden="true">
+          <text v="Dòng" e="Line"></text>
+        </field>
+        <field name="ma_cong" width="100" allowBlank="false" viewType="Lookup" readOnly="false" >
+          <text v="Mã Container" e="Container"></text>
+          <viewInfo lookupType="One" lookupId="dmcong" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_cong" lookupInfo="dmcong|ma_cong|ten_cong" />
+        </field>
+        <field name="ten_cong" width="200" fieldType="EX" inactivate="true" readOnly="true" aliasName="b" join=" left join dmcong b on a.ma_cong = b.ma_cong ">
+          <text v="Tên Container" e="Container Name"></text>
+        </field>
+        <field name="so_luong" dataType="N" format="Amount" width="100" readOnly="false" >
+          <text v="Số lượng" e="Quantity"></text>
+        </field>
+        <field name="line_bg" dataType="I" fieldType="PK" hidden="false" aliasName="a.line as ">
+          <text v="Dòng BG" e="Quot. Line"></text>
+        </field>
+		<field name="id_bg" dataType="I" fieldType="PK" hidden="false" aliasName="a.line as ">
+          <text v="Id BG" e="Quot. Id"></text>
+        </field>
+      </fields>
+
+      <buttons>
+        <button id="freeze">
+          <text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+        </button>
+      </buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[<enc>gH38Hv1z2F0WzTiPj/N9N5l3bcFycI9EQ6YgFd/CY2Kt5TLqPHa7f5bApoQDPxsMl/C5pcMYIXsw3HjCWsD4RarkyANo5TTYC10CEM2hHeTDwZh9Kk8QiyPc/rUnxg//aRB5gKCKYNDVlN2iKVmCQBsOGtsQrRHakK6nKTC55kBUMPl/Em9dua72V8OwtmGwjMEw9w1qW4z28+X+ckpLrISEuoz4MGoX52f9TNxMeoRyOL3alI65yCeHKVFjZ5JChtSxzqpbVpUBAzv2kGXiawtJkZn9Y7Z4XslzgqrQNAJ4ogvxoapI5xEbRu+G1VulU+oXGp762aVx06rFgEghF7lChjZRTWN7vOfefZPJFgKpxoyoLoQ0NXS+asAxWN6Tqzg03Z/dmkkl+jkSnweaWWrs+29ca3LhSSJj/B6R25f0dwZ3ltWgKPL0SyFanLnWEllg9kc+1HXOweGam33sS1zY9j+ecr7zls3e/Qn++JxsgjodkFQZam7BNuWzP9hkarJuEf4iulevQxsbGzeiUxrsjEGLqfbCaT/FgJsrxWp8Hj7y0ofYXoJr3FUexd8n</enc>]]>
+          </text>
+        </query>
+      </script>
+
+    </grid>
+   
+  </grids>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>hanBCU+An01ptSeZR4JPYz6XkceFfh+zYUeY/uffO3KJk5zBA50f7OGxkCi8BoNHKOPdypxWfDbozn2HRwAeLIvibjVIw7jKMhVZsLks2Azt/vGOxpV3/v8Pk8CTusDgZe/kaV58jrHWm63m6q/kNjKHWkvK/DFSCXi+jucWdJK+iHLFwCg2EmYj1ugZxol56tXpK+D4jb19uo+gzlQx+mm4LPk/1wOr67q63Z51IoVmqQwgEQeScdJTr5Z05z2WW35Qn9ZQxsOJDh/IdQmZ807y6KN0TvTiv/9P8NIuOFOuOZmOgG+Fd1BdwD2dbrG/4t+LLF057CwZBvwn+Q+5VgJBJwB0xMMZW2g4lRT6+dlGA9XWk7UaxIqD3yu06C24QUlSrV5UYMmU6dRTHq+iq+SNDeL8p2WmJYEJ0UBPGrrTAaKvzIJgXHWBCfOiNcf/2F+WJAmh1+e2/J3oN8wvqf8Ez0Nx6pnvZ953e1IcvB23OFw1in85pTcLx4Bhm+y+Gt/4tmCpukTwYQLqsuAHnCLwSN+NEBdZXYfqVjCSiclKgkPDSjeIQzw6FoGnnp/z+Plg+oUwC9UFGTIJev2iaT3xL2aanG1yfCkeWRbV1V8TkNK2UY+8uJIR2tM69I8Y/rhmD+zwL3pGaa9Pr5Vq0HJl8qtboiAeicei46HMTps=</enc>]]>
+    </text>
+  </js>
+  
+  <script>
+		<request code="ma_kh_request">
+			<text>
+			  <![CDATA[<enc>H8BFVHhaF2kaaK9A/KZpqFX0l6QWrRT5Doq4v2inA2n4oXmjt1sLDDNxc1nHFos6arZa0D9p1T5NNKYeGfOfSxA/3ejM3phCCvKHPpiH1No7xtUYaWJDNHUoxegb2AEkNWzMJacwcDEhFAZuSQmlDHexjczrLs9EbajZlQO0tbnmOVPKp0nuEaZAfT76IWKn/mi8QvlC9XX/HMfLcrlBJfQQcv2DP3aLe903bh3YB3MFEtlsV0guboFJvlGP0b02CU1TujpZ2YOyUDg6ybC8oyvWodAQM3OAHBe9Do/kNMETPZioqXumpuTrQurtX1IA1lPNkI5cKEmclXwwpVL8ldea0ttjSAxisO7mDnadLEGzVeEVu6C/NSX5LzGzFLz3wXb5VOxXT+/1ZOA9edxMM59tFBK9F9/AmNbROcrhWguEYn/HUYe/h9ppFXAnexPH4xj0ju5rzowm91m9TTwbOQ==</enc>]]>
+			</text>
+		</request>
+  </script>
+</dir>

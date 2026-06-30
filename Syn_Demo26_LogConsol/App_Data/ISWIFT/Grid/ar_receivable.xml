@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridReport.xml">
+]>
+
+<dir id="ar_receivable" dirViewType="Grid" dirObjectType="Report" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh sách công nợ phải thu" e="Accounts Receivable"></title>
+  <subtitle v="Đến ngày {as_of_date}" e="As of {as_of_date}"></subtitle>
+  <grids>
+    <grid>
+      <fields>
+        <field name="ar_id" width="80" hidden="true">
+          <text v="Mã công nợ" e="AR ID"></text>
+        </field>
+        <field name="ma_kh" width="110">
+          <text v="Mã khách hàng" e="Customer Code"></text>
+        </field>
+        <field name="ten_kh" width="220">
+          <text v="Tên khách hàng" e="Customer Name"></text>
+        </field>
+        <field name="invoice_no" width="120">
+          <text v="Mã hóa đơn" e="Invoice No."></text>
+        </field>
+        <field name="invoice_date" width="100" dataType="D">
+          <text v="Ngày hóa đơn" e="Invoice Date"></text>
+        </field>
+        <field name="due_date" width="100" dataType="D">
+          <text v="Hạn thanh toán" e="Due Date"></text>
+        </field>
+        <field name="ma_nt" width="70">
+          <text v="Ngoại tệ" e="Currency"></text>
+        </field>
+        <field name="original_amount" width="130" dataType="N" format="FCAmount">
+          <text v="Tổng tiền" e="Original Amount"></text>
+        </field>
+        <field name="paid_amount" width="130" dataType="N" format="FCAmount">
+          <text v="Đã thu" e="Paid Amount"></text>
+        </field>
+        <field name="remaining_amount" width="130" dataType="N" format="FCAmount">
+          <text v="Còn phải thu" e="Remaining Amount"></text>
+        </field>
+        <field name="status_name" width="150">
+          <text v="Trạng thái" e="Status"></text>
+        </field>
+        <field name="overdue_days" width="100" dataType="I">
+          <text v="Quá hạn (ngày)" e="Overdue Days"></text>
+        </field>
+      </fields>
+      &DefaultButton;
+    </grid>
+  </grids>
+  <script>
+    <processing>
+      <text>
+        <![CDATA[
+exec dbo.ss_ar_receivable_list @as_of_date, @ma_kh, @ar_status, @@userId, @@admin
+        ]]>
+      </text>
+    </processing>
+  </script>
+</dir>
+

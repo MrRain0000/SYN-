@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridFinding.xml">
+]>
+
+<dir id="dmbgn" dirViewType="Grid" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục báo giá" e="Quotation Catalog"></title>
+  <subtitle v="Phân nhóm: &lt;i&gt;{ma_loai_nh} - {ten_loai_nh}&lt;/i&gt;" e="Group: &lt;i&gt;{ma_loai_nh} - {ten_loai_nh}&lt;/i&gt;"></subtitle>
+  <grids>
+    <grid table="dmbgn" fieldKey="ma_ct, ma_bgn" order="stt desc" allowFilter="true" allowOrder="true" key="" >
+      <fields>
+        <field name="ma_ct" hidden="true" fieldType="PK" width="100">
+          <text v="Loại nhóm" e="Type Code"></text>
+        </field>
+        <field name="ma_bgn" fieldType="PK" width="100" filterType="Code">
+          <text v="Mã nhóm" e="Group Code"></text>
+        </field>
+        <field name="ten_bgn" width="250">
+          <text v="Tên nhóm" e="Group Name"></text>
+        </field>
+		<field name="ten_bgn2" width="250">
+          <text v="Tên tiếng anh" e="English Name"></text>
+        </field>
+		<field name="stt" width="250">
+          <text v="Thứ tự" e="Order"></text>
+        </field>
+      </fields>
+
+      &DefaultButton;
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(128)
+set @strKey = 'ma_ct = ''' + dbo.ISWIFTFunctionReplaceSQLParam(@ma_loai_nh) + ''''
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', '@@key', @strKey, @@filterKey, '', @pageIndex, 50, @@admin, @@userId    --@@columnFilterKey
+         ]]>
+          </text>
+        </query>
+      </script>
+
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$dmbgn(f){
+  this.constructor(f);
+}
+grid$dmbgn.prototype = new DirEvent();
+grid$dmbgn.prototype.afterInit = function() {
+  var p = this._dir;
+}
+         ]]>
+    </text>
+  </js>
+</dir>

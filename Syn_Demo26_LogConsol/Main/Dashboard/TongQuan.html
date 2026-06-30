@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Tổng quan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f8f9fa; }
+        .card { border-radius: 16px; }
+        .sidebar-card {
+            margin-bottom: 18px;
+        }
+        .circle-num {
+            width: 60px; height: 60px; border-radius: 50%;
+            background: #f1f3f4; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 1.8rem; font-weight: bold;
+            margin: auto;
+        }
+        .chart-placeholder {
+            width: 100%; height: 150px;
+            background: #e9ecef;
+            display: flex; align-items: center; justify-content: center;
+            color: #6c757d; border-radius: 10px;
+        }
+        .donut-placeholder {
+            width: 120px; height: 120px;
+            background: #e9ecef;
+            border-radius: 50%; margin: auto;
+            display: flex; align-items: center; justify-content: center;
+            color: #2979ff; font-size: 2rem; font-weight: bold;
+        }
+        .user-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            background: #dee2e6; display: inline-flex;
+            align-items: center; justify-content: center;
+            font-weight: bold; color: #333; margin-right: 8px;
+        }
+        .pie-legend span {
+            display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px;
+        }
+		#SYS_Calendar {
+			display: none;
+		}
+    </style>
+</head>
+<body>
+	<script src="jquery-2.2.4.min.js"></script>
+	<script src="j0.js"></script>
+	<script src="j1.js"></script>
+	<script src="jAjax.js"></script>
+	<div class="container-fluid py-3">
+		<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+			<h5 class="mb-0">Tổng quan</h5>
+			<div class="d-flex gap-2 align-items-center">
+				<input type="text" class="form-control" id="text_username" style="width:150px;" value="">
+				<input type="text" class="form-control" id="text_unit" style="width:220px;" value="">
+				<button class="btn btn-outline-secondary">Tùy chỉnh</button>
+			</div>
+		</div>
+		<div class="row g-3">
+			<!-- Sidebar trái: 3 card nhỏ dọc -->
+			<div class="col-12 col-lg-3">
+				<div class="card text-center sidebar-card">
+					<div class="card-body py-3">
+						<div class="circle-num mb-2" id="tt_cg">0</div>
+						<div class="fw-semibold">Tổng cuộc gọi</div>
+						<div class="text-muted small">Hiện tại</div>
+						<a href="#" class="small text-primary d-block mt-2">Chi tiết</a>
+					</div>
+				</div>
+				<div class="card text-center sidebar-card">
+					<div class="card-body py-3">
+						<div class="circle-num mb-2" id="tt_lncg">6</div>
+						<div class="fw-semibold">Tổng lời nhắn</div>
+						<div class="text-muted small">Hiện tại</div>
+						<a href="#" class="small text-primary d-block mt-2">Chi tiết</a>
+					</div>
+				</div>
+				<div class="card text-center sidebar-card">
+					<div class="card-body py-3">
+						<div class="circle-num mb-2" id="tt_record_cg">0</div>
+						<div class="fw-semibold">Tổng record</div>
+						<div class="text-muted small">Hiện tại</div>
+						<a href="#" class="small text-primary d-block mt-2">Chi tiết</a>
+					</div>
+				</div>
+			</div>
+			<!-- Main content phải: chia grid 2x2 -->
+			<div class="col-12 col-lg-9">
+				<div class="row g-3">
+					<div class="col-12 col-md-8">
+						<div class="card h-100">
+							<div class="card-body">
+								<div class="fw-semibold mb-1">Số lượng cuộc gọi theo ngày</div>
+								<div class="text-muted small mb-2">Báo cáo từ (05/02/2024 - 30/09/2025)</div>
+								<canvas id="callChart" height="70"></canvas>
+							</div>
+						</div>
+					</div>
+					<div class="col-12 col-md-4">
+						<div class="card h-100">
+							<div class="card-body">
+								<div class="fw-semibold mb-1">Tình hình cuộc gọi theo loại</div>
+								<div class="text-muted small mb-2">Tổng hợp (theo kỳ chọn)</div>
+								<canvas id="callBarChart" height="120"></canvas>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="row g-3 mt-1">
+					<div class="col-12 col-md-4">
+						<div class="card h-100">
+							<div class="card-body text-center">
+								<div class="fw-semibold mb-1">Thống kê loại cuộc gọi</div>
+								<div class="text-muted small mb-2">Tất cả đơn vị (theo kỳ chọn)</div>
+								<canvas id="callPieChart" height="110"></canvas>
+								<div class="mb-1">Tổng: <span id="totalCalls"></span> cuộc gọi</div>
+								<div class="pie-legend mt-2 d-flex flex-wrap justify-content-center gap-2 small" id="pieLegend"></div>
+							</div>
+						</div>
+					</div>
+					<div class="col-12 col-md-4">
+						<div class="card h-100">
+							<div class="card-body">
+								<div class="fw-semibold mb-1">Top ngày có nhiều cuộc gọi nhất</div>
+								<div class="text-muted small mb-2">Kỳ: (theo dữ liệu)</div>
+								<ul class="list-unstyled mb-0" id="topDayList"></ul>
+							</div>
+						</div>
+					</div>
+					<div class="col-12 col-md-4">
+						<div class="card text-center h-100">
+							<div class="card-body">
+								<div class="fw-semibold mb-1">Số ngày không có cuộc gọi</div>
+								<div class="text-muted small mb-2">Theo kỳ đã chọn</div>
+								<div class="display-5 mb-2" style="font-weight:700" id="zeroDay"></div>
+								<div class="text-muted mt-2 small">Tổng số ngày trong kỳ: <span id="totalDay"></span></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<script>
+			const textUnitid = $.localVal('$USERINFO').Items[9];
+			const textUsername = $.localVal('$USERINFO').Items[2];
+			console.log($.localVal('$USERINFO'));
+			document.getElementById("text_username").value = textUsername;
+		
+			const requestDataSet = function(script) {
+				return new Promise((resolve, reject) => {
+					var m = new Memvars();
+					var controller = "loaddulieutable";
+					var p = window.location.href.toString();
+					p = p.substring(0, p.indexOf("Main/")) + 'AppService/EService.asmx/' + "GetData"; //GetValue
+
+					var query = `${script}`;
+					m.val("query", 'C', query);
+
+					$.ajax({
+						type: "POST",
+						url: p,
+						header: '',
+						data: JSON.stringify({
+							controller: controller,
+							oMemvar: m.val()
+						}),
+						contentType: "application/json; charset=utf-8",
+						dataType: "json",
+						timeout: 30000,
+						success: function(msg, s) {                 
+							if (msg.d.length > 0) {
+								const data = msg.d;
+								resolve(data);
+							} else {
+								resolve("");
+							}
+						},
+						error: function(e) {
+							console.log(e);
+						}
+					});
+				});
+			}
+			
+			function formatDotNetDate(dateStr) {
+				// dateStr: '/Date(1727376000000)/'
+				const timestamp = parseInt(dateStr.match(/\d+/)[0]);
+				const dateObj = new Date(timestamp);
+				// Format: yyyy-MM-dd
+				return dateObj.toISOString().slice(0, 10);
+			}
+
+			requestDataSet(`select count(*) as tt_cg from lscuocgoi`)
+			.then(data => {
+				console.log(data);	
+				const result = data[0];
+				document.getElementById("tt_cg").textContent = result.tt_cg;
+			})
+			.catch(error => {
+				console.error(error);
+			});
+			
+			requestDataSet(`select count(*) as tt_lncg from lslncuocgoi`)
+			.then(data => {
+				console.log(data);		
+				const result = data[0];
+				document.getElementById("tt_lncg").textContent = result.tt_lncg;
+			})
+			.catch(error => {
+				console.error(error);
+			});
+			
+			requestDataSet(`select count(*) as tt_record_cg from lscuocgoi where recordingfile <> ''`)
+			.then(data => {
+				console.log(data);	
+				const result = data[0];
+				document.getElementById("tt_record_cg").textContent = result.tt_record_cg;
+			})
+			.catch(error => {
+				console.error(error);
+			});		
+			
+			requestDataSet(`SELECT * FROM sysunit where unit_id = ${textUnitid}`)
+			.then(data => {
+				console.log(data);	
+				const result = data[0];
+				document.getElementById("text_unit").value = result.ten_unit;
+			})
+			.catch(error => {
+				console.error(error);
+			});
+			
+			const colors = {
+				"ANS": "#1976d2",
+				"BUSY": "#fbc02d",
+				"FAIL": "#e57373",
+				"CANCEL": "#9e9e9e"
+			};
+			
+			requestDataSet(`
+				DECLARE @fromDate DATETIME = '2024-01-01 00:00:00';
+				DECLARE @toDate   DATETIME = '2025-07-22 23:59:59';
+
+				SELECT 
+					CAST(calldate AS DATE) AS call_date,
+					disposition,
+					COUNT(*) AS call_count
+				FROM 
+					dbo.lscuocgoi
+				WHERE 
+					calldate BETWEEN @fromDate AND @toDate
+					AND disposition IN ('ANS', 'BUSY', 'FAIL', 'CANCEL')
+				GROUP BY 
+					CAST(calldate AS DATE), disposition
+				ORDER BY 
+					call_date, disposition;
+			`)
+			.then(data => {
+				console.log(data);	
+				const rawData = data;
+				
+				// Lấy ra danh sách ngày duy nhất
+				const allDates = [
+					...new Set(rawData.map(r => formatDotNetDate(r.call_date)))
+				].sort();
+
+				// 2. Lấy tất cả các loại disposition
+				const dispositions = [...new Set(rawData.map(r => r.disposition))];
+
+				// 3. Dùng formatDotNetDate cho data khi tạo datasets
+				const datasets = dispositions.map(dis => {
+					return {
+						label: dis,
+						data: allDates.map(date => {
+							const rec = rawData.find(r =>
+								formatDotNetDate(r.call_date) === date && r.disposition === dis
+							);
+							return rec ? rec.call_count : 0;
+						}),
+						fill: false,
+						borderColor: dis === "ANS" ? "#1976d2" : dis === "BUSY" ? "#fbc02d" : dis === "FAIL" ? "#e57373" : "#888",
+						backgroundColor: dis === "ANS" ? "#1976d2" : dis === "BUSY" ? "#fbc02d" : dis === "FAIL" ? "#e57373" : "#888",
+						tension: 0.2,
+						spanGaps: true
+					}
+				});
+
+				const ctx = document.getElementById('callChart').getContext('2d');
+				const callChart = new Chart(ctx, {
+					type: 'line',
+					data: {
+						labels: allDates,
+						datasets: datasets
+					},
+					options: {
+						responsive: true,
+						plugins: {
+							legend: { display: true },
+							tooltip: { enabled: true }
+						},
+						scales: {
+							x: { title: { display: true, text: "Ngày" } },
+							y: { title: { display: true, text: "Số cuộc gọi" }, beginAtZero: true }
+						}
+					}
+				});
+				
+				
+				//Pie chart				
+				const dispositionTotal = {};
+				rawData.forEach(r => {
+					if (!dispositionTotal[r.disposition]) dispositionTotal[r.disposition] = 0;
+					dispositionTotal[r.disposition] += r.call_count;
+				});
+				const pieLabels = Object.keys(dispositionTotal);
+				const pieData = Object.values(dispositionTotal);
+
+				document.getElementById('totalCalls').innerText = pieData.reduce((a,b)=>a+b,0);
+
+				const pieLegendHtml = pieLabels.map(lab =>
+					`<span style="background:${colors[lab]||'#bbb'};width:12px;height:12px;display:inline-block;border-radius:50%;"></span> ${lab}`
+				).join('&nbsp;&nbsp;');
+				document.getElementById('pieLegend').innerHTML = pieLegendHtml;
+
+				const ctxPie = document.getElementById('callPieChart').getContext('2d');
+				const callPieChart = new Chart(ctxPie, {
+					type: 'doughnut',
+					data: {
+						labels: pieLabels,
+						datasets: [{
+							data: pieData,
+							backgroundColor: pieLabels.map(lab => colors[lab]||'#bbb'),
+							borderWidth: 2
+						}]
+					},
+					options: {
+						plugins: {
+							legend: { display: false }
+						},
+						cutout: '60%'
+					}
+				});
+				
+				//
+				const dateTotal = {};
+				rawData.forEach(r => {
+					const d = formatDotNetDate(r.call_date);
+					if (!dateTotal[d]) dateTotal[d] = 0;
+					dateTotal[d] += r.call_count;
+				});
+				const topDates = Object.entries(dateTotal)
+					.sort((a,b)=>b[1]-a[1])
+					.slice(0,5);
+
+				document.getElementById('topDayList').innerHTML = topDates.map(
+					([date,count],idx) => `<li class="mb-2"><b>${idx+1}.</b> ${date} <span class="text-muted small">(${count} cuộc gọi)</span></li>`
+				).join('');
+				
+				
+				// "Tình hình cuộc gọi theo loại" (Bar Chart theo disposition)
+				const barLabels = Object.keys(dispositionTotal); // Dùng lại từ pie chart
+				const barData = Object.values(dispositionTotal);
+				const ctxBar = document.getElementById('callBarChart').getContext('2d');
+				const callBarChart = new Chart(ctxBar, {
+					type: 'bar',
+					data: {
+						labels: barLabels,
+						datasets: [{
+							label: 'Số cuộc gọi',
+							data: barData,
+							backgroundColor: barLabels.map(lab => colors[lab]||'#bbb')
+						}]
+					},
+					options: {
+						plugins: { legend: { display: false } },
+						scales: {
+							y: { beginAtZero: true, title: { display: true, text: "Số cuộc gọi" } }
+						}
+					}
+				});
+				
+				// "Ngày cao điểm gọi đến" hoặc "Ngày không có cuộc gọi"
+				const allUniqueDates = [...new Set(rawData.map(r => formatDotNetDate(r.call_date)))];
+				const allDaysInRange = []; // lấy tất cả ngày từ ngày min đến ngày max
+				let minDate = new Date(Math.min(...rawData.map(r=>parseInt(r.call_date.match(/\d+/)[0]))));
+				let maxDate = new Date(Math.max(...rawData.map(r=>parseInt(r.call_date.match(/\d+/)[0]))));
+				for(let d=new Date(minDate); d<=maxDate; d.setDate(d.getDate()+1)) {
+					allDaysInRange.push(d.toISOString().slice(0,10));
+				}
+				const daysWithCalls = new Set(allUniqueDates);
+				const zeroCallDays = allDaysInRange.filter(d=>!daysWithCalls.has(d));
+				document.getElementById('zeroDay').innerText = zeroCallDays.length;
+				document.getElementById('totalDay').innerText = allDaysInRange.length;
+			})
+			.catch(error => {
+				console.error(error);
+			});
+			
+		</script>
+	</div>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

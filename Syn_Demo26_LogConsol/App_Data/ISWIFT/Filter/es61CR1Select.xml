@@ -1,0 +1,208 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonFilter.xml">
+  <!ENTITY VoucherExtendFields SYSTEM "..\Include\XML\VoucherExtendFields.xml">
+]>
+
+<dir id="es61CR1Select" table="" height="" fieldKey="id" voucherCode="CR1" dirViewType="Dialog" readOnly="true" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Chi tiết đơn hàng được chọn" e="Quotation Entry Detail"></title>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120"  >
+      <fields>
+        <field name="ngay_ct1" label="1" field="1" readOnly="true" aliasName="@DFDFrom" disabled="true" allowBlank="false" dataType="D">
+          <text v="Ngày c/từ từ/đến" e="Voucher Date"></text>
+        </field>
+        <field name="ngay_ct2" label="" field="1" allowBlank="false" disabled="true" inactivate="true" dataType="D" nextRow="false">
+          <text v="Ngày đến" e="Voucher Date"></text>
+        </field>
+        <field name="ma_nt" hidden="true" label="1" field="1">
+          <text v="Mã ngoại tệ" e="Ex Code"></text>
+        </field>
+        <field name="unit_id" dataType="I" hidden="true" label="1" field="1">
+          <text v="Đơn vị" e="Unit"></text>
+        </field>
+		<field name="ma_job"  hidden="false" label="1" field="1" disabled="true">
+          <text v="Mã/ Số" e="Code/Number Job"></text>
+        </field>
+		<field name="so_job"  hidden="false" nextRow="false" label="" field="1" disabled="true">
+          <text v="" e=""></text>
+        </field>
+		<field name="ma_kh" format="U" label="1" disabled="true" field="1">
+          <text v="Mã khách hàng" e="Code Customer"></text>
+        </field>
+		<field name="ten_kh" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+			<text v="" e=""></text>
+		</field> 
+		 <field name="ma_hang" viewType="Lookup" label="1" disabled="true" field="1" operation="like">
+			<text v="Hãng tàu/ Đại lý" e="Carrier/ Agent Code"></text>
+		</field>
+		<field name="ten_hang" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+			<text v="" e=""></text>
+		</field> 
+        <field name="ma_noi_di" viewType="Lookup" label="1" disabled="true" field="1" operation="like">
+			<text v="Nơi đi" e="Origin "></text>
+			<viewInfo lookupType="One" lookupId="vdmcangdi" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_noi_di" />
+		</field>
+		<field name="ten_noi_di" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+			<text v="" e=""></text>
+		</field> 
+		<field name="ma_noi_den" viewType="Lookup" disabled="true" label="1" field="1" operation="like">
+			<text v="Nơi đến" e="Destination"></text>
+			<viewInfo lookupType="One" lookupId="vdmcangden" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_noi_den"  />
+		</field>
+		<field name="ten_noi_den" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+			<text v="" e=""></text>
+		</field>  
+		<field name="so_ct" label="1" field="1" disabled="true" hidden="true">
+          <text v="Số dh" e="Order Number"></text>
+        </field>
+		<field name="dien_giai" label="1" rows="1" field="-" disabled="true">
+		  <text v="Diễn giải" e="Explain"></text>
+		</field>
+		<field name="id" dataType="N" hidden="true" fieldType="PK" label="1" field="1"  >
+			 <text v="ID" e="Code"></text>
+		</field>
+		
+      </fields>
+    </form>
+    <form tabPageIndex="" gravity="BottomLeft" height="0" columns="120,120,240" hidden="true">
+      <text v="" e=""></text>
+      <fields>
+        <field name="v61" allowBlank="false" label="" field="-" viewType="Grid">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+ <grids>
+    <grid id="v61" table="v61" fieldKey="id" order="id" allowFilter="true" readOnly="true" allowOrder="true">
+      <fields>
+        <field name="id" foreignField="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+	select 1 as id
+	
+
+	select a.id id_dh, a.so_job so_job_dh, a.so_ct so_ct_dh, a.hbl_no, a.so_tk, a.ma_job, a.ma_ct ma_ct_dhh, a.so_ct so_ct_dh,
+	a.ma_kh, CONCAT(b.ten_kh, CHAR(13) + CHAR(10), b.dia_chi, CHAR(13) + CHAR(10), 'Phone: ' + b.dien_thoai) info_kh,
+	a.ma_kh_s, CONCAT(c.ten_kh, CHAR(13) + CHAR(10), c.dia_chi, CHAR(13) + CHAR(10), 'Phone: ' + c.dien_thoai) info_kh_s,
+	a.ma_kh_g, CONCAT(d.ten_kh, CHAR(13) + CHAR(10), d.dia_chi, CHAR(13) + CHAR(10), 'Phone: ' + d.dien_thoai) info_kh_g,
+	a.ma_kh_n, CONCAT(e.ten_kh, CHAR(13) + CHAR(10), e.dia_chi, CHAR(13) + CHAR(10), 'Phone: ' + e.dien_thoai) info_kh_n,
+	a.ma_dl, CONCAT(f.ten_dl, CHAR(13) + CHAR(10), f.dia_chi, CHAR(13) + CHAR(10), 'Phone: ' + f.dien_thoai) info_dl,
+	a.ma_hang, CONCAT(g.ten_hang, CHAR(13) + CHAR(10), g.dia_chi, CHAR(13) + CHAR(10), 'Phone: ' + g.dien_thoai) info_hang,
+	a.ma_noi_di, h.ten_noi_di info_noi_di,
+	a.ma_noi_den, i.ten_noi_den info_noi_den,
+	a.ma_noi_dodong, j.ten_noi_dodong info_noi_dodong,
+	a.ma_noi_giaonhan, k.ten_noi_giaonhan info_noi_giaonhan
+		from s61 a WITH (NOLOCK)
+			left join dmkh b on a.ma_kh = b.ma_kh
+			left join dmkh c on a.ma_kh_s = c.ma_kh
+			left join dmkh d on a.ma_kh_g = d.ma_kh
+			left join dmkh e on a.ma_kh_n = e.ma_kh
+			left join vdmdaily f on a.ma_dl = f.ma_dl
+			left join vdmhangtau g on a.ma_hang = g.ma_hang
+			left join vdmcangdi h on a.ma_noi_di = h.ma_noi_di
+			left join vdmcangden i on a.ma_noi_den = i.ma_noi_den
+			left join vdmcangdodong j on a.ma_noi_dodong = j.ma_noi_dodong
+			left join vdmcanggiaonhan k on a.ma_noi_giaonhan = k.ma_noi_giaonhan
+		where a.id = @so_ct
+
+	]]>
+          </text>
+        </query>
+      </script>
+
+    </grid>
+   
+  </grids>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function filter$es61CR1Select(p){
+  this.constructor(p);
+}
+filter$es61CR1Select.prototype = new DirEvent();
+filter$es61CR1Select.prototype.beforeInit = function(){
+  var p = this._dir;
+  
+}
+
+
+filter$es61CR1Select.prototype.afterInit = function(){
+	var p = this._dir,g = p.grid(0),master = g.ds.get(1), rErr = '';
+	
+  p.valForm(['ngay_ct2', 'ma_noi_di', 'id', 'ten_noi_di', 'ma_noi_den', 'ten_noi_den', 'ma_nt', 'unit_id', 'ma_ct_dh'], [p.options._ngay_ct2, ,p.options._so_ct,p.options._ma_noi_di, p.options._ten_noi_di,p.options._ma_noi_den, p.options._ten_noi_den, p.options._ma_nt, p.options._unit_id, p.options._ma_ct_dh]);
+	
+	setTimeout(function() {
+		if(p.valForm('ds_cong') == '') {
+			//p.setInvisible('ds_cong', true);
+			 p.find(".control-label.ds_cong, .input-field.ds_cong").css("display", "none");
+
+		}
+	}, 100);
+
+	dir$m72CR1SetMaster(p);
+
+}
+
+function dir$m72CR1SetMaster(p) {
+  p.request('ma_kh_request', '', ['id']);
+}
+
+filter$es61CR1Select.prototype.beforeAcceptFilter = function (m2, opt, sub) {
+  var p = this._dir, pa = p.options.parent, g = p.grid(), dt = g.data, master = g.ds.get(1), rErr = '';
+ 
+ var fun = function(){
+	//dt.removeRow('[so_luong] == 0');
+    //pa.appendGrid(0, dt, p.valForm('xprocess') == "2", 'so_luong', 'so_luong');
+	//pa.calcExpressionAll(0, 'so_luong');
+    pa.appendForm(master, 0);
+    p._close();
+  }
+
+  if (rErr.length) {
+    $.question('$VoucherRetrieveLimit', null, p, function(q, v){
+      q._close();
+      if (v) fun();
+    });
+  } else fun();
+  
+
+  //p._close();
+  
+  return false;
+}
+         ]]>
+    </text>
+  </js>
+  
+  <script>
+		<request code="ma_kh_request">
+			<text>
+			  <![CDATA[
+					
+					select top 1 a.ma_kh [!ma_kh],a.ma_hang [!ma_hang], a.ma_noi_di [!ma_noi_di], a.ma_noi_den [!ma_noi_den], a.ma_job [!ma_job], a.so_job [!so_job],
+					b.ten_noi_di [!ten_noi_di],c.ten_noi_den [!ten_noi_den],d.ten_kh [!ten_kh],e.ten_hang [!ten_hang], a.dien_giai [!dien_giai]
+				  from s61 a 
+				  left join vdmcangdi b on a.ma_noi_di =b.ma_noi_di 
+				  left join vdmcangden c on a.ma_noi_den =c.ma_noi_den 
+				  left join dmkh d on a.ma_kh =d.ma_kh 
+				  left join vdmhangtau e on a.ma_hang =e.ma_hang 
+				  where a.id = @id
+			]]>
+			</text>
+		  </request>
+    
+  </script>
+  
+</dir>

@@ -1,0 +1,100 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGrid.xml">
+]>
+
+<dir id="dmict" dirViewType="Grid" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục điều kiện thương mại quốc tế (Incoterms)" e="List of International Commercial Terms (Incoterms)"></title>
+  <subtitle v="Thêm, xóa, sửa..." e="New, delete, edit"></subtitle>
+  <grids>
+    <grid table="dmict" fieldKey="ma_ict" order="ma_ict" allowFilter="true" allowOrder="true">
+      <fields >
+        <field name="ma_ict" fieldType="PK" width="120">
+          <text v="Mã Incoterms" e="Incoterms code"></text>
+        </field>
+        <field name="ten_ict" width="250">
+          <text v="Tên Incoterms" e="Incoterms name"></text>
+        </field>
+		<field name="ten_ict2" width="250">
+          <text v="Tên tiếng anh" e="English name"></text>
+        </field>
+		<field name="ma_nhom" viewType="Combobox"  width="150">
+          <text v="Nhóm Incoterms" e="Group Incoterms"></text>
+          <viewInfo>
+            <options query="SELECT ma_nhom, ten_nhom%l FROM dmnhomict WHERE status = 1 order by ma_nhom desc">
+            </options>
+          </viewInfo>
+        </field>
+		<field name="status" viewType="Combobox"  width="150">
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options query="SELECT ma_tt, ten_tt%l FROM dmttsd WHERE status = 1 order by ma_tt desc">
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+
+      &DefaultButton;
+	  <script>
+		<query>
+			<text>
+				<![CDATA[
+		declare @strKey nvarchar(3000)
+		exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', '@@key', @strKey , @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+				]]>
+			</text>
+		</query>
+
+		<finding>
+			<text>
+			<![CDATA[
+		declare @strKey nvarchar(3000)
+		set @strKey = @strFinding
+		exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', '@@key', @strKey, @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+			]]>	
+			</text>
+		</finding>
+	   </script>
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$dmict(f){
+  this.constructor(f);
+}
+grid$dmict.prototype = new DirEvent();
+grid$dmict.prototype.afterInit = function(){
+  var p = this._dir;
+}
+         ]]>
+    </text>
+  </js>
+   <css>
+    <text>
+		<![CDATA[
+		.table-bottom{
+			left: 0px!important;
+			height: calc(100% - 77px);
+			top: 0px;
+			position: relative;
+			margin-top: 27px;
+			clear: both;
+			border-bottom: 1px solid #ddd;
+		}
+		#content .dir{
+			position: relative !important;
+			height: 100%;
+		}
+
+		@media only screen and (max-width: 767px) {
+		  .table-bottom{
+			margin-top: 42px;
+			height: calc(100% - 92px);
+		  }
+		}
+		]]>
+    </text>
+  </css>
+</dir>

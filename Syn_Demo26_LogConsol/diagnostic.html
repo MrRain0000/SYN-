@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>System Diagnostic</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 { color: #333; border-bottom: 2px solid #007bff; padding-bottom: 10px; }
+        .section { margin: 20px 0; padding: 15px; background: #f9f9f9; border-left: 4px solid #007bff; }
+        .section h3 { margin-top: 0; color: #007bff; }
+        .status-ok { color: #28a745; font-weight: bold; }
+        .status-error { color: #dc3545; font-weight: bold; }
+        .status-warning { color: #ffc107; font-weight: bold; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover { background: #0056b3; }
+        .result { 
+            margin-top: 10px; 
+            padding: 10px; 
+            background: #f0f0f0; 
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .loading { color: #888; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 System Diagnostic</h1>
+        
+        <div class="section">
+            <h3>Database Connection</h3>
+            <p>Check if database is accessible</p>
+            <button onclick="testDatabaseConnection()">Test Connection</button>
+            <div id="dbResult" class="result"></div>
+        </div>
+
+        <div class="section">
+            <h3>System Information</h3>
+            <p>Get server and application details</p>
+            <button onclick="getSystemInfo()">Get Info</button>
+            <div id="sysResult" class="result"></div>
+        </div>
+
+        <div class="section">
+            <h3>Missing Files Check</h3>
+            <p>Check for commonly missing resources</p>
+            <button onclick="checkMissingFiles()">Check Files</button>
+            <div id="filesResult" class="result"></div>
+        </div>
+
+        <div class="section">
+            <h3>Clear Cache</h3>
+            <p>Force clear browser cache</p>
+            <button onclick="clearCache()">Clear Cache</button>
+            <div id="cacheResult" class="result"></div>
+        </div>
+
+        <div class="section">
+            <h3>Library Status</h3>
+            <div id="libraryStatus"></div>
+        </div>
+    </div>
+
+    <script>
+        // Test Database
+        function testDatabaseConnection() {
+            const result = document.getElementById('dbResult');
+            result.innerHTML = '<span class="loading">Testing...</span>';
+            
+            fetch('/AppService/DiagnosticService.asmx/CheckConnection', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(r => r.json())
+            .then(data => {
+                const status = data.d.status === 'ok' ? '<span class="status-ok">✓ OK</span>' : '<span class="status-error">✗ FAILED</span>';
+                result.innerHTML = status + '\n' + 
+                                 'Database: ' + data.d.database;
+            })
+            .catch(e => {
+                result.innerHTML = '<span class="status-error">Error: ' + e.message + '</span>';
+            });
+        }
+
+        // Get System Info
+        function getSystemInfo() {
+            const result = document.getElementById('sysResult');
+            result.innerHTML = '<span class="loading">Loading...</span>';
+            
+            fetch('/AppService/DiagnosticService.asmx/GetSystemInfo', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(r => r.json())
+            .then(data => {
+                const d = data.d;
+                let html = (d.status === 'ok' ? '<span class="status-ok">✓ OK</span>' : '<span class="status-error">✗ ERROR</span>') + '\n\n';
+                for (let key in d) {
+                    if (key !== 'status') {
+                        html += key + ': ' + d[key] + '\n';
+                    }
+                }
+                result.innerHTML = html;
+            })
+            .catch(e => {
+                result.innerHTML = '<span class="status-error">Error: ' + e.message + '</span>';
+            });
+        }
+
+        // Check Missing Files
+        function checkMissingFiles() {
+            const result = document.getElementById('filesResult');
+            result.innerHTML = '<span class="loading">Checking...</span>';
+            
+            const files = [
+                '/Images/icoSly.png',
+                '/Images/icoFly.png',
+                '/Images/icoGYSY.png',
+                '/Images/icoDCy.png',
+                '/Js/leaflet.js',
+                '/Js/ol.js'
+            ];
+            
+            let html = '';
+            let checked = 0;
+            
+            files.forEach(file => {
+                fetch(file, { method: 'HEAD' })
+                    .then(r => {
+                        const status = r.ok ? '<span class="status-ok">✓</span>' : '<span class="status-error">✗ 404</span>';
+                        html += status + ' ' + file + '\n';
+                        checked++;
+                        if (checked === files.length) {
+                            result.innerHTML = html;
+                        }
+                    })
+                    .catch(e => {
+                        html += '<span class="status-error">✗ ERROR</span> ' + file + '\n';
+                        checked++;
+                        if (checked === files.length) {
+                            result.innerHTML = html;
+                        }
+                    });
+            });
+        }
+
+        // Clear Cache
+        function clearCache() {
+            const result = document.getElementById('cacheResult');
+            try {
+                // Clear localStorage
+                localStorage.clear();
+                // Clear sessionStorage
+                sessionStorage.clear();
+                // Service worker cache
+                if ('caches' in window) {
+                    caches.keys().then(names => {
+                        names.forEach(name => caches.delete(name));
+                    });
+                }
+                result.innerHTML = '<span class="status-ok">✓ Cache cleared. Please refresh the page.</span>';
+            } catch (e) {
+                result.innerHTML = '<span class="status-error">Error: ' + e.message + '</span>';
+            }
+        }
+
+        // Check Libraries
+        function checkLibraries() {
+            const libs = {
+                'jQuery': typeof jQuery !== 'undefined',
+                'Leaflet': typeof L !== 'undefined',
+                'OpenLayers (ol)': typeof ol !== 'undefined'
+            };
+            
+            let html = '';
+            for (let lib in libs) {
+                const status = libs[lib] ? '<span class="status-ok">✓ Loaded</span>' : '<span class="status-warning">✗ Not loaded</span>';
+                html += status + ' ' + lib + '<br>';
+            }
+            document.getElementById('libraryStatus').innerHTML = html;
+        }
+
+        // Auto check libraries on load
+        window.addEventListener('load', checkLibraries);
+    </script>
+</body>
+</html>

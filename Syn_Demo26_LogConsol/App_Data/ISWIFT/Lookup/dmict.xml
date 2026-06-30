@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<dir id="dmict" dirViewType="Lookup" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục điều kiện thương mại quốc tế (Incoterms)" e="List of International Commercial Terms (Incoterms)"></title>
+  <grids>
+    <grid table="dmict" fieldKey="ma_ict" fieldname="ten_ict" order="ma_ict" allowFilter="true" allowOrder="true" key="" >
+      <fields join="">
+        <field name="ma_ict" fieldType="PK" width="120" filterType="code" >
+          <text v="Mã Incoterms" e="Incoterms code"></text>
+        </field>
+        <field name="ten_ict" width="250">
+          <text v="Tên Incoterms" e="Incoterms name"></text>
+        </field>
+      </fields>
+	  <script>
+	<query>
+	  <text>
+		<![CDATA[
+DECLARE @key2 nvarchar(3000)
+SELECT @key2 = (CASE WHEN @lookupKey = '' THEN '1=1' ELSE @lookupKey END) + CASE WHEN @val = '' THEN ''ELSE ' AND (@@fieldKey LIKE N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%''' + ' OR @@fieldName LIKE N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'')' END;
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', N'@@key', @key2, @@filterKey, '', @pageIndex, 10, @@admin, @@userId
+	 ]]>
+	  </text>
+	</query>
+	</script>
+    </grid>
+  </grids>
+</dir>

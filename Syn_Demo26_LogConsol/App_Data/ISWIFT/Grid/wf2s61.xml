@@ -1,0 +1,155 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGridVoucher.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+]>
+
+<dir id="wf2s61" dirViewType="Grid" dirObjectType="Voucher" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Điều chỉnh Workflow" e="Adjust a Workflow"></title>
+  <subtitle v="Thêm, sửa, xóa...  &lt;i&gt;{ma_job_dh}{so_job_dh}" e="New, Edit, Delete... &lt;i&gt;{ma_job_dh}{so_job_dh}"></subtitle>
+
+  <grids>
+    <grid table="wf1" fieldKey="id, line" order="ma_ntask asc" allowFilter="true" allowOrder="true">
+      <fields>
+	    <field name="unit_id" hidden="true" dataType="I" width="120" >
+          <text v="Unit ID" e="Unit ID"></text>
+        </field>
+        <field name="ma_unit" width="80" fieldType="EX" >
+          <text v="Đơn vị" e="Unit"></text>
+        </field>
+        <field name="ma_kh" width="120">
+          <text v="Mã khách hàng" e="Voucher Number"></text>
+        </field>
+        <field name="ngay_ct" width="100" dataType="D" align="center">
+          <text v="Ngày c/từ" e="Voucher Date"></text>
+        </field>
+		<field name="ma_ntask" width="100" fieldType="PK" hidden = "false" link="V" >
+          <text v="Mã nhóm task" e="Task Group Code"></text>
+        </field>
+        <field name="ten_ntask" width="250" fieldType="EX" >
+          <text v="Tên nhóm task" e="Task Group Name"></text>
+        </field>
+		<field name="ma_nv" width="100" hidden = "false" link="V" >
+          <text v="Mã nhân viên" e="Employee Code"></text>
+        </field>
+        <field name="ten_nv" width="250" fieldType="EX" >
+          <text v="Tên nhân viên" e="Employee Name"></text>
+        </field>
+		<field name="so_ct" fieldType="PK" format="0" width="120" hidden="false">
+          <text v="" e=""></text>
+        </field>
+		<field name="ma_nt" format="0" width="120" hidden="false">
+          <text v="" e=""></text>
+        </field>	
+		<field name="status" format="0" width="120" hidden="false">
+          <text v="" e=""></text>
+        </field>						
+		<field name="line" dataType="N" fieldType="PK" format="0" width="120" hidden="false">
+          <text v="" e=""></text>
+        </field>
+        <field name="id" dataType="N" fieldType="PK" format="0" width="120" hidden="false">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+
+    <buttons>
+		<button id="add">
+		<text v="$AddToolbar" e="$AddToolbar"></text>
+	  </button>
+	  <button id="edit">
+		<text v="$EditToolbar" e="$EditToolbar"></text>
+	  </button>
+	  <button id="delete">
+		<text v="$DeleteToolbar" e="$DeleteToolbar"></text>
+	  </button>
+	  <button id="view">
+		<text v="$ViewToolbar" e="$ViewToolbar"></text>
+	  </button>
+	  <button id="split">
+		<text v="-" e="-"></text>
+	  </button>
+	  <button id="find">
+		<text v="$FindToolbar" e="$FindToolbar"></text>
+	  </button>
+	  <button id="split">
+		<text v="-" e="-"></text>
+	  </button>
+	  <button id="refresh">
+		<text v="$RefreshToolbar" e="$RefreshToolbar"></text>
+	  </button>
+	  <button id="freeze">
+		<text v="$FreezeToolbar" e="$FreezeToolbar"></text>
+	  </button>
+	  <button id="split">
+		<text v="-" e="-"></text>
+	  </button>
+	  <button id="print">
+		<text v="$PrintToolbar" e="$PrintToolbar"></text>
+	  </button>
+	  <button id="export">
+		<text v="$ExportToolbar" e="$ExportToolbar"></text>
+	  </button>	
+	</buttons>
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000)
+set @strKey = 'id = ''' + dbo.ISWIFTFunctionReplaceSQLParam(@id) + ''''
+
+exec ISWIFTStoreVoucherTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join sysunit b on a.unit_id = b.unit_id left join dmkh c on a.ma_kh = c.ma_kh left join dmnv d on a.ma_nv = d.ma_nv', 'b.ma_unit, c.ten_kh, d.ten_nv', '@@key', @strKey, @@filterKey, '', @pageIndex, 0, @@admin, @@userId
+         ]]>
+          </text>
+        </query>
+
+      </script>
+
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+
+function grid$wf2s61(f){
+  this.constructor(f);
+}
+grid$wf2s61.prototype = new DirEvent();
+grid$wf2s61.prototype.afterInit = function(renderType){
+  var p = this._dir;
+}
+         ]]>
+    </text>
+  </js>
+  <css>
+    <text>
+		<![CDATA[
+		.table-bottom{
+			left: 0px!important;
+			height: calc(100% - 77px);
+			top: 0px;
+			position: relative;
+			margin-top: 27px;
+			clear: both;
+			border-bottom: 1px solid #ddd;
+		}
+		#content .dir{
+			position: relative !important;
+			height: 100%;
+		}
+
+		@media only screen and (max-width: 767px) {
+		  .table-bottom{
+			margin-top: 42px;
+			height: calc(100% - 92px);
+		  }
+		}
+		]]>
+    </text>
+  </css>
+
+  <script>
+    &VoucherJSLoading;
+  </script>
+</dir>

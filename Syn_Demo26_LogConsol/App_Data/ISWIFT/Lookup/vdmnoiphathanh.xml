@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<dir id="vdmnoiphathanh" dirViewType="Lookup" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh sách mã nơi phát hành" e="Place of Issue Code List"></title>
+  <grids>
+    <grid table="vdmnoiphathanh" fieldKey="noi_phathanhbl" fieldName="ten_noi_phathanhbl" order="noi_phathanhbl" allowFilter="true" allowOrder="true" >
+      <fields>
+        <field name="noi_phathanhbl" fieldType="PK" width="120" filterType="Code" >
+          <text v="Mã nơi phát hành" e="Place of Issue Code"></text>
+        </field>
+        <field name="ten_noi_phathanhbl" width="300" hidden="true">
+          <text v="Tên nơi phát hành" e="Place of Issue Name"></text>
+        </field>
+		<field name="ten_noi_phathanhbl2" width="300">
+          <text v="Tên tiếng anh" e="English Name"></text>
+        </field>
+		<field name="ma_qg" width="100" >
+          <text v="Mã quốc gia" e="Country Code"></text>
+        </field>
+        <field name="ten_qg" width="200" fieldType="EX" >
+          <text v="Tên quốc gia" e="Country Name"></text>
+        </field>
+      </fields>
+	  <script>
+        <query> 
+          <text>
+            <![CDATA[
+declare @key2 nvarchar(3000)
+select @key2 = @lookupKey + case when @val = '' then '' else ' and (@@fieldKey like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'' or @@fieldName like N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'')' end
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join dmquocgia c on a.ma_qg = c.ma_qg', 'c.ten_qg', N'@@key', @key2, @@filterKey, '', @pageIndex, 10, @@admin, @@userId
+         ]]>
+          </text>
+        </query>
+      </script>
+    </grid>
+  </grids>
+</dir>

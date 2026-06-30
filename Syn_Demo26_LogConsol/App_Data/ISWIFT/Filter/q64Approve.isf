@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonFilter.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+]>
+
+<dir id="q64Approve" table="" height="" fieldKey="id" voucherCode="TQ1" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Lọc phiếu trả quỹ (Duyệt)" e="Filter Fund Repayment (Approve)"></title>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120"  >
+      <fields>
+        <field name="ngay_ct1" label="1" field="1" aliasName="@DFDFrom" clientDefault="true" allowBlank="false" fieldType="PK" dataType="D">
+          <text v="Ngày c/từ (từ/đến)" e="Voucher Date"></text>
+        </field>
+        <field name="ngay_ct2" label="" field="1" aliasName="@DFDTo" clientDefault="true" allowBlank="false" fieldType="PK" dataType="D" nextRow="false">
+          <text v="" e=""></text>
+        </field>
+		<field name="ma_job" clientDefault="true" viewType="Lookup" label="1" field="1" allowBlank="true"  setype="1" operation="like">
+          <text v="Mã/Số" e="Code/Number"></text>
+          <viewInfo lookupType="One" lookupId="vdmjob" lookupKey="status = 1" lookupCheck="1=1" lookupRef="ten_job" lookupInfo="vdmjob|ma_job|ten_job" />
+        </field>
+        <field name="ten_job" clientDefault="true" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+        <field name="so_ct1"  label="" field="1" operation="a.so_job like N'%%s%'" nextRow="false">
+          <text v="Số" e="Voucher Number"></text>
+        </field>
+
+		
+        <field name="ma_kh" viewType="Lookup" label="1" field="1" operation="like">
+          <text v="Mã nhân viên" e="Employee Code"></text>
+          <viewInfo lookupType="One" lookupId="vdmnvbh" lookupKey="status = 1 and nv_yn = 1" lookupCheck="1 = 1" lookupRef="ten_nv" />
+        </field>
+        <field name="ten_nv" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+          <text v="" e=""></text>
+        </field>
+		
+        <field name="dien_giai" label="1" field="-" operation="a.dien_giai like N'%%s%'">
+          <text v="Diễn giải" e="Description"></text>
+        </field>
+      </fields>
+    </form>
+    
+    
+    <form gravity="BottomLeft" columns="120,120,120,120"  >
+      <fields>
+        <field name="ma_unit" viewType="Lookup" inactivate="true" label="1" field="3" >
+          <text v="Đơn vị" e="Unit"></text>
+          <viewInfo lookupType="Multi" lookupId="sysunit" lookupKey="status = 1 and unit_id in (select unit_id from dbo.ISWIFTFunctionGetUnitIDRight(@@userId, @@admin, ''))" lookupCheck="1 = 1" lookupRef="ten_unit" />
+        </field>
+        <field name="ten_unit" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+          <text v="" e=""></text>
+        </field>
+        <field name="status" viewType="Combobox" inactivate="true" label="1" field="3" valueDefault="1" operation="=" >
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options>
+              <option val="0">
+                <text v="Chờ duyệt (Xử lý Duyệt/Hủy trả quỹ)" e="Open (Approve/Cancel Fund Repayment)"/>
+              </option>
+              <option val="5">
+                <text v="Đã duyệt (Xử lý bỏ Duyệt)" e="Approved (Undo)"/>
+              </option>
+              <option val="9">
+                <text v="Đóng (Xử lý bỏ đóng, duyệt trả quỹ)" e="Close (Open &amp; Approve)"/>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>SpTzaq7N8CDSY945+GoVKyr3upT9t++8Yn7n0S71opKdtEfBpOzL6IyYop/5VjMP0CeiNCei4nsY43hHvpH9VFoM+DFojhkAN2nfH91b9yMdKM9zBdskiyPzvVGlZtycJhbX1xvUxIpnF3nMVrmKMY1GC8nbKpIQQUba0O17JSKmcDYaRVLDjkB4r428B8AnN9S956Rkve4BNyOAaNQSYbUJAU72CL7OH5QYYYP1w6Xe5QQ76EHJoXhmPy3+rDlFNrMluHPN/+jjeg8RVtQiJN86SMFnZTbNnezR3MX2wu1/YEHePZLNqOFLn/Krvr/HTUJ6FE2WEvDPhYK0D9LiTA==</enc>]]>
+    </text>
+  </js>
+
+  <script>
+    &VoucherJSLoading;
+  </script>
+
+  <messages>
+    <message val="approve">
+      <text v="duyệt/hủy" e="Approve/Close"/>
+    </message>
+    <message val="undo">
+      <text v="bỏ duyệt" e="Open "/>
+    </message>
+    <message val="open">
+      <text v="bỏ đóng" e="Open"/>
+    </message>
+  </messages>
+</dir>

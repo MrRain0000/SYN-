@@ -1,0 +1,255 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonDir.xml">
+  <!ENTITY DefaultButtonGridDetail SYSTEM "..\Include\XML\DefaultButtonGridDetail.xml">
+  <!ENTITY VoucherRequiredFields01 SYSTEM "..\Include\XML\VoucherRequiredFields12.xml">
+  <!ENTITY VoucherRequiredFields02 SYSTEM "..\Include\XML\VoucherRequiredFields02.xml">
+  <!ENTITY VoucherRequest SYSTEM "..\Include\XML\VoucherRequest.xml">
+  <!ENTITY VoucherJSLoading SYSTEM "..\Include\XML\VoucherJSLoading.xml">
+  <!ENTITY VoucherExtendFields SYSTEM "..\Include\XML\VoucherExtendFields.xml">
+
+  <!ENTITY VoucherExRateValid01 SYSTEM "..\Include\Script\VoucherExRateValid05.txt">
+  <!ENTITY VoucherExRateValid02 SYSTEM "..\Include\Script\VoucherExRateValid02.txt">
+  <!ENTITY VoucherNumberQuery SYSTEM "..\Include\Script\VoucherNumberQuery.txt">
+  <!ENTITY VoucherNumberBeforeSave SYSTEM "..\Include\Script\VoucherNumberBeforeSave.txt">
+  <!ENTITY JobNumberBeforeSave SYSTEM "..\Include\Script\JobNumberBeforeSave.txt">
+  <!ENTITY VoucherCurrStockCreateTempTable SYSTEM "..\Include\Script\VoucherCurrStockCreateTempTable.txt">
+  <!ENTITY VoucherCurrStockInsertNewTempTable SYSTEM "..\Include\Script\VoucherCurrStockInsertNewTempTable.txt">
+  <!ENTITY VoucherCurrStockCalc SYSTEM "..\Include\Script\VoucherCurrStockCalc.txt">
+
+  <!ENTITY VoucherPurchaseRequest SYSTEM "..\Include\XML\VoucherPurchaseRequest.xml">
+  <!ENTITY VoucherSaleRequestGrid SYSTEM "..\Include\Script\VoucherSaleRequestGrid.txt">
+
+  <!ENTITY CheckUpdatingDeleting "
+  if exists(select 1 from q64 where id = @id and status in (5,6,7,9)) begin
+    select '$NotEditVoucherStatus' as message
+    return
+  end
+    ">
+]>
+
+<dir id="q64" table="q64" fieldKey="id" transaction="true" tryCatch="true" dirViewType="Dialog" dirObjectType="Voucher" voucherCode="TQ1" width="Large" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Phiếu trả quỹ" e="Fund Return Voucher"></title>
+  <title0 v="Mới - Phiếu trả quỹ" e="New - Fund Return Voucher"></title0>
+  <title1 v="Sửa - Phiếu trả quỹ" e="Edit - Fund Return Voucher"></title1>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120,120,120,120,120,120"  >
+      <fields>
+		<field name="ma_ngv" viewType="Combobox" valueDefault="" label="1" field="1" hidden="true" >
+          <text v="Loại hóa đơn" e="Inv. Type"></text>
+          <viewInfo>
+            <options query="select ma_ngv, ten_ngv%l from dmngv where ma_ct = '@@voucherCode' and status = 1 order by stt">
+            </options>
+          </viewInfo>
+        </field>
+        <field name="ma_kh" allowBlank="true" viewType="Lookup" label="1" field="1" importable="5">
+          <text v="Nhân viên" e="Employee Code"></text>
+          <viewInfo lookupType="One" lookupId="dmnvbh" lookupKey="status = 1 and nv_yn = 1" lookupCheck="1=1" lookupRef="ten_kh" lookupInfo="dmkh|ma_kh|ten_kh" />
+        </field>
+        <field name="ten_kh" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+		
+		<field name="t_tt" nextRow="false" label="1" field="1" dataType="N" allowBlank ="false" disabled="false" format="Amount" >
+          <text v="Tiền" e="Total Amount"></text>
+        </field>
+		<field name="dien_giai" label="1" rows="1" field="-">
+          <text v="Diễn giải" e="Explain"></text>
+        </field>
+
+		<field name="id" dataType="N" fieldType="PK" format="0" copy="false" hidden="true">
+		  <text v="" e=""></text>
+		</field>
+      </fields>
+    </form>
+
+    <form gravity="TopRight" columns="120,120" >
+      <fields>
+         <field name="unit_id" viewType="Combobox" dataType="I" clientDefault="true" inactivate="true" label="[60]" field="[180]" >
+		  <text v="Đơn vị" e="Unit"></text>
+		  <viewInfo>
+			<options cache="false" query="select unit_id, ten_unit%l from sysunit where unit_id in (select unit_id from dbo.ISWIFTFunctionGetUnitIDRight(@@userId, @@admin, ''))">
+			</options>
+		  </viewInfo>
+		</field>
+		<field name="i_so_ct" inactivate="true" hidden="true" label="[60]" field="[60]">
+		  <text v="Số tăng" e="Number"></text>
+		</field>
+
+		<field name="ma_nk" inactivate="true" label="[60]" field="[60]" hidden="true" clientDefault="true" viewType="Lookup">
+		  <text v="Quyển/Số ct" e="Book/No"></text>
+		  <viewInfo lookupType="One" lookupId="dmnk" lookupKey="unit_id in (0, ![unit_id]!) and exists(select 1 from dmnk3 x where x.ma_nk = a.ma_nk and x.ma_ct = '@@voucherCode' and (x.user_id in (0, @@userId) or @@admin = 1)) and (ngay_hl1 is null or ![ngay_ct]! &gt;= ngay_hl1) and (ngay_hl2 is null or ![ngay_ct]! &lt;= ngay_hl2) " lookupCheck="1=1" lookupRef="ten_nk" lookupInfo="dmnk|ma_nk|ten_nk" />
+		</field>
+
+		<field name="ten_nk" nextRow="false" fieldType="EX" readOnly="true" clientDefault="true" inactivate="true" label="" field="[100]" aliasName="cast('' as nvarchar(4000)) as ">
+		  <text v="" e=""></text>
+		</field>
+
+		<field name="ma_job" allowBlank="false" label="[60]" field="[60]" viewType="Lookup" hidden="false" tabIndex="1">
+		  <text v="Mã/Số" e="Code/No"></text>
+		<viewInfo lookupType="One" lookupId="dmchungtu" lookupKey="status = 1 and ma_ct_group LIKE  '%@@voucherCode%'" lookupCheck="1=1" lookupRef="" lookupInfo="dmchungtu|ma_ct|ten_ct" />
+		</field>
+		<field name="ten_job" nextRow="false" fieldType="EX" readOnly="true" clientDefault="true" inactivate="true" label="" field="" aliasName="cast('' as nvarchar(4000)) as " hidden="true">
+		  <text v="" e=""></text>
+		</field>
+		<field name="so_job" format="U" allowBlank="false" label="" field="[120]" nextRow="false" copy="false">
+		  <text v="Số c/từ" e="Voucher No"></text>
+		</field>
+
+		<field name="ngay_ct" label="[60]" field="1" valueDefault="new Date()" copy="false" allowBlank="false" dataType="D">
+		  <text v="Ngày c/từ" e="Voucher Date"></text>
+		</field>
+		<field name="so_ct" format="U" allowBlank="false" label="0" field="[60]" hidden="false" nextRow="false">
+		  <text v="Số c/từ" e="Voucher No"></text>
+		</field>
+
+		<field name="ngay_lct" label="1" field="1" hidden="true" valueDefault="new Date()" allowBlank="false" disabled="true" dataType="D">
+		  <text v="Ngày lập ct" e="Create Date"></text>
+		</field>
+
+        &VoucherRequiredFields02;
+		
+      </fields>
+    </form>
+
+    <form tabPageIndex="1" gravity="MiddleLeft" height="200" columns="120,120,360" >
+      <text v="Đính kèm" e="Attach Files"></text>
+      <fields>
+        <field name="xfile" label="1" field="2" viewType="File" fieldType="EXParam">
+          <text v="Chọn files" e="Attach Files"></text>
+          <viewInfo fileFieldId0="id" fileGroup="TQ1" fileExtension="*" maxFileSize="10240" maxFileCount="10"></viewInfo>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>8SvM/K5R2B33kIL1s7ZEpYzjd7ncuhMsozUUZRdxRj9EdP4IIbs3vTpuj4b5gR23vNEgKrnS+N2vkmtV02qJtVSOWxpYmayymTtOAD7JIbgFYYFMlaMTUaVvJx8ol0dDuZnJk16U5kQEGH+58+/mbA749Besr2XH6tincQld/7U/R9aIZAmMSqP3qkNaDCIpRMGHRA0Jd2lKxJaUxAYn73gHzTUR2HebfxpLtbBIjvB7jYstMlvemJw5YN40DhlBoPvs6mLlPUMQhSoL/4XgKBOYLmDZ5pd0rotpROPExctYm1gwY83lEygLRgDJx/NfIfZN5qN3R5y/nMTDtD5rRynz5lXZFk1GgTOrqZnMS85XioR//UuxcuBA9H1ZncK+vg7PWMAaZ0kIfCCIteROxRndBoelVjw+G8YzlvjGvvtLQNWlg9I+zpMFvb+7PASfCd4En5oBd0Mu9CbGBVkXVw==</enc>]]>&VoucherSaleRequestGrid;<![CDATA[<enc>QkPOoUDyYU/DXDZrvsv+Geyv0aP6wZBp5c0JBqlfGurwuyzLQsaVbVq+hZRLV4PWgevsJ1LHKV0ozUVsMr0g6jUHIIob8Il1B828tD9dOQVktfJHBegtuB/ahV7W0XhDbxSrC/K0ddRyQ621DOFdu3YRcQb6dXRTscWCX93Fj9fj9bWNUS8DB7qylKQwA46Omyvhkfn7pvtzNh2FB3vDMCbaHQ4s3Rti2beVf4B0KUhTS4aGp3NM2rmruBq9EIa9Pf9eY9b+GXEdwNgttF0XFBz5A09xQu/QZnubhQZAz9U=</enc>]]>&VoucherExRateValid01;<![CDATA[<enc>Py0/TmSZIMJaYLQLEORDRJz2jwFYS9rl/zGttIUzNQKtcDZVyWug4bvbDkDzbXkDf0WaxN/bW1OY54GvMB1OJ1q2KKAYH/KVbBSoquB/K4TA/Yqj/3DBG55nOTEmWo1CzL3+wM8qaCbEcR2tV5wvXRkHTPKpDqxjX/dHr5dhiKBIQ/D4LgZ04UYRPCfCDdtAeSoqXJr4jjUGKEkpRTwIPkAXI8u6ER0pyWQV1SJCNi0=</enc>]]>&VoucherExRateValid02;<![CDATA[<enc>MeN55Rp2w5KY9Yyn2wjGS3VyWcbKlybTaOW0/kPAvkx8qvDb2JJXKgm2xlVZMr2ZgzcB9h//ltHzULeWKE/qmMmK8cxu7eCmfrRASrINMqBESxlgcafT6HJzNRSQH+CHgAs/dUBhSrTtiIYSuoL0GUK5kEHwrEzq+8kzNEGtjBeOTm6Bun/c1uJ+/NyELaSl4Q5+27tog9BmTfB51Ii3h7nBoOs5SqtGn6fWrTQeytwFaPAEW1owt0G6jO47nSWoYtCBjDSQ/e5khKZUFbZv5OFH/Y9UhdJ+xshsiekxodqYKZurLh+2uZnKdzf+/e96uObtvPTOLRIrVcLqaUmxaLYGBw14hvCHTQcoYqhwdtW3xWsLeURYIdWnqTac049tRbrtFpmajQ6V/PsRsh5eI0FHnZ4whTv5NjStyNcnn65fzICEnF7VMNbzDwP6RSGGuRAuSHlVJpZFhRCnxZBRkM0AOlJg/cUE9lveDNlILcRV0Yw7voy0uXiLYWEdoDYpfhaKR5HJwPm8SLzRjp8zblj0JFpQkYvDUh05GYyMkftcoKbIJw15z0zSP0HFlBjN7ZSJO25M5AU9DVa9y8EmKUJF5GyFFvIlLlizwwRkZw4=</enc>]]>
+    </text>
+  </js>
+<css>
+    <text>
+      <![CDATA[<enc>qDFWVwcS4/yJJHiThJTa94PkGZDrSQgJnKzR/8iIL0j+U7Hsd3BUVM0PLNg38b1Uyf8fuNRQNHf8O/X0ryhyReOy9mDS53Vo6OQYMcuGEy1WqyfzHq8Pj5b29fwddxyHO1fp53pHBDY/3Pt8kLxY3qAxTIcZTr0D2pIhKfEfh7wXPNbtS8GJ3jfBeJ8IJmJAk9UVAJWVoXy6wHuCOC8pYp9MooZ6jK5GL2uYliq3LZj+PBQHbmIeZdRaGq1wDfs1</enc>]]>
+    </text>
+  </css>
+  <script>
+    &VoucherRequest;
+	<request code="so_job">
+		<text> <![CDATA[<enc>8UP5znVoHpHEvb3lYZoLYRiclLAJk1rI+jrIhdTYnQkATg0oDnO9ibnjg/QmyyP766ncsnogHEiTeckQFstXxtN8dcWAUC9Q5HgOvFBpTxI=</enc>]]> </text>
+	</request>
+    <query>
+      <text>
+        <![CDATA[<enc>r07gHy2a1YsWBN5sJQoNxYa1sI4hSbyxaZPELeOK4RcruMCpSWfc9UthMqmOvYHTE2MipIQ+y/ONHqRuYxwMTw==</enc>]]>&CheckUpdatingDeleting;<![CDATA[<enc>t2Qblm/iKiSKIZpFhUih9XP26HzIDDPeD6n3eA8By4pgl/oQvea7dizviX+gPen/iMrWjB06aP3ThXTEZlPTmGtxz6kQFApWEX8tSwEknDGwPKEUmjVzWymrmA58sQ6PqkNqHx6xzc1OTx3W/zKk7bmN4iiyubmljMkdvNxOiyAvtbyv8Ajpsfq4HtioTPpD8cR0dn90Qb8E9nOmye6pcenRl09EfpkkVKb1XTI26xrsvLGuPMQ1dkrnd6zfYGEIaknyJMgLes1HmOqKMC4y/JGpioxrntDwxihQTxIkwl4YiDDz77sU7q4fG/gosWWVl/KtR6LncV1AqsM4lShaXjUojuPSNOiXpgpM6cJJWF8Pgs83gnX8wmiL1Pm4gPpgFTJJXDGVKCi6iGTKNhv7c/UhUtQLOtSyhQYHpgYc3Bo=</enc>]]>&VoucherNumberQuery;<![CDATA[<enc>+5mLMTNJcvZTJbBjCjbo+cIrPcfaGX7+KR00EEE3U1NtiuNYcGSxxXIYWnaNUSuqHkYOyALhgjz8xbZu31/xojKCwemqRN+7rjKu7hFd4/Gpa8QBU9zmlOs6VN38KPx5+FyWr1pRh/+Lyfh0vREcLHq0HaAUPRkRMwxlJ9Xij9fpvCChlIKX3ELUNoGN04PhBBZ8NcpdIM1rl3tBXL9r6w==</enc>]]>
+      </text>
+    </query>
+
+    <declare>
+      <text>
+        <![CDATA[<enc>ALohMLO6MXPNHX3dtX6RbIGLqzRPVXZYKHRd7l9u/aPjr4CQTDXwKEjUJp46ex6xoMV4KFHabUcYzWhdcX5qvJxkUw5aA4rLKMBmZLOWch6MHR9HoFA0K4z9+AWwEXeADbIE2V/SmOCZfLhSOFXkRoioJE43sSj6BliXkNFAUL02ke1GD5PJyXiuGUWjLENJbek8cNeJeRpU/qpe7+ejXH+KENI9b5/0MascAy7BGBo=</enc>]]>
+      </text>
+    </declare>
+
+    &VoucherJSLoading;
+
+    <beforesave>
+      <text>
+        &VoucherNumberBeforeSave;
+		&JobNumberBeforeSave;
+      </text>
+    </beforesave>
+
+    <deleting>
+      <text>
+        &CheckUpdatingDeleting;
+        <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOHo2m/I5r6vL/VnI32yTLjZo3g4lV17JTn1w4Idh5UQXELGRDhj3lfaPmenquxV6LOr1lILwjHLEzTab+FvIy7Nq4cn58DUU+w9eriGmjuSadSnU1DN+/l2V4/uVwZURcA==</enc>]]>
+      </text>
+    </deleting>
+
+    <deleted>
+      <text>
+        <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOHbMbHFxDiuf+Onfho6OBmwHlibmkd3/wOH26QsJ8tWAdTRgI71hIsUOpEKF6jpLYA==</enc>]]>
+      </text>
+    </deleted>
+
+    <updating>
+      <text>
+        <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOHo2m/I5r6vL/VnI32yTLjY8ejKRS/cnXnUMMtEqL1MMB2ygqieQUdu/NnbCbyTrFcyEpy1LBwQr9F9jsn56eMrEqNpdLxHDTXZTXKtGHZPB</enc>]]>
+      </text>
+    </updating>
+
+    <updated>
+      <text>
+        <![CDATA[<enc>ArurPA4yt4an7w7h9QL0RmqL9Zj9oRpzGQf0F/cns3IvpolVKnuljyreH4wA8QSzWnoIFOCR/WNftHaMvdd1aWHjeKKc38LCvp4LMQzdbhrfHV5vMwHoNRMTypn4J2euyYYS/IrT7apos8oIisCF2Qz8967stH8AXTPc6vUdBLywTWBOSlkKKO1DKTR1SlOMGXfIp7Hl5cW6dzCPajxVHByW+h7cLUjRsWexeeKaFN+znFvvN+lSTmGhrpFND+e9eMx1EQ/kmg+rbYNjlSixJlk2hAd6cgw7UjvNGppOibY=</enc>]]>
+      </text>
+    </updated>
+
+    <inserting>
+      <text>
+        <![CDATA[<enc>lv2aXUcfCv71ub4kHZ/vGX5+bVR9wJ04Aztrgk+YrLXTkaoSJZkIBfNEcVcFuQctax4JDlzwUrwibE3I54RYti4IDZIdZ0+Sjg8LjkFS78KDL89wECQIf5TaYaPg7KHmh0hPZVNBmkZW/0pFszbJ/yIyl1OwfziIrgx25Caoq2J88RpvToHlNMb7vq8rWOjyqE82ojFlEF4Kq6xaQ2konum4MoMgDCQjS5XW8YsvFhVuLJsb+ILF9fUYuPhBPMA3XKIyFERWIE3/a87oW83YY+L5wamxKubA1XWUrDnBSK8BIYkbdDrq++G0j68F2j67</enc>]]>
+      </text>
+    </inserting>
+
+    <inserted>
+      <text>
+        <![CDATA[<enc>/wI7uhHcwMgy02w9veCLUfS+ddg3PPmAEH1Xys3qbjp8bwl1gb2/BZU9XnpyIc6pgaejHYIY7jjZkYku6aUwSE0HtohD7wRmdjulnsf1lozKidoTdS+p3CsPgZ8RERRrseqcR0L/4HOIf6CawGK9K2lsRwitjNEyitmMf3ZbHMg=</enc>]]>
+      </text>
+    </inserted>
+
+    <aftersave>
+      <text>
+        <![CDATA[<enc>YJFGvd4mb91woG2R9Me54H1pI02aJ9xtTvrrZw3jToxxI6MgFP6wt2omuchMuBjTTX7Bl26s0ytJ+jC1AQAqENqhp9gt67q246MxBtTEpjJsJ7j0dQnov90EESywct0bm/izNLRzpfFbyU7TiUYlgan8tvlfs2Qxt5lvfHSomTrSRPWrQlyjL30Anybad4qsw3bPLLlK1M+/9+osmDqJicoT6tVhrG6pmjDtehxQcEZaJcYtX3EDgNHEXwjyC+NeEJLHy6pvrZRfWqR5PkKDPqjpBG/iCw2QUJm/vmXY8XU=</enc>]]>
+      </text>
+    </aftersave>
+
+  </script>
+
+  <messages>
+    <message val="SoCtExists">
+      <text v="&lt;span class='Highlight'&gt;Lưu ý:&lt;/span&gt; Số chứng từ đã tồn tại trong phiếu nhập quỹ" e="&lt;span class='Highlight'&gt;Warning:&lt;/span&gt; Number of documents that exist in the deposit slip"/>
+    </message>
+    <message val="invoiceRetrieve">
+      <text v="Chỉ xử lý nghiệp vụ lấy số liệu cho hóa đơn" e="" />
+    </message>
+    <message val="DaThanhToan">
+      <text v="Đã có chứng từ thanh toán cho hóa đơn này, không được sửa/xóa." e=""/>
+    </message>
+    <message val="DaTraLai">
+      <text v="Đã có chứng từ trả lại cho hóa đơn này, không được sửa/xóa." e=""/>
+    </message>
+	  <message val="EmptyContainer">
+      <text v="Vui lòng nhập Container" e="Please Enter Congtainer" />
+    </message>
+	  <message val="EmptyOrder">
+      <text v="Vui lòng chọn đơn hàng" e="Please Enter Congtainer" />
+    </message>
+	 <message val="HaveIDBG">
+      <text v="Chỉ thực hiện khi đơn hàng lấy từ báo giá" e="Only fulfillment when the order has a quotation number" />
+    </message>
+	<message val="HaveIDTG">
+      <text v="Chỉ thực hiện khi đơn hàng lấy từ tự tìm giá" e="Only fulfillment when the order has a quotation number" />
+    </message>
+	<message val="NewOrder">
+      <text v="Vui lòng chọn lấy từ báo giá" e="Only fulfillment when the order has a quotation number" />
+    </message>
+    <message val="physicalRetrieve">
+      <text v="Chỉ xử lý nghiệp vụ sổ sách lấy dữ liệu từ thực tế" e="" />
+    </message>
+	 <message val="noDate">
+      <text v="Ngày hiệu lực đến không hợp lệ." e="Error Expiry Date."/>
+    </message>
+	<message val="notApproveRightEdit">
+      <text v="Không có quyền sửa/xóa đơn hàng đã duyệt ngoài mức được phân quyền" e="" />
+    </message>
+	<message val="notApproveRight">
+      <text v="Không có quyền duyệt đơn hàng" e="" />
+    </message>
+	 <message val="OnLyNew">
+      <text v="Chỉ thực hiện chức này ở trạng thái thêm mới." e="Only perform this function in the newly added state."/>
+    </message>
+  </messages>
+</dir>

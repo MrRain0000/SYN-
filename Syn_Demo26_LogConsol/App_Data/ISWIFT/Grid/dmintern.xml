@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonGrid.xml">
+]>
+
+<dir id="dmintern" dirViewType="Grid"
+  xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Quản lý Thực tập sinh" e="Intern Management"></title>
+  <subtitle v="Thêm, xóa, sửa..." e="New, delete, edit..."></subtitle>
+  <grids>
+    <grid table="dmintern" fieldKey="Id" order="Id" allowFilter="true" allowOrder="true">
+      <fields>
+        <field name="Id" fieldType="PK" width="80" link="1" format="U">
+          <text v="Mã TTS" e="ID"></text>
+        </field>
+        <field name="Name" width="200">
+          <text v="Họ và tên" e="Name"></text>
+        </field>
+        <field name="Gender" width="0" hidden="true">
+          <text v="Mã giới tính" e="Gender Code"></text>
+        </field>
+        <field name="ten_gt" width="80" fieldType="EX">
+          <text v="Giới tính" e="Gender"></text>
+        </field>
+        <field name="Email" width="180">
+          <text v="Email" e="Email"></text>
+        </field>
+        <field name="Phone" width="110">
+          <text v="Điện thoại" e="Phone"></text>
+        </field>
+        <field name="cmnd_so" width="110">
+          <text v="Số CMND" e="Identity Card"></text>
+        </field>
+        <field name="cmnd_noi_cap" width="0" hidden="true">
+          <text v="Nơi cấp" e="Place of Issue"></text>
+        </field>
+        <field name="cmnd_ngay_cap" dataType="D" width="0" hidden="true">
+          <text v="Ngày cấp" e="Date of Issue"></text>
+        </field>
+        <field name="cmnd_ngay_hh" dataType="D" width="0" hidden="true">
+          <text v="Ngày hết hạn" e="Expiration Date"></text>
+        </field>
+        <field name="ma_qg" width="0" hidden="true">
+          <text v="Mã quốc tịch" e="Nationality Code"></text>
+        </field>
+        <field name="ten_qg" width="0" hidden="true" fieldType="EX">
+          <text v="Quốc tịch" e="Nationality"></text>
+        </field>
+        <field name="ma_ttp" width="0" hidden="true">
+          <text v="Mã quê quán" e="Hometown Code"></text>
+        </field>
+        <field name="ten_ttp" width="0" hidden="true" fieldType="EX">
+          <text v="Quê quán" e="Hometown"></text>
+        </field>
+        <field name="ma_dt" width="0" hidden="true">
+          <text v="Mã dân tộc" e="Ethnicity Code"></text>
+        </field>
+        <field name="ten_dt" width="0" hidden="true" fieldType="EX">
+          <text v="Dân tộc" e="Ethnicity"></text>
+        </field>
+        <field name="dia_chi" width="0" hidden="true">
+          <text v="Địa chỉ thường trú" e="Residence Place"></text>
+        </field>
+        <field name="School" width="160">
+          <text v="Trường" e="School"></text>
+        </field>
+        <field name="Position" width="0" hidden="true">
+          <text v="Mã Vị trí" e="Position Code"></text>
+        </field>
+        <field name="ten_vtcv" width="120" fieldType="EX">
+          <text v="Vị trí thực tập" e="Position"></text>
+        </field>
+        <field name="Department" width="0" hidden="true">
+          <text v="Mã Phòng ban" e="Department Code"></text>
+        </field>
+        <field name="ten_pb" width="120" fieldType="EX">
+          <text v="Phòng ban" e="Department"></text>
+        </field>
+        <field name="StartDate" dataType="D" width="110">
+          <text v="Ngày bắt đầu" e="Start date"></text>
+        </field>
+        <field name="EndDate" dataType="D" width="110">
+          <text v="Ngày kết thúc" e="End date"></text>
+        </field>
+        <field name="Mentor" width="0" hidden="true">
+          <text v="Mã Người hướng dẫn" e="Mentor Code"></text>
+        </field>
+        <field name="ten_mentor" width="150" fieldType="EX">
+          <text v="Người hướng dẫn" e="Mentor"></text>
+        </field>
+        <field name="EvaluationScore" dataType="N" format="0" width="80">
+          <text v="Điểm" e="Score"></text>
+        </field>
+        <field name="EvaluationResult" width="100">
+          <text v="Kết quả" e="Result"></text>
+        </field>
+        <field name="EmergencyPhone" width="110">
+          <text v="SĐT người thân" e="Relative's Phone"></text>
+        </field>
+        <field name="Status" width="110">
+          <text v="Trạng thái" e="Status"></text>
+        </field>
+      </fields>
+
+      &DefaultButton;
+
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000)
+set @strKey = ''
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join (select ma_gt, ten_gt from dmgioitinh) b on a.Gender = b.ma_gt left join (select username, nickname from vdmnv) c on a.Mentor = c.username left join (select ma_vtcv, ten_vtcv from dmvtcv) d on a.Position = d.ma_vtcv left join (select ma_pb, ten_pb from dmpb) e on a.Department = e.ma_pb left join (select ma_qg as qg_ma_qg, ten_qg from dmquocgia) qg on a.ma_qg = qg.qg_ma_qg left join (select ma_ttp as ttp_ma_ttp, ten_ttp from dmttp) ttp on a.ma_ttp = ttp.ttp_ma_ttp left join (select ma_dt as dt_ma_dt, ten_dt from dmdantoc) dt on a.ma_dt = dt.dt_ma_dt', 'b.ten_gt, c.nickname as ten_mentor, d.ten_vtcv, e.ten_pb, qg.ten_qg, ttp.ten_ttp, dt.ten_dt', '@@key', @strKey, @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+            ]]>
+          </text>
+        </query>
+        <finding>
+          <text>
+            <![CDATA[
+declare @strKey nvarchar(3000)
+set @strKey = @strFinding
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', 'left join (select ma_gt, ten_gt from dmgioitinh) b on a.Gender = b.ma_gt left join (select username, nickname from vdmnv) c on a.Mentor = c.username left join (select ma_vtcv, ten_vtcv from dmvtcv) d on a.Position = d.ma_vtcv left join (select ma_pb, ten_pb from dmpb) e on a.Department = e.ma_pb left join (select ma_qg as qg_ma_qg, ten_qg from dmquocgia) qg on a.ma_qg = qg.qg_ma_qg left join (select ma_ttp as ttp_ma_ttp, ten_ttp from dmttp) ttp on a.ma_ttp = ttp.ttp_ma_ttp left join (select ma_dt as dt_ma_dt, ten_dt from dmdantoc) dt on a.ma_dt = dt.dt_ma_dt', 'b.ten_gt, c.nickname as ten_mentor, d.ten_vtcv, e.ten_pb, qg.ten_qg, ttp.ten_ttp, dt.ten_dt', '@@key', @strKey, @@filterKey, '', @pageIndex, 50, @@admin, @@userId
+            ]]>
+          </text>
+        </finding>
+      </script>
+    </grid>
+  </grids>
+
+  <js>
+    <text>
+      <![CDATA[
+function grid$dmintern(f){
+  this.constructor(f);
+}
+grid$dmintern.prototype = new DirEvent();
+grid$dmintern.prototype.afterInit = function(){
+  var p = this._dir;
+}
+      ]]>
+    </text>
+  </js>
+
+  <css>
+    <text>
+      <![CDATA[
+.table-bottom{
+  left: 0px!important;
+  height: calc(100% - 77px);
+  top: 0px;
+  position: relative;
+  margin-top: 27px;
+  clear: both;
+  border-bottom: 1px solid #ddd;
+}
+#content .dir{
+  position: relative !important;
+  height: 100%;
+}
+@media only screen and (max-width: 767px) {
+  .table-bottom{
+    margin-top: 42px;
+    height: calc(100% - 92px);
+  }
+}
+#JS_dmintern_Grid th,
+#JS_dmintern_Grid td {
+  text-align: center !important;
+}
+#JS_dmintern_Grid th {
+  vertical-align: middle !important;
+}
+      ]]>
+    </text>
+  </css>
+</dir>

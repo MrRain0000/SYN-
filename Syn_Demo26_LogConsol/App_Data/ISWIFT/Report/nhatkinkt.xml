@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<report xmlns="urn:schemas-iswift:struct-report">
+  <query>
+    <text>
+      <![CDATA[
+SELECT nk.id_nhatki, nk.ngay_ct, nk.so_ct, nk.ma_ct, nk.ten_ct,
+       nk.ma_tk_no, nk.ten_tk_no, nk.ma_tk_co, nk.ten_tk_co,
+       nk.so_tien, nk.dien_giai, nk.ghi_chu,
+       CASE WHEN nk.status = '1' THEN N'Nháp' 
+            WHEN nk.status = '2' THEN N'Đã ghi sổ' 
+            ELSE N'Hủy' END as status_text,
+       nk.created_date, nk.created_by
+FROM nhatkinkt nk with(nolock)
+WHERE id_nhatki = @id_nhatki
+      ]]>
+    </text>
+  </query>
+
+  <forms>
+    <form id="010" fileName="nhatkinkt_01" fileType="rdlc" exportExt="pdf" image="pdf">
+      <text v="Mẫu chuẩn (.pdf)" e="Standard Templates"></text>
+    </form>
+    
+    <form id="020" fileName="nhatkinkt_01" fileType="rdlc" exportExt="xlsx" image="excel">
+      <text v="Mẫu chuẩn (.xlsx)" e="Standard Templates"></text>
+    </form>  
+  </forms>
+
+  <fields>
+    <field name="title" type="C">
+      <text v="Thông tin nhật kí kế toán" e="Journal Entry Information"/>
+    </field>
+    <field name="h_ngay_ct" type="C">
+      <text v="Ngày chứng từ:" e="Voucher Date:"/>
+    </field>
+    <field name="h_so_ct" type="C">
+      <text v="Số chứng từ:" e="Voucher Number:"/>
+    </field>
+    <field name="h_ma_ct" type="C">
+      <text v="Loại chứng từ:" e="Voucher Type:"/>
+    </field>
+    <field name="h_ma_tk_no" type="C">
+      <text v="Tài khoản Nợ:" e="Debit Account:"/>
+    </field>
+    <field name="h_ma_tk_co" type="C">
+      <text v="Tài khoản Có:" e="Credit Account:"/>
+    </field>
+    <field name="h_so_tien" type="C">
+      <text v="Số tiền:" e="Amount:"/>
+    </field>
+    <field name="h_dien_giai" type="C">
+      <text v="Diễn giải:" e="Description:"/>
+    </field>
+    <field name="h_status" type="C">
+      <text v="Trạng thái:" e="Status:"/>
+    </field>
+  </fields>
+
+</report>

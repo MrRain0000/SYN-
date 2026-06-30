@@ -1,0 +1,109 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonFilter.xml">
+  <!ENTITY ReportFilterItemGroup SYSTEM "..\Include\XML\ReportFilterItemGroup.xml">
+  <!ENTITY ReportFilterStockType SYSTEM "..\Include\XML\ReportFilterStockType.xml">
+  <!ENTITY ReportJSLoading SYSTEM "..\Include\XML\ReportJSLoading.xml">
+  <!ENTITY ReportFilterUnit SYSTEM "..\Include\XML\ReportFilterUnit.xml">
+  <!ENTITY ReportFiltering SYSTEM "..\Include\XML\ReportFiltering.xml">
+  <!ENTITY ReportDataAnalysisStruct SYSTEM "..\Include\XML\ReportDataAnalysisStruct.xml">
+]>
+
+<dir id="hrbluongnv" table="" height="" fieldKey="id" dirViewType="Dialog" dirObjectType="Report" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Bảng chi tiết thanh toán lương cho nhân viên" e="" />
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120"  >
+      <fields>
+				<field name="ky" label="1" field="[40]" format="-1" maxLength="2" allowBlank="false"  dataType="I" aliasName="@DFMonth" >
+					<text v="Kỳ" e="Perid"></text>
+				</field>
+				<field name="nam" label="1" field="[60]" format="-1" maxLength="4" allowBlank="false" dataType="I" aliasName="@DFYear">
+					<text v="Năm" e="Year"></text>
+				</field>
+      </fields>
+    </form>
+
+    <form tabPageIndex="1" gravity="MiddleLeft" height="210" columns="120,120,120,120,120"  >
+      <text v="Thông tin chung" e="General"></text>
+      <fields>
+        <field name="ma_bp" format="U" viewType="Lookup" label="1" field="1" clientDefault="true" >
+          <text v="Bộ phận" e="Department"></text>
+          <viewInfo lookupType="One" lookupId="hrdmbp" lookupKey="status=1" lookupCheck="1=1" lookupRef="ten_bp" lookupInfo="hrdmbp|ma_bp|ten_bp" />
+        </field>
+        <field name="ten_bp" nextRow="false" fieldType="EX" readOnly="true" clientDefault="true" inactivate="true" label="" field="-" aliasName="cast('' as nvarchar(4000)) as ">
+          <text v="" e=""></text>
+        </field>
+        <field name="ma_nv" viewType="Lookup" label="1" field="1"  aliasName="b">
+          <text v="Mã nhân viên" e="Employee ID"></text>
+          <viewInfo lookupType="One" lookupId="hrdmnv" lookupKey="status=1" lookupCheck="1=1" lookupRef="ho_ten_nv"/>
+        </field>
+        <field name="ho_ten_nv" nextRow="false" fieldType="EX" readOnly="true" inactivate="true" label="" field="-" >
+          <text v="Tên nhân viên" e="Employee Name"></text>
+        </field>
+        <field name="mau_bc" viewType="Combobox" valueDefault="hrbluongnvA" label="1" field="[360]" >
+          <text v="Mẫu báo cáo" e="Report Form"></text>
+          <viewInfo>
+						<options cache="false" query="select mau_bc, ten_maubc from dmmaubc where ma_maubc = '@@controller' order by mau_bc">
+						</options>
+          </viewInfo>
+        </field>
+				<field name="mau_bc_cmd" nextRow="false" label="" field="[40]" viewType="Command" >
+					<text v="..." e="..."></text>
+					<viewInfo>
+						<options>
+							<option val="add">
+								<text v="Tạo mẫu báo cáo mới" e="Create New Report Form"></text>
+							</option>
+							<option val="edit">
+								<text v="Sửa mẫu đang chọn" e="Edit Selected Report Form"></text>
+							</option>
+							<option val="delete">
+								<text v="Xóa mẫu đang chọn" e="Delete Selected Report Form"></text>
+							</option>
+						</options>
+					</viewInfo>
+				</field>
+				&ReportDataAnalysisStruct;
+      </fields>
+    </form>
+
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>FHgsrWa9DnYMXd/lKquHKo5q3+c9QsbCJ8nuAGMX7IpeeLXdlt9cRhob3zBWVeoGv8Yhnvvd9PGTd+o/zIFmmd0TqlfJ8kaP/g1ugwId1WbvlWOFvz/HQN2izqEuv2atQu1PoXYn6U/0RiiN7zWbRjKH7VoyUIMnLxWCV6j0WYmULwnJPlH5NhoDAhynuT8NqDGzNWGo+pvxZR0cJVA2LqoXjSiUYmV5FjQc3yuH8bDlrJ1ukh0YgzMSTHe8OQqBvN6EP1jhnBwoAnVRtPtxSZ2SARhz1n1SobrB2G82p/knMH/qysby8vQrElR7EY7lTw8ebZOU2hefOmopfdLo2RdRsRYYJUcGNyyhR8koKDTqfDKvt6NGTC7Nu6twVvWhs6jbpTGv24ZkyK5O2bek0I4r679lO2nxaLuWpl+eB0tsCJY+om4PYcC7IEY5GCh2zqe0ot8nahCMoagHa3mq8Ei6xMuuN8+39HQ61Jo3l1Jz2qYCzQ+kxYUwntA8uWkyAUe8vvhc2/R81DbsKd+atX0cbkFMGKwPMETELNZkyF8fknOL/XxKkUaHVatDAXxuMMWDBKQyyzW3FDuRe2hkEEksZRjPLrsyH8KeNWsw9Nqly37SaPrRLfMUvAQ2tbw3fNikMO2y3iGdUgUAAmXRbzCMJfdVwwMzT3qyUwKUtb/2/V1FEasJ4U/3RVdUXcpLWpnoLYUDgvmLgCPZRCacEnMYcRj2ChIpAWWj62bNoWbn6p8j3Fg8UhQhqaeIUkgXHhjvrl1pmtfOODXVjDZqkKPiAQ2gppPPtgJBiWGYlK/mfTORsgDp3daUUyUSuu3XSMX1ylGI9lRxQtIC8D1zqVY/VwCknyKPlgdn7pLGYVfE1/w317BhxhO6ehofvzUfwj+SuqcWQzA9KLmuWrWKTybb6tWS4pKqpqrRwOyIaBE=</enc>]]>
+    </text>
+  </js>
+  <css>
+    <text>
+      <![CDATA[<enc>KC1cKJv5fV3yTGRKpOAWLD6D+1O50m2KEkejvy1qODvFmaku16DNSSq+fDtVVROIpeMXo7Vh3WlKQn6dXQeBANHnfwB+2/5A9kBH1uu7juulJO+K+LoQ8eHlPwTjm8QmnBVYxvcorsUdV5zNVMIDpA==</enc>]]>
+    </text>
+  </css>
+  <script>
+		<request code="deleteForm">
+			<text>
+				<![CDATA[<enc>l2RBYdHOlenDqXbxvQR0ApQLZoyECDWeNQx53dViS0omPpTnDWipnTeyDYvZbolBtBI41vvYPxKFoKZhyQnOGstKbfZhIOH/uOYu8mg09Y66L70BLo1cbqHXVstKiYrz</enc>]]>
+			</text>
+		</request>
+		<request code="hrmauluong01">
+			<text>
+				<![CDATA[<enc>UG2jMklgVrFD2k36J3VC6Abwrb/r+jswzbsygfQT7AqQHefJauHTLt4D1Rie5b6cD4oNt9TsUIO63GI0zWl3FWp+A51kDCz4wT3WxBzsEll//+k98AmAVErdWX83JPwRQJJ+vZUm58Sixt9Ppz1rSDuXWkOBfGkl4qVdiC8HkrkP3SF1NcUSW7n0QNmHZW2jq8Snq8ufTkL8QWVgieGUHpywnD1+cU0BtZA4jW6qujgg4aepOE07Y345LAeuijQ/+Ovh15YbahNDyqd0NNZHP5jeQob8odEiKLwrm3UVd1A=</enc>]]>
+			</text>
+		</request>
+    <processing>
+      <text>
+        <![CDATA[<enc>g+KZ+QKBlC+LdD0jHhpbmRlzK7Tv4QHABOYvLHrAd3CfFCNf/z42gJEe+0hRypt/oWS7I4DfrA9XvtnNGbpKNI1aGi/gV1LL0+D/6o9y6Lml+Sdi+W28H0VJihfv6Zha</enc>]]>
+      </text>
+    </processing>
+    &ReportJSLoading;
+  </script>
+
+  <messages>
+    <message val="savedone">
+      <text v="Mẫu báo cáo đã lưu thành công" e=""/>
+    </message>
+  </messages>
+</dir>

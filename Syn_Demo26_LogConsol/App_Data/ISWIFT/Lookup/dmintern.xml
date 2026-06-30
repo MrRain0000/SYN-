@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<dir id="dmintern" dirViewType="Lookup"
+  xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Danh mục Thực tập sinh" e="Intern Directory"></title>
+  <grids>
+    <grid table="dmintern" fieldKey="Id" fieldname="Name" order="Name" allowFilter="true" allowOrder="true" key="">
+      <fields join="">
+        <field name="Id" fieldType="PK" width="80" filterType="code">
+          <text v="Mã" e="Id"></text>
+        </field>
+        <field name="Name" width="250">
+          <text v="Họ và tên" e="Name"></text>
+        </field>
+        <field name="School" width="180">
+          <text v="Trường" e="School"></text>
+        </field>
+        <field name="Status" width="120">
+          <text v="Trạng thái" e="Status"></text>
+        </field>
+      </fields>
+      <script>
+        <query>
+          <text>
+            <![CDATA[
+DECLARE @key2 nvarchar(3000)
+SELECT @key2 = (CASE WHEN @lookupKey = '' THEN '1=1' ELSE @lookupKey END) + CASE WHEN @val = '' THEN '' ELSE ' AND (CAST(@@fieldKey AS NVARCHAR(20)) LIKE N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'' OR @@fieldName LIKE N''%' + dbo.ISWIFTFunctionReplaceSQLValue(@val) + '%'')' END;
+exec ISWIFTStoreTableLoading '@@table', '@@fieldKey', '@@fields', @@fieldOrder, '', '', '', '', N'@@key', @key2, @@filterKey, '', @pageIndex, 10, @@admin, @@userId
+            ]]>
+          </text>
+        </query>
+      </script>
+    </grid>
+  </grids>
+</dir>
+

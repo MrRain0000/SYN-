@@ -1,0 +1,115 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonFilter.xml">
+]>
+
+<dir id="ndtctrainingAI" table="" height="" fieldKey="Code" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Điều kiện lọc" e="Filter Condition"></title>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,240,120"  >
+      <fields>
+		<field name="ten_nd" label="1" field="-" disabled="false" operation="a.ten_nd like N'%%s%'">
+			<text v="Tiêu đề" e="Title"></text>
+        </field>
+		<field name="noi_dung" label="1" field="-" disabled="false" operation="a.noi_dung like N'%%s%'">
+			<text v="Nội dung" e="Content"></text>
+        </field>
+		
+		<field name="status" viewType="Combobox" inactivate="true" label="1" field="[150]" operation="=" >
+          <text v="Trạng thái" e="Status"></text>
+          <viewInfo>
+            <options>
+              <option val="1">
+                <text v="1 - Đang kích hoạt" e="1 - Activating"></text>
+              </option>
+              <option val="0">
+                <text v="0 - Không kích hoạt" e="0 - Not activated"></text>
+              </option>
+			  <option val="">
+                <text v="Tất cả" e="All"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[
+function filter$ndtctrainingAI(p){
+  this.constructor(p);
+}
+filter$ndtctrainingAI.prototype = new DirEvent();
+filter$ndtctrainingAI.prototype.afterInit = function(){
+	var p = this._dir;
+	
+	const vAdmin = $.localVal('$USERINFO').Items[3];
+	const vUserID = $.localVal('$USERINFO').Items[1];
+	
+	if (vAdmin == 1) {
+		p.find(".control-label.ma_donvi,.control-label.ten_donvi").css("display", "block");
+
+	} else {
+		p.find(".control-label.ma_donvi,.control-label.ten_donvi").css("display", "none");
+		
+		p.request('LoadDonvi', '', [['user_id','I', vUserID]]);
+	}
+	
+	const CodeTrain = 'TTCK';
+	
+	p.request('LoadMaDaoTao', '', [['Code','C', CodeTrain]]);
+}
+
+
+         ]]>
+    </text>
+  </js>
+
+  <script>
+  <request code="LoadDonvi">
+	<text>		
+	  <![CDATA[
+	  
+	DECLARE @username VARCHAR(32), @maDonViToChuc VARCHAR(32), @tenDonViToChuc NVARCHAR(255);
+	
+	SELECT @username = username FROM sysuserinfo WHERE user_id = @user_id
+	
+	SELECT @maDonViToChuc = ma_dv FROM dmnv WHERE ma_nv = @username
+	
+	SELECT @tenDonViToChuc = ten_donvi FROM dmdonvitochuc WHERE ma_donvi = @maDonViToChuc
+	
+	IF @maDonViToChuc IS NULL BEGIN
+        SET @maDonViToChuc = ''
+		SET @tenDonViToChuc = ''
+    END
+	
+	SELECT @maDonViToChuc [!ma_donvi], @tenDonViToChuc [!ten_donvi]
+
+	]]>
+	</text>
+  </request>
+	  <request code="LoadMaDaoTao">
+		<text>		
+		  <![CDATA[
+		
+		DECLARE @ma_daotao VARCHAR(32), @ten_daotao NVARCHAR(255)
+
+		SELECT TOP 1 
+			@ma_daotao = a.Code, 
+			@ten_daotao = b.ten_daotao
+		FROM ai_SystemTemplate a 
+			LEFT JOIN dmdaotao b ON b.ma_daotao = a.Code
+		WHERE a.Code = @Code
+
+		SELECT @ma_daotao [!Code], @ten_daotao [!ten_daotao]
+		
+		]]>
+		</text>
+	  </request>
+  </script>
+</dir>

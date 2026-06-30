@@ -1,0 +1,238 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY ReportFilterItemGroup SYSTEM "..\Include\XML\ReportFilterItemGroup.xml">
+  <!ENTITY ReportFilterCustomerGroup SYSTEM "..\Include\XML\ReportFilterCustomerGroup.xml">
+  <!ENTITY ReportFilterStockType SYSTEM "..\Include\XML\ReportFilterStockType.xml">
+  <!ENTITY ReportJSLoading SYSTEM "..\Include\XML\ReportJSLoading.xml">
+  <!ENTITY ReportFilterUnit SYSTEM "..\Include\XML\ReportFilterUnit.xml">
+  <!ENTITY ReportFiltering SYSTEM "..\Include\XML\ReportFiltering.xml">
+  <!ENTITY PivotScript SYSTEM "..\Include\Script\ReportAnalysisJS.js">
+
+]>
+
+<dir id="queryEmployee" dirViewType="Dialog" dirObjectType="Report" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Truy vấn thông tin nhân viên" e=""></title>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120,120,120" >
+      <fields>
+        <field name="data_analysis_struct" label="1" field="[360]" inactivate="true" aliasName="@" viewType="Combobox">
+          <text v="Mẫu phân tích DL" e="Data Analysis Form"></text>
+          <viewInfo>
+            <options cache="false" query="select id, formname%l from sysreportpivot where (user_id in (0, @@userId) or form_type = 1) and controller = '@@controller' order by user_id, id">
+              <option val="">
+                <text v="Tự tạo mẫu truy vấn" e="No Analysis"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+        <field name="btn_save_new" nextRow="false" label="" field="[80]" viewType="Command">
+          <text v="Lưu mới" e="Save New"></text>
+        </field>
+        <field name="btn_save_overwrite" nextRow="false" label="" field="[80]" viewType="Command">
+          <text v="Lưu đè" e="Overwrite"></text>
+        </field>
+        <field name="btn_delete_form" nextRow="false" label="" field="[80]" viewType="Command">
+          <text v="Xóa" e="Delete"></text>
+        </field>
+      </fields>
+    </form>
+    <form tabPageIndex="1" gravity="MiddleLeft" height="520" columns="100,100,100" >
+      <text v="Mẫu phân tích" e=""></text>
+      <fields>
+        <field name="data_struct_label" label="3" field="">
+          <text v="Cột phân tích" e="Column"></text>
+        </field>
+        <field name="data_struct" cellCss="height: 420px;" label="" field="[270]" viewType="List">
+          <text v="Danh sách" e="List"></text>
+          <viewInfo listType="Multi"></viewInfo>
+        </field>
+      </fields>
+    </form>
+    <form tabPageIndex="1" gravity="MiddleRight" columns="100, 50, 50, 50, 50, 50, 100" >
+      <fields>
+        <field name="data_rows_label" blank="[220]" label="2" field="">
+          <text v="Dữ liệu truy vấn" e="Dữ liệu truy vấn"></text>
+        </field>
+
+        <field name="btn_remove_rows" label="" field="[50]" viewType="Command">
+          <text v="Xóa" e="Xóa"></text>
+        </field>
+        <field name="btn_add_rows"  nextRow="false"  label="" field="[90]" viewType="Command">
+          <text v="Thêm" e="Thêm"></text>
+        </field>
+
+        <field name="btn_moveup_rows" nextRow="false" label="" field="[40]" viewType="Command">
+          <text v="Lên" e="Up"></text>
+        </field>
+        <field name="btn_movedown_rows" nextRow="false" label="" field="[40]" viewType="Command">
+          <text v="Xuống" e="Down"></text>
+        </field>
+
+        <field name="data_rows" nextRow="false" label="" field="[220]" viewType="List" cellCss="height:420px;">
+          <text v="Danh sách" e="List"></text>
+          <viewInfo listType="Multi">
+          </viewInfo>
+        </field>
+
+        <field name="data_columns_label" label="[220]" field="">
+          <text v="Dữ liệu cột" e="Dữ liệu cột"></text>
+        </field>
+        <field name="data_pivot_label" label="[220]" field="" nextRow="false">
+          <text v="Giá trị" e="Giá trị xoay"></text>
+        </field>
+
+        <field name="data_columns" hidden="true" label="" field="[220]" viewType="List" cellCss="height:150px;">
+          <text v="Danh sách" e="List"></text>
+          <viewInfo listType="Multi">
+          </viewInfo>
+        </field>
+        <field name="data_pivot" label="" field="[220]" viewType="List" cellCss="height:150px;"  nextRow="false">
+          <text v="Danh sách" e="List"></text>
+          <viewInfo listType="Multi">
+          </viewInfo>
+        </field>
+      </fields>
+    </form>
+    <form tabPageIndex="2" gravity="MiddleLeft" height="500" columns="120,120,120,120,120" >
+      <text v="Thông tin mẫu" e="Form Info"></text>
+      <fields>
+        <field name="name" label="1" field="3" >
+          <text v="Tên mẫu" e="Name"></text>
+        </field>
+        <field name="name2" label="1" field="3" >
+          <text v="Tên khác" e="Name 2"></text>
+        </field>
+        <field name="form_type" label="1" viewType="Combobox" field="3" >
+          <text v="Loại mẫu"  e="Form Type"></text>
+          <viewInfo>
+            <options>
+              <option val="0">
+                <text v="Mẫu cho người sử dụng hiện tại"  e="Form For Current User"></text>
+              </option>
+              <option val="1">
+                <text v="Mẫu chung cho tất cả người dùng"  e="Common Form For All User"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+        &ReportFiltering;
+      </fields>
+    </form>
+    <form tabPageIndex="3" gravity="MiddleLeft" height="500" columns="120,120,120,120,120" >
+      <text v="Lọc dữ liệu" e="Filter"></text>
+      <fields>
+        <field name="ma_bp" viewType="Lookup" label="1" field="1" operation="a.ma_bp in (select ma_bp from hrdmbp a where exists(select 1 from hrdmbp x where x.ma_bp like '%s%' and a.bp_ref like x.bp_ref + '%'))">
+          <text v="Bộ phận" e="Department"></text>
+          <viewInfo lookupType="One" lookupId="hrdmbp" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_bp" />
+        </field>
+        <field name="ten_bp" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+          <text v="" e=""></text>
+        </field>
+        <field name="ngay_sinh1" label="1" field="1" operation="a.ngay_sinh &gt;= %s" dataType="D">
+          <text v="Ngày sinh từ/đến" e="Date From/To"></text>
+        </field>
+        <field name="ngay_sinh2" label="" field="1" operation="a.ngay_sinh &lt;= %s" dataType="D" nextRow="false">
+          <text v="" e=""></text>
+        </field>
+        <field name="ma_nv" viewType="Lookup" label="1" field="1" operation="like">
+          <text v="Mã nhân viên" e="Employee ID"></text>
+          <viewInfo lookupType="One" lookupId="hrdmnv" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_nv" />
+        </field>
+        <field name="ten_nv" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+          <text v="" e=""></text>
+        </field>
+        <field name="ho_ten_nv" label="1" field="2" operation="(a.ho_nv like N'%%s%' or a.ten_nv like N'%%s%')">
+          <text v="Tên phân viên" e="Employee Name"></text>
+        </field>
+        <field name="ma_unit" hidden="true" viewType="Lookup" inactivate="true" label="1" field="2" >
+          <text v="Đơn vị" e="Unit"></text>
+          <viewInfo lookupType="Multi" lookupId="sysunit" lookupKey="status = 1 and unit_id in (select unit_id from dbo.iswiftFunctionGetUnitIDRight(@@userId, @@admin, ''))" lookupCheck="1 = 1" lookupRef="ten_unit" />
+        </field>
+        <field name="ten_unit" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+          <text v="" e=""></text>
+        </field>
+      </fields>
+    </form>
+  </forms>
+
+  <buttons>
+    <button id="filterOk" default="true">
+      <text v="Xem" e="View"></text>
+    </button>
+    <button id="filterCancel">
+      <text v="$CancelLabel" e="$CancelLabel"></text>
+    </button>
+  </buttons>
+
+  <js>
+    <text>
+      <![CDATA[<enc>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</enc>]]>&PivotScript;
+    </text>
+  </js>
+
+  <css>
+    <text>
+      <![CDATA[<enc>ZPeHKplMS/iwfpr3+m3BfFJHVUiOVZtEy/fEzD3IyFddFszWC0+2+jyohffxuHoCHZU/g5iWY5wCTRrfgRPf1Ko5WqaZdhIyNnEIy7xevcJVoNrqNRBtreJeqQI+fbmUAceU2whcJSlQ/A9HZlcIDTpBfV5z7rXQ8uw0npLXy3EDHF8Ina3xT/5bO2Y+3c48RQJ+Nev1nu9bw1cUxeiAiWFEqC4qSG1AUQ3wYM1ABtO8RrIGh7Q9ee4D+518HploG/zLz/Toe0Mk2Z+D7/nd4U9BLuw9u7KdVLQVR/hUIi00Fvr3gj6+2YqyI5UsxJoF7cgoPfiKn93H943R4+uvCXgd1Lp0/ivsbhqVyHsroZo6oNckUGsjPhpOPMPwWtCtExBxGeL7EH6xvlWeHQyQ6uaKWxKmf8mlvOqtkvH5rzGsgawesxl5z7X+iHGvOkyxBceL0N9GLVXLd0HmggdFtIuLTSeaGiDqjYQ1sBD9FokgiFBbPmdDOlafTKZKsao0Dd2bKp6r8a50pB31ViYlWyNYN9XFJVfSbqYjBrNu2KCv7d2eDOHQF9XsWNXKE6/bTsZhVd0j1Ue/Xl5miyvjNRj52lrTtWR7miww8hV36fAagzN9cetUIUYP8kmSpvmn5VyYGzv8dJiwFQ8agZrYJC9Y6+7C7Jlm1a+Q0OEmi7CaFW8fC8tLni01IneL63JsggiZCON2YI9MW3PFgiscacxhVwKne6WF4+9LTM+qoLqtArBTG/iay1JQ5Um3yaz0Gi62h3X2AVGjtlDRvTlREgpqvPFd+s0lQYPPb3Yq0qqDSd48ACLKvgOwXd9i2BT1cq1kdMbgFn4CagBQqmJVgqTmiE3epyVjxp9SUwAA1+3P2NLYieysQ1mVQEeZA3ERmEvJys6jaeKdikeVV5GadtsIOTnyn3/4u+BKfLTv4lIZMSNwqsmnX422SAbn5bJSNSrmPVa5qEeSwrdBr809ftKigts+w+Ld2OPBPm13QwvjuTlDS38Y6nqWrG+7/hjNXvWZCoX8XjcdX/qY9zhv1/OA/rF9rXx6bTrmYEd7cZKj3eD95cLZN4aWMK5uhqq0RDeTmZ0H2WYTzn56/pRJ/V9ZkGSsWL0QM/38rnVw2+wzUnCWQKYXrTCKkSXBFZvSm1Se9qlL+Lkuf+JB+quwVUB52oGuwOjd92LD9hBuEC2NmUb+zE/NhUpPP7LEUMk+Pp6PrMaM4levsCVe+8wpihqfntOnWy/AjDhfTZAa+Lb7fsTuaJAX52NPDQDx5ijDxAzd1a9te3IoT8ccCsanJllnpdPPTh2wILwVWIUA5BiSkCZL87NQkBpuf7thyZJcPaNMjl9zwh6lyHxs+2cRx6k+skHndHFPybJl5RABjK6ol87HuWFu7c5vOeYtKhvlZhI41Zz0FhgCM7rVvPIL0URrtnkd24WCeSAIJr8u0vaksSTl5uPUQoqyyzAFu0rvQXTYccGrXfXLFsXNCq7MpkPcjvLCGFZWdZIsqjCfeInYfFAz/B8lB6GSHT0ezF1fxKQanWDSZxiBxIMCy3GdaGZ9Hc8xEGB790fPPKFo3TdO8mjxDIMgyHHK0mQN+i6r</enc>]]>
+    </text>
+  </css>
+
+  <script>
+    <request code="GetRight">
+      <text>
+        <![CDATA[<enc>GJgBVkOd9xy3In+SUACpOGaLg5aHMTMR/UOodHw040kNc4I9CziS9fwUVno3H9KkFmXu4y65OTN3xRR0WflcibW4ZHwJ248pAO/AqYU0ggHa6VBT2FYmr3GUq92RgpIT</enc>]]>
+      </text>
+    </request>
+
+    <request code="GET">
+      <text>
+        <![CDATA[<enc>z0V0MGDsEwBAF9rbikyhSJjB4KC/JqwRs1g4GYfPqYHMXuJlJlnjGkI5LuyV5ZgF9BBvtchbfTrPeOZok8wxj6lodyjf0sneFuqtkIon7wYqtLfU4P6Pv/a1CTrWCwCL48CS18czCSQLdidWv5yVidurn8mMCR4xOJkTg4cfDEA=</enc>]]>
+      </text>
+    </request>
+
+    <request code="NEW">
+      <text>
+        <![CDATA[<enc>i5Lnm048pZ6nzCq5D83GA/GXePHJkqay36Vn0Z5QDMipws2zV3wqU7Y+fOktDEHIyhHF0xmXQis+pu4nqkdewAS08Ya+wi+s5dXoo4qQGM8mF94fQRme+KZIqd7OOjV6VdOXt73LnAW9i5AXtKwQ1im6zLUs6zhZ8gg8NoPHZZ59Tnr3MkvA77+5raT62mrKxKPpwLfF5j001VScRwPm5EwoDVFyrGoDdTjKl+LamLA6yXQTtzFuMxVrvkZYBuLyb+cGBJz6uRx8vEuLifx+Yvp53lVHFi74Rzd7gTd5D3p8AS/mmCuiFEIrXphQFvuRVcVFO0ulTWZqTEvYre5NYnb8FnBfubgyB17AuFZI0mpLH1uE4LnyFqcZp2eZ+53kSTXuoTqGw82UWaYHaBTkpw==</enc>]]>
+      </text>
+    </request>
+
+    <request code="EDIT">
+      <text>
+        <![CDATA[<enc>Bj+NuiI8qYQA3jWUPbBWFF87bnT4dzXj2oJeGX8ecxVhhQINQis/AGCCjd8MnVauQFXD0uvreSIS38RnQoh04+3Y8/fSorxlIY2BNGjmmTJMR7nbzFp572oUgxXQy/zuIUE5UPZAp1cICnFcsXmdl17fDXmfDBl2Op2mgCWMolYOZWDtbr/QEXNZH4eYVvh0hiCX4fOshZcX7JsmgWb8/WzVcwZzUS5tGT9e/OobHQbA7N/nctsy/ZoIPi+WEoCc3JBswKXV9FPJouI4sPGKMJ1y3ci6KWB4ycgMdQmAlFe95VijBbApMOVSUCG0fUyFKwbsf3eY4nQUaCr23QH6DsvfK4HmeVgVYt1wZNdngFItUFdY+bXc1TF07ivMvGQuTM+fKYHM4a7FUpw7aysRooOXOLdGi7WhaNKS34iTzi/pEFh8yIloAG6Z1XfNCb+N</enc>]]>
+      </text>
+    </request>
+
+    <processing>
+      <text>
+        <![CDATA[<enc>TN45BLVvlQZWD1bhImJFui3B6za/B5OT7CPnricv7F9VxXndoQI7mrkZhe35dbbb</enc>]]>
+      </text>
+    </processing>
+    <loading code="2">
+      <text>
+        <![CDATA[<enc>yJZ+MPHTQvtTildbOwhS5V3HoX4dQHw5H9xaQ7Y8CYflsn+QUG49tutcDD9bpFBzsqpdO9UdyhK6hcikWwEDYSW3DWNYQEXQh2I5/+CfbO1j9Fo1+VsjCXoG7p18BKNOxbRe0h5CCMzXV+soz0JONUWSgO1qTHFBOISNKpPd5b/JzzgxRoc9xDwV82eQTJZwE1kJgNsE5Kxy5MEGGuVB1dFg7nKB64shJntp3hna4Zo=</enc>]]>
+      </text>
+    </loading>
+  </script>
+
+  <messages>
+    <message val="inputNewName">
+      <text v="Nhập tên mẫu mới" e="Input New Name"/>
+    </message>
+    <message val="formName">
+      <text v="Tên mẫu mới" e="New Name"/>
+    </message>
+    <message val="invalidColumns">
+      <text v="Chưa thêm cột dữ liệu hoặc danh sách các cột hiện tại không hợp lệ" e="Invalid Columns"/>
+    </message>
+    <message val="invalidDataColumns">
+      <text v="Chỉ thêm các cột kiểu chuỗi vào vùng dữ liệu cột" e="Invalid Value Columns"/>
+    </message>
+    <message val="invalidDataPivots">
+      <text v="Chỉ thêm các cột kiểu số vào vùng giá trị" e="Invalid Value Columns"/>
+    </message>
+    <message val="limitDataColumns">
+      <text v="Số lượng cột phân tích bị giới hạn" e="Limit Pivot Columns"/>
+    </message>
+  </messages>
+
+</dir>

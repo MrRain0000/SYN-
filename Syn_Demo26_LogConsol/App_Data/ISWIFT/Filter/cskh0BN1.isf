@@ -1,0 +1,123 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE dir [
+  <!ENTITY DefaultButton SYSTEM "..\Include\XML\DefaultButtonFilter.xml">
+]>
+
+<dir id="cskh0BN1" fieldKey="id" voucherCode="PX3" dirViewType="Dialog" xmlns="urn:schemas-iswift:struct-dir">
+  <title v="Lọc báo giá" e="Quotation Entry Filter"></title>
+
+  <forms>
+    <form gravity="TopLeft" columns="120,120,120"  >
+      <fields>
+        <field name="ngay_ct1" label="1" field="1" aliasName="@DFDFrom" allowBlank="false" dataType="D">
+          <text v="Ngày c/từ từ/đến" e="Date From"></text>
+        </field>
+        <field name="ngay_ct2" label="" field="1" allowBlank="false" inactivate="true" dataType="D" nextRow="false">
+          <text v="Ngày đến" e="Date To"></text>
+        </field>
+		<field name="ngay_ct" label="" field="1" allowBlank="false"  valueDefault="new Date()"  inactivate="true"  hidden="true" dataType="D" nextRow="true">
+          <text v="Ngày chứng từ" e="Voucher Date"></text>
+        </field>
+		<field name="ma_ct_dh" viewType="Combobox" inactivate="true" label="1" field="1">
+          <text v="Loại đơn hàng" e="Type Order"></text>
+          <viewInfo>
+            <options>
+              <option val="">
+                <text v="Tất cả" e="All"></text>
+              </option>
+              <option val="FCL">
+                <text v="Hàng FCL" e="FCL Marine"></text>
+              </option>
+			  <option val="LCL">
+                <text v="Hàng LCL" e="LCL Marine"></text>
+              </option>
+				<option val="AIR">
+                <text v="Hàng AIR" e="AIR Marine"></text>
+              </option>
+			  <option val="OTH">
+                <text v="Hàng Khác" e="OTHER Marine"></text>
+              </option>
+			  <option val="CTS">
+                <text v="Dịch vụ hải quan" e="Customs Service"></text>
+              </option>
+            </options>
+          </viewInfo>
+        </field>
+        <field name="ma_nt" hidden="true" label="1" field="1">
+          <text v="Mã ngoại tệ" e="Ex Code"></text>
+        </field>
+        <field name="unit_id" dataType="I" hidden="true" label="1" field="1">
+          <text v="Đơn vị" e="Unit"></text>
+        </field>
+        <field name="ma_noi_di" viewType="Lookup" disabled="true" inactivate="true" label="1" field="1">
+			<text v="Nơi đi" e="Origin "></text>
+			<viewInfo lookupType="One" lookupId="vdmcangdi" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_noi_di" />
+		</field>
+		<field name="ten_noi_di" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+			<text v="" e=""></text>
+		</field> 
+		<field name="ma_noi_den" viewType="Lookup" disabled="true" label="1" field="1" operation="like">
+			<text v="Nơi đến" e="Destination"></text>
+			<viewInfo lookupType="One" lookupId="vdmcangden" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_noi_den"  />
+		</field>
+		<field name="ten_noi_den" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+			<text v="" e=""></text>
+		</field>  
+		
+		<field name="ma_hang" viewType="Lookup" disabled="true" inactivate="true" label="1" field="1" hidden="true">
+          <text v="Mã hãng tàu" e=" Carriers"></text>
+          <viewInfo lookupType="One" lookupId="dmhangtau" lookupKey="status = 1" lookupCheck="1 = 1" lookupRef="ten_hang" />
+        </field>
+        <field name="ten_hang" nextRow="false" readOnly="true" fieldType="EX" disabled="true" label="" field="-">
+          <text v="" e=""></text>
+        </field>
+		
+		 <field name="ds_cong" allowBlank="true" viewType="Lookup" label="1" field="2"  hidden="">
+			  <text v="Container" e="Container List"></text>
+			  <viewInfo lookupType="Multi" lookupId="dmcong2" lookupKey="status=1" lookupCheck="status=1" lookupRef="" lookupInfo="dmcong|ma_cong|ten_cong" />
+		</field>
+		<field name="t_tong_trong" dataType="N" label="1" field="1" disabled="false" format="FCAmount" hidden="false">
+			<text v="Trọng lượng(KGS)" e="Gross Weight(KGS)"></text>
+		</field>
+		
+		<field name="t_tong_khoi" dataType="N" label="1" field="1" disabled="false" format="FCAmount"  hidden="false" >
+		  <text v="Volume(CBM)" e="Volume(CBM)"></text>
+		</field>		
+
+        <field name="so_ct" label="1" field="1" allowBlank="true" hidden="true" viewType="Lookup">
+          <text v="Số báo giá" e="Quot. Number"></text>
+          <viewInfo lookupType="One" lookupId="v311" lookupRef="ds_so_ct" lookupKey=" ![ngay_ct2]! >= ngay_hl  and  ngay_hld >= ![ngay_ct1]! and ma_noi_di = ![ma_noi_di]! and ma_noi_den = ![ma_noi_den]! and ma_kh like ![ma_hang]! +'%' and unit_id = ![unit_id]!" />
+        </field>
+      </fields>
+    </form>
+	
+	
+  </forms>
+
+
+  &DefaultButton;
+
+  <js>
+    <text>
+      <![CDATA[<enc>Ed6axpZ1FBjblYOB38wL6Cu31psbS1XtcATE0u1d6I/p2+lcWLvNiz5b76J0XzlksLuQnG7f80YKDGhKq9jSnaY9fbDthYwJmGasWcLOTB/GJlRtOhcpedtSnPCiLv1YMwTVWBJvCD2IiZXqsQ+CNDaOH1y8W3sI3jgBkbGXXEdnNzzJSUrAA51mTOfjYXgGjvxk/pWIVww5YIcHYIsOcYKIntoU8KLuJ3VooAWc9U8wp1yNs/p0iGGXvbrM2wcQaCYRoXrjA710Kd6GCPDZpzvzOwIqhjk21wasFry9M2SK6EnVSnRFfOP8CXAemWMLgQSv9l5gMmV0/5qgc7LjPZlHn738n0sG/G2QJKUD93wXuW3/4dLS6D6OWiavkMaQ3s5X8K46aoJTdBFpBGiwUPs5NUL4LAVr8Y84C8VA5ryyGh5ckinjy+raAlrxDD/bAkL3Hdi+I+lqk2sKNDJ3/zRt/TEFgk42oW/X2atSuenH6WQyrKFci/QSyqSj6bOXB1StSGUdwb4ED3VAnsLzDFIXlHavnWx1L4VEFZt27cGpZNo1SpvzhM9B4V35FyBwJaCye+5rsDK3UbSE4EqsxHLVbGk9NRlbesIpe6F8ep9qksrREDKC8McVXqog7dkZu0DW+pI1bA4VRn5K//XIj+vphJarSbbQal9vkR8+l+fYAJDO/ESYQo+01jM5XMSnxcFy7mTJgU13YCyaWjj6Mzr3sNG2zsaU3CidGqr9bBCABhHzhWEFPCqddNizt1PvN1cP9AlWaS/AoAJHSYawwbKHoqGMmqH8X0o9arAzfBKDcaCUNdvZ/5bU4FN7+KU1k8fAPmuJTmt1DPW3zDMyQNM4+YCYk6PBbaC/pldscHKkAIXd3RzxvDVDA3KskABB9hS3i5aEJ03K7jegtD4E8/QpxdgMjWqsKMZSFynuIsbFLd+DszVj38Nn9nIrq1sfCiONen6xFHcrsuS35GRfbwOWliUXZwKF0skpTGi1Mwmco7ACvz+i7+xxlNIicyCDX3CEnENrzn0kdIN0y4WAF5GbOMpu5Zw/8R69kXPupUYSdjEBXCvCdeINWe7Wk+NpRb6dQf3sgyCQHEnaoQP/YuWpEm5+MCNgO4blHSd32aY=</enc>]]>
+    </text>
+  </js>
+
+  <script>
+
+  </script>
+  <messages>
+  <message val="EmptyListContainer">
+      <text v="Vui lòng nhập Container" e="Please Enter Congtainer" />
+    </message>
+    <message val="EmptyGrossWeight">
+      <text v="Vui lòng nhập Trọng lượng(KGS)" e="" />
+    </message>
+	 <message val="EmptyVolume">
+      <text v="Vui lòng nhập Volume(CBM)" e="Error Expiry Date."/>
+    </message>
+	 <message val="OnLyNew">
+      <text v="Chỉ thực hiện chức này ở trạng thái thêm mới." e="Only perform this function in the newly added state."/>
+    </message>
+  </messages>
+</dir>

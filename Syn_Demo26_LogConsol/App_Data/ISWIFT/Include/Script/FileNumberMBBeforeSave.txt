@@ -1,0 +1,26 @@
+﻿<![CDATA[
+IF @action = 'NEW'
+BEGIN
+    DECLARE @max_so_ct_p int, @so_ct_p_new varchar(32);
+	DECLARE @prefix VARCHAR(17) = LEFT(@so_ct_p, 15); -- 'AE25040001_001_'
+	DECLARE @current_num INT = CAST(RIGHT(@so_ct_p, 2) AS INT); -- 01
+	
+    IF EXISTS (SELECT 1 FROM @@table WHERE so_ct_p = @so_ct_p AND id_hbill = @id_hbill) 
+    BEGIN
+		
+        -- Tìm số lớn nhất sau prefix
+        SELECT @current_num = ISNULL(MAX(CAST(RIGHT(so_ct_p, 2) AS INT)), @current_num)
+        FROM @@table 
+        WHERE so_ct_p LIKE @prefix + '%'
+		AND id_hbill = @id_hbill
+		AND LEN(so_ct_p) = LEN(@so_ct_p)
+		AND ISNUMERIC(RIGHT(so_ct_p, 2)) = 1;
+        
+        SET @so_ct_p_new = @prefix + RIGHT('0' + CAST(@current_num + 1 AS VARCHAR(2)), 2);
+        
+        -- Gán kết quả
+        SELECT @so_ct_p = @so_ct_p_new, @warning = '$NumberFileExists';
+
+    END
+END
+]]>
